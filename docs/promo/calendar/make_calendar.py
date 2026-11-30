@@ -157,7 +157,7 @@ def month_page(year, month, items, collected):
     </div>
   </header>
   <table class="cal rows{len(weeks)}"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table>
-  <footer>조회수는 {collected[:16].replace("T", " ")} 수집 기준 · 시각은 한국 시간 · 공개 · 집계 전 = 수집 뒤 공개되어 다음 수집에 들어감{" · 후보 = 브레인스토밍 주제, 12-11 시험 판정(여백 · 인연 돈 · 시간 다리) 뒤 바뀔 수 있음" if st["후보"] else ""} · 만든 날 {NOW:%Y-%m-%d %H:%M}</footer>
+  <footer>조회수는 {collected[:16].replace("T", " ")} 수집 기준 · 시각은 한국 시간 · 공개 · 집계 전 = 수집 뒤 공개되어 다음 수집에 들어감{" · 후보 = 브레인스토밍 주제, 12-12 (토) 시험 판정(여백 · 인연 돈 · 시간 다리) 뒤 바뀔 수 있음" if st["후보"] else ""} · 만든 날 {NOW:%Y-%m-%d %H:%M}</footer>
 </section>'''
 
 
