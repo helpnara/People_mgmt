@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""느린 나눔 쇼츠 게시 달력 — A4 가로 · 한 달 한 장 PDF (2026-11-21 사용자: 일정 관리용 출력).
+"""느린 나눔 홍보 달력 (쇼츠 · 블로그) — A4 가로 · 한 달 한 장 PDF (2026-11-21 사용자: 일정 관리용 출력 · 2026-11-30 사용자: 블로그도).
 
   python3 docs/promo/calendar/make_calendar.py            → docs/promo/calendar/shorts-calendar.html 을 만든다
   node docs/promo/calendar/pdf.mjs                        → shorts-calendar.pdf (A4 가로)
@@ -8,6 +8,8 @@
 예약 · 만들 것 · 수집 뒤 공개분 = schedule.json(손으로 고친다). 예약 시각이 지났으면 '공개'로 보인다(조회수는 다음 수집에).
 고정 댓글 = schedule.json 의 "pin" — 달림 · 확인 필요 · 게시 뒤 (2026-11-22 사용자: 고정 댓글 완료도 일정표에 적어 리마인드).
   수집 자료에만 있는 옛 편은 달림으로 본다. 공개됐는데 달림이 아니면 칸에 '고정 댓글 달기' 가 뜨고, 실행하면 남은 목록을 찍는다.
+블로그 = schedule.json 의 "kind": "blog" 항목(2026-11-30 사용자) — "at" 은 날짜만(YYYY-MM-DD) · 상태 쓸 것 · 초안 · 게시 · "doc" 은 글 문서.
+  쇼츠 숫자(편 수 · 조회수 · 고정 댓글)에는 넣지 않는다. 네이버 조회수는 자동으로 못 가져온다.
 글꼴: fonts/ 에 Noto Sans KR 500 · 700 · 900 (커밋 안 함 — README).
 """
 import calendar
@@ -49,7 +51,12 @@ def load():
         hub = v["seconds"] > 180
         items.append(dict(at=p, app=app_of(v["title"]), title=("허브 · " if hub else "") + short(v["title"]),
                           status="공개", views=v["views"]))
-    sched = json.loads((HERE / "schedule.json").read_text(encoding="utf-8"))["items"]
+    allsched = json.loads((HERE / "schedule.json").read_text(encoding="utf-8"))["items"]
+    sched = [s for s in allsched if s.get("kind", "shorts") != "blog"]
+    for b in (s for s in allsched if s.get("kind") == "blog"):
+        day = dt.datetime.strptime(b["at"][:10], "%Y-%m-%d").replace(hour=23, minute=59, tzinfo=K)
+        items.append(dict(at=day, app=b["app"], title=b["title"], status=b["status"], views=None, pin="달림",
+                          kind="blog", where=b.get("where", "네이버 블로그")))
     pins = {(s["at"][5:], s["app"]): s.get("pin", "게시 뒤") for s in sched}
     for i in items:
         i["pin"] = pins.get((i["at"].strftime("%m-%d %H:%M"), i["app"]), "달림")
@@ -65,7 +72,14 @@ def load():
     return sorted(items, key=lambda i: i["at"]), data["collectedAt"]
 
 
+def is_blog(i):
+    return i.get("kind") == "blog"
+
+
 def chip(i):
+    if is_blog(i):
+        cls = {"게시": "pub", "초안": "res", "쓸 것": "todo"}.get(i["status"], "todo")
+        return f'<span class="st {cls}">{i["status"]}</span>'
     if i["status"] == "공개":
         return f'<span class="st pub">{"공개 · " + format(i["views"], ",") if i["views"] is not None else "공개 · 집계 전"}</span>'
     if i["status"] == "예약":
@@ -79,22 +93,24 @@ def chip(i):
 
 def pin_pending(i):
     """공개됐는데 고정 댓글이 아직 달림이 아닌 편."""
-    return i["status"] == "공개" and i.get("pin", "달림") != "달림"
+    return not is_blog(i) and i["status"] == "공개" and i.get("pin", "달림") != "달림"
 
 
 def pin_line(i):
     if pin_pending(i):
         word = "고정 댓글 — 달았나요?" if i["pin"] == "확인 필요" else "고정 댓글 달기"
         return f'<div class="pin due">● {word}</div>'
-    if i["status"] == "예약":
+    if i["status"] == "예약" and not is_blog(i):
         return '<div class="pin">고정 댓글 · 게시 뒤</div>'
     return ""
 
 
 def month_page(year, month, items, collected):
-    mitems = [i for i in items if i["at"].year == year and i["at"].month == month]
+    mitems_all = [i for i in items if i["at"].year == year and i["at"].month == month]
+    mitems = [i for i in mitems_all if not is_blog(i)]
+    blogs = [i for i in mitems_all if is_blog(i)]
     by_day = {}
-    for i in mitems:
+    for i in mitems_all:
         by_day.setdefault(i["at"].day, []).append(i)
     cal = calendar.Calendar(firstweekday=6)  # 일요일부터
     weeks = cal.monthdayscalendar(year, month)
@@ -102,6 +118,8 @@ def month_page(year, month, items, collected):
     st = {s: sum(1 for i in mitems if i["status"] == s) for s in ["공개", "예약", "올릴 것", "만들 것", "후보"]}
     views = sum(i["views"] or 0 for i in mitems)
     pin_left = sum(1 for i in mitems if pin_pending(i))
+    bst = {s: sum(1 for i in blogs if i["status"] == s) for s in ["게시", "초안", "쓸 것"]}
+    blog_meta = (" · 블로그 게시 <b>" + str(bst["게시"]) + "</b>" + "".join(f" · {k} <b>{v}</b>" for k, v in (("초안", bst["초안"]), ("쓸 것", bst["쓸 것"])) if v)) if blogs else ""
     legend = "".join(f'<span class="lg"><i style="background:{c}"></i>{n} <b>{counts[a]}</b></span>' for a, (n, c, _) in APPS.items())
     rows = []
     for w in weeks:
@@ -111,23 +129,31 @@ def month_page(year, month, items, collected):
                 cells.append('<td class="empty"></td>')
                 continue
             today = (year, month, d) == (NOW.year, NOW.month, NOW.day)
-            cls = ["day"] + (["sun"] if idx == 0 else []) + (["sat"] if idx == 6 else []) + (["today"] if today else []) + (["dense"] if len(by_day.get(d, [])) >= 3 else [])
+            cls = ["day"] + (["sun"] if idx == 0 else []) + (["sat"] if idx == 6 else []) + (["today"] if today else []) + (["dense"] if len(by_day.get(d, [])) >= 3 else []) + (["packed"] if len(by_day.get(d, [])) >= 4 else [])
             ents = []
             for i in by_day.get(d, []):
                 name, color, soft = APPS[i["app"]]
+                kind = " blog" if is_blog(i) else ""
+                when = "블로그" if is_blog(i) else f'{i["at"]:%H:%M}'
+                if len(by_day.get(d, [])) >= 4:
+                    # 칸이 넷 이상이면 한 줄로(시각 · 앱 · 제목 · 상태) — 칸 높이를 고정해서 아래 것이 잘렸다 (11-30 · 블로그를 더하며).
+                    ents.append(
+                        f'<div class="e {i["status"].replace(" ", "")}{kind}" style="--c:{color};--s:{soft}">'
+                        f'<div class="l1"><b>{when}</b><span class="ap">{i["app"]}</span><span class="bt">{html.escape(i["title"])}</span>{chip(i)}</div>{pin_line(i)}</div>')
+                    continue
                 ents.append(
-                    f'<div class="e {i["status"].replace(" ", "")}" style="--c:{color};--s:{soft}">'
-                    f'<div class="l1"><b>{i["at"]:%H:%M}</b><span class="ap">{i["app"]}</span>{chip(i)}</div>'
+                    f'<div class="e {i["status"].replace(" ", "")}{kind}" style="--c:{color};--s:{soft}">'
+                    f'<div class="l1"><b>{when}</b><span class="ap">{i["app"]}</span>{chip(i)}</div>'
                     f'<div class="l2">{html.escape(i["title"])}</div>{pin_line(i)}</div>')
-            cells.append(f'<td class="{" ".join(cls)}"><div class="dn">{d}{"<em>오늘</em>" if today else ""}</div>{"".join(ents)}</td>')
+            cells.append(f'<td class="{" ".join(cls)}"><div class="in"><div class="dn">{d}{"<em>오늘</em>" if today else ""}</div>{"".join(ents)}</div></td>')
         rows.append("<tr>" + "".join(cells) + "</tr>")
     head = "".join(f'<th class="{c}">{n}</th>' for n, c in zip("일월화수목금토", ["sun", "", "", "", "", "", "sat"]))
     return f'''<section class="page">
   <header>
-    <div class="t"><span class="ch">느린 나눔 · 쇼츠 게시 달력</span><h1>{year}년 {month}월</h1></div>
+    <div class="t"><span class="ch">느린 나눔 · 홍보 달력 (쇼츠 · 블로그)</span><h1>{year}년 {month}월</h1></div>
     <div class="sum">
       <div class="legend">{legend}</div>
-      <div class="meta">공개 <b>{st["공개"]}</b> · 예약 <b>{st["예약"]}</b> · 올릴 것 <b>{st["올릴 것"]}</b> · 만들 것 <b>{st["만들 것"]}</b>{" · 후보 <b>" + str(st["후보"]) + "</b>" if st["후보"] else ""} · 공개분 조회수 합 <b>{views:,}</b>{' · <span class="due">고정 댓글 남음 <b>' + str(pin_left) + '</b></span>' if pin_left else ''}</div>
+      <div class="meta">공개 <b>{st["공개"]}</b> · 예약 <b>{st["예약"]}</b> · 올릴 것 <b>{st["올릴 것"]}</b> · 만들 것 <b>{st["만들 것"]}</b>{" · 후보 <b>" + str(st["후보"]) + "</b>" if st["후보"] else ""} · 공개분 조회수 합 <b>{views:,}</b>{' · <span class="due">고정 댓글 남음 <b>' + str(pin_left) + '</b></span>' if pin_left else ''}{blog_meta}</div>
     </div>
   </header>
   <table class="cal rows{len(weeks)}"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table>
@@ -152,6 +178,8 @@ header{display:flex;justify-content:space-between;align-items:flex-end;margin-bo
 .meta{margin-top:1.6mm;font-size:8pt;color:#6B655C}.meta b{color:#24211E;font-weight:700}
 table.cal{flex:1;width:100%;border-collapse:separate;border-spacing:1.2mm;table-layout:fixed;margin:-1.2mm}
 .cal.rows4 tbody tr{height:40mm}.cal.rows5 tbody tr{height:32.5mm}.cal.rows6 tbody tr{height:27mm}
+/* 칸 높이를 고정한다 — 붐비는 주가 늘어나 맨 아래 주가 쪽 밖으로 밀렸다 (11-30 · 블로그를 더하며) */
+.cal.rows4 td .in{height:37.5mm;overflow:hidden}.cal.rows5 td .in{height:30mm;overflow:hidden}.cal.rows6 td .in{height:24.5mm;overflow:hidden}
 th{font-size:8pt;font-weight:700;color:#6B655C;text-align:left;padding:0 1.5mm 1mm;height:5mm}
 th.sun,td.sun .dn{color:#C0533F} th.sat,td.sat .dn{color:#3F6FA8}
 td{vertical-align:top;background:#fff;border-radius:2.2mm;padding:1.4mm 1.4mm 1mm;border:.25mm solid #ECE6DB;overflow:hidden}
@@ -162,6 +190,11 @@ td.today{border:.5mm solid #24211E}
 .e{border-left:1mm solid var(--c);background:var(--s);border-radius:1mm;padding:.6mm 1.2mm .7mm 1.4mm;margin-bottom:.8mm}
 .e.만들것{background:#fff;border:.25mm dashed var(--c);border-left:1mm solid var(--c)}
 .e.올릴것{background:#fff;border:.25mm solid var(--c);border-left:1mm solid var(--c)}
+.e.blog{background:#fff;border:.25mm solid var(--c);border-left:1mm double var(--c);border-radius:1mm 2.5mm 2.5mm 1mm}
+.e.blog .l1 b{font-weight:900;color:var(--c);letter-spacing:.3pt}
+.e.blog.쓸것{border-style:dashed}
+.l1 .bt{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500;color:#3A3631}
+td.packed .e{padding:.4mm 1.2mm .5mm 1.4mm;margin-bottom:.6mm}
 .e.후보{background:#fff;border:.25mm dashed #C9C2B6;border-left:1mm solid var(--c);opacity:.92}
 .l1{display:flex;align-items:center;gap:1.2mm;font-size:7pt;line-height:1.25}
 .pin{font-size:6pt;font-weight:500;color:#8A8276;margin-top:.3mm}.pin.due,.due{color:#C0533F;font-weight:700}
@@ -179,15 +212,18 @@ def main():
     months = sorted({(i["at"].year, i["at"].month) for i in items})
     pages = "".join(month_page(y, m, items, collected) for y, m in months)
     out = HERE / "shorts-calendar.html"
-    out.write_text(f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>느린 나눔 쇼츠 게시 달력</title><style>{CSS}</style></head><body>{pages}</body></html>', encoding="utf-8")
-    print(out, "·", len(items), "편 ·", ", ".join(f"{y}-{m:02d}" for y, m in months))
+    out.write_text(f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>느린 나눔 홍보 달력</title><style>{CSS}</style></head><body>{pages}</body></html>', encoding="utf-8")
+    print(out, "·", sum(1 for i in items if not is_blog(i)), "편 · 블로그", sum(1 for i in items if is_blog(i)), "편 ·", ", ".join(f"{y}-{m:02d}" for y, m in months))
     due = [i for i in items if pin_pending(i)]
-    soon = [i for i in items if i["status"] == "예약"][:4]
+    soon = [i for i in items if i["status"] == "예약" and not is_blog(i)][:4]
     print("고정 댓글 남은 것:", "없음" if not due else "")
     for i in due:
         print(f"  - {i['at']:%m-%d %H:%M} {i['app']} · {i['title']} ({i['pin']})")
     if soon:
         print("게시 뒤 달 것(다가오는 예약):", " · ".join(f"{i['at']:%m-%d %H:%M} {i['app']}" for i in soon))
+    blog_due = [i for i in items if is_blog(i) and i["status"] != "게시"]
+    if blog_due:
+        print("블로그 — 게시 전:", " · ".join(f"{i['at']:%m-%d} {i['app']} {i['title']} ({i['status']})" for i in blog_due))
 
 
 if __name__ == "__main__":
