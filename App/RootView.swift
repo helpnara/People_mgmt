@@ -33,6 +33,12 @@ struct RootView: View {
             // 앱이 앞으로 나올 때 알림을 다시 건다 — 날이 바뀌었을 수 있다 (D-40).
             .onChange(of: scenePhase) { _, phase in
                 lock.phaseChanged(phase)
+                // 뒤로 갈 때 저장 · iCloud 내보내기가 잠금을 놓을 시간을 받는다 (이슈 153 · 0xdead10cc).
+                if phase == .background {
+                    BackgroundGrace.begin(saving: context)
+                } else if phase == .active {
+                    BackgroundGrace.end()
+                }
                 // 잠긴 채 앞으로 나오는 일은 없지만, 저장소를 읽는 곳은 같은 문을 지난다 (이슈 31).
                 guard StoreAccess.isReadable(phase) else { return }
                 let container = context.container
