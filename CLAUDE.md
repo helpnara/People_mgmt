@@ -68,7 +68,7 @@
 - SwiftUI 코드는 CI 로그가 첫 심판이다. 보수적으로 쓴다. **같은 자리에서 CI 가 두 번 죽으면 러너 탓이 아니라 내 코드다.**
 - 화면 확인은 `git pull` 뒤 `screenshots/*.png` 를 Read 한다. 못 찍힌 것은 `screenshots/failed/` 에 온다.
 - 실기기에서 뭔가 잡히면 **"어느 칸에서 잡았어야 했나"** 를 묻고 그 칸에 심판을 세운다.
-- 실패 로그는 GitHub MCP 도구 `actions_list` / `get_job_logs` 로 읽는다. 아티팩트 저장소는 여기서 못 연다.
+- GitHub 은 **`gh api`(REST)** 로만 다룬다(2026-12-02 · 내장 GitHub MCP 도구가 없어짐 · `gh pr` 같은 명령과 GraphQL 은 막힘). 실행 목록 `gh api repos/helpnara/People_mgmt/actions/workflows/<파일>/runs?per_page=1` · 잡 `…/actions/runs/<id>/jobs` · 로그 `…/actions/jobs/<잡>/logs` · TestFlight 돌리기 `gh api -X POST …/actions/workflows/testflight.yml/dispatches -f ref=claude/slow-connection` · 다시 돌리기 `-X POST …/actions/runs/<id>/rerun`. 아티팩트 저장소는 여기서 못 연다.
 
 ## 4. 빌드 규율
 
