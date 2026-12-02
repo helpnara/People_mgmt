@@ -1754,7 +1754,7 @@ def label_kind(key: str):
         return ("kind", "fax")
     if key in ("e", "email", "mail") or has(["메일"]):
         return ("kind", "email")
-    if key in ("m", "c", "hp", "handphone") or has(["mobile", "iphone", "cell", "휴대", "핸드폰", "모바일"]):
+    if key in ("m", "c", "hp", "mp", "handphone") or has(["mobile", "iphone", "cell", "휴대", "핸드폰", "모바일"]):
         return ("kind", "mobile")
     if key in ("o", "main", "dir") or has(["office", "work", "company", "direct", "회사", "사무실", "직장", "대표", "직통"]):
         return ("kind", "office")
@@ -1803,6 +1803,9 @@ def contact_resolve(label: str, value: str, is_email: bool):
         return "email" if k in (("none",), ("kind", "email")) else None
     if k[0] in ("none", "phone"):
         return "mobile" if is_mobile(value) else "office"
+    # 한 글자짜리 모르는 이름표는 인식이 `T` · `M` 을 잘못 읽은 것으로 본다(`[r]` · 이슈 142) — 번호 모양으로 가른다
+    if k[0] == "unknown" and len(label) == 1:
+        return "mobile" if is_mobile(value) else "office"
     if k == ("kind", "email") or k[0] == "unknown":
         return None
     return k[1]
@@ -1810,12 +1813,18 @@ def contact_resolve(label: str, value: str, is_email: bool):
 
 # 누리집 주소 — 한 조각에 번호와 함께 있으면 먼저 떼어 기타로 (이슈 130 ⓕ · 명함 2).
 URL_RE = re.compile(r"(?:https?://|www\.)[^ ]+")
+URL_LABELS = {"url", "web", "website", "homepage", "w", "홈페이지", "누리집"}
 
 
 def contact_sort(token: str, f: dict) -> None:
     urls = [m.group(0) for m in URL_RE.finditer(token)]
     if urls:
         rest = collapsed_spaces(URL_RE.sub(" ", token))
+        # 남은 것이 누리집 이름표뿐이면(`URL :` · `Web`) 버린다 (이슈 144)
+        if label_key(rest) in URL_LABELS and not any("0" <= ch <= "9" for ch in rest):
+            for url in urls:
+                contact_place(f, url, "other")
+            return
         if rest:
             for url in urls:
                 contact_place(f, url, "other")
@@ -1858,12 +1867,18 @@ ROLE_KEYWORDS = ["대표이사", "대표", "회장", "사장", "부사장", "전
                  "단장", "소장", "국장", "처장", "박사", "팀당",
                  "편집장", "점장", "공장장", "위원장", "의장", "관장", "학장", "총장",
                  # 이슈 133 — 공무원 직급
+                 # 이슈 141 — 강사 · 의료 · 전문직
+                 "강사", "전임의", "전공의", "간호사", "약사", "의사", "변호사", "변리사", "회계사", "세무사", "노무사",
+                 # 이슈 142 — 외래어 직함
+                 "어드바이저", "코디네이터", "스페셜리스트", "디렉터", "애널리스트", "큐레이터", "트레이너", "에디터",
                  "사무관", "서기관", "주무관", "이사관", "행정관", "연구관", "연구사", "지도관", "지도사", "심사관", "조사관", "감독관",
                  "ceo", "cto", "cfo", "coo", "director", "manager", "engineer", "designer", "developer",
                  "consultant", "president", "founder", "professor", "lead",
-                 "executive", "officer", "head", "vp", "architect", "specialist", "phd"]
+                 "executive", "officer", "head", "vp", "architect", "specialist", "phd",
+                 "advisor", "adviser", "coordinator", "analyst", "bd",
+                 "researcher", "scientist"]
 KOREAN_ORG = ["주식회사", "(주)", "㈜", "유한회사", "재단", "협회", "대학교", "병원", "연구소", "은행", "그룹"]
-LATIN_ORG = {"inc", "corp", "co", "ltd", "llc", "company", "university", "labs", "lab"}
+LATIN_ORG = {"inc", "corp", "co", "ltd", "llc", "company", "university", "labs", "lab", "limited", "pte"}
 DEPARTMENT_SUFFIXES = ["팀", "부", "실", "과", "처", "국", "센터", "본부", "그룹"]
 # 이슈 130 — 둘째 순위 기관 낱말(낱말 끝) · 지역 이름 · 부서 끝 · 주소 낱말 끝
 ORG2_SUFFIXES = ["대학원", "대학", "진흥원", "기술원", "조합", "공단"]
@@ -1883,7 +1898,14 @@ KNOWN_MAIL_DOMAINS = ["gmail.com", "naver.com", "daum.net", "hanmail.net", "kaka
                       "hotmail.com", "outlook.com", "icloud.com"]
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 # 이슈 133 — `+국가번호` 꼴 · 앞뒤에 숫자 · 붙임표가 이어지는 긴 숫자열(계좌번호)의 가운데는 번호로 보지 않는다.
-PHONE_RE = re.compile(r"(?<![\d-])(?:\+\d{1,3}[\s.-]?)?\(?0?\d{1,2}\)?[\s.-]?\d{3,4}[\s.-]?\d{4}(?!\d)")
+PHONE_RE = re.compile(r"(?<![\d-])(?:\+\d{1,3}[\s.-]?)?\(?(?:0\d{1,3}|\d{1,2})\)?[\s.-]?\d{3,4}[\s.-]?\d{4}(?!\d)")
+HANGUL_PAREN_LATIN_RE = re.compile(r"^([가-힣]+(?: [가-힣]+)?) \(([A-Za-z][A-Za-z .&-]*)\)$")
+SEP_TOKENS = {"|", "/", "·", ",", "-", "•"}
+CAP_WORD_RE = re.compile(r"^[A-Z][a-z][A-Za-z'-]*$")
+LATIN_TEAM_WORDS = {"team", "division", "department", "dept", "office", "group", "lab", "center", "centre"}
+LATIN_ORG2_WORDS = {"group", "institute"}
+LATIN_NAME_TOKEN_RE = re.compile(r"^[A-Za-z][A-Za-z.'-]*$")
+MISREAD_LOGO_RE = re.compile(r"^[A-Z50]{2,8}$")
 LOGO_WORD_RE = re.compile(r"^[A-Za-z]{2,8}$")
 LATIN_NAME_RE = re.compile(r"^[A-Z][A-Za-z'-]+(?: [A-Z][A-Za-z'-]+){1,2}$")
 # 메일 앞에 붙은 이름표 — `E.haneul@…` (이슈 118 · iOS 27 글자 인식이 `E. ` 의 빈칸을 먹었다).
@@ -1891,8 +1913,11 @@ LATIN_NAME_RE = re.compile(r"^[A-Z][A-Za-z'-]+(?: [A-Z][A-Za-z'-]+){1,2}$")
 EMAIL_LABEL_RE = re.compile(r"(?<![A-Za-z0-9._%+-])(E|EMAIL|Email|E-mail|E-Mail|MAIL|Mail)([.:])(?=[A-Za-z0-9._%+-]+@)")
 # 이슈 130 ⓚ — 인식이 `@` 앞뒤에 끼운 `(` · `)` · 빈칸. ⓡ — `(+82 10)` · `+82 (0)41` 꼴 번호.
 AT_NOISE_RE = re.compile(r"(?<=[A-Za-z0-9._%+-])[ (]{1,2}@[ )]{0,2}(?=[A-Za-z0-9])|(?<=[A-Za-z0-9._%+-])@[ )]{1,2}(?=[A-Za-z0-9])")
+PAREN_ZERO_RE = re.compile(r"\(\+82[ .-]*0\)[ .-]*")
 PAREN_COUNTRY_RE = re.compile(r"\(\+82[ .-]*0?(\d{1,2})\)")
 ZERO_COUNTRY_RE = re.compile(r"\+82[ .-]*\(0\)[ .-]*")
+EMAIL_COLON_RE = re.compile(r"(@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*):(?=[A-Za-z]{2,})")
+DOT_GAP_RE = re.compile(r"(?<=\d)[.,] (?=\d)")
 ROLE_SPLIT_RE = re.compile(r"[ /|,·]+")
 ZIP_RE = re.compile(r"^\(?\d{5}\)?$")
 
@@ -1901,12 +1926,73 @@ def separating_email_label(text: str) -> str:
     return EMAIL_LABEL_RE.sub(r"\1\2 ", text)
 
 
+PHONE_ALLOWED = set("0123456789+ -.()")
+PHONE_SEP_RE = re.compile(r"[\s.()-]+")
+
+
+def domestic_phone(d: str):
+    """국내 번호 숫자 → 붙임표 모양. 모르는 길이면 None."""
+    n = len(d)
+    if d.startswith("02"):
+        return {9: (2, 3, 4), 10: (2, 4, 4)}.get(n)
+    if d.startswith("050"):
+        return {11: (4, 3, 4), 12: (4, 4, 4)}.get(n)
+    if d.startswith("0"):
+        return {10: (3, 3, 4), 11: (3, 4, 4)}.get(n)
+    if d[:2] in ("15", "16", "18"):
+        return {8: (4, 4)}.get(n)
+    return None
+
+
+def phone_format(text: str) -> str:
+    """전화번호 한 모양으로 (이슈 139 · 2026-11-27 사용자 — 보여 주기 + 새로 저장 · +82 는 국내 모양).
+    국내: `010-5555-0101` · `02-555-0100` · `031-555-0100` · `1588-0000`. `+82` 는 국내 모양으로(`(0)` 도).
+    다른 나라: `+65 9555 0101` 처럼 국가번호 + 빈칸. 숫자 · `+` · 빈칸 · `-` · `.` · 괄호 말고 다른 글자가 있거나
+    (내선 · `~3` · 글) 길이를 모르면 손대지 않는다(앞뒤 빈칸만 뗌)."""
+    trimmed = text.strip(" ")
+    if not trimmed or any(ch not in PHONE_ALLOWED for ch in trimmed):
+        return trimmed
+    digits = "".join(ch for ch in trimmed if "0" <= ch <= "9")
+    head = trimmed.lstrip("(")
+    if head.startswith("+"):
+        if digits.startswith("82"):
+            rest = digits[2:]
+            if not rest.startswith("0"):
+                rest = "0" + rest
+            shape = domestic_phone(rest)
+            if shape is None:
+                return trimmed
+            digits = rest
+        else:
+            if "+" in head[1:]:
+                return trimmed
+            return "+" + PHONE_SEP_RE.sub(" ", head[1:]).strip(" ")
+    else:
+        if "+" in trimmed:
+            return trimmed
+        shape = domestic_phone(digits)
+        if shape is None:
+            return trimmed
+    parts = []
+    at = 0
+    for size in shape:
+        parts.append(digits[at:at + size])
+        at += size
+    return "-".join(parts)
+
+
 def tidy_contact(text: str) -> str:
     """연락 줄 손질 — 메일 이름표 떼기 · `@` 둘레 잡음 · 국가번호 꼴 (이슈 118 · 130)."""
     text = separating_email_label(text)
     text = AT_NOISE_RE.sub("@", text)
+    # `(+82 0) 10-…` — 괄호 안이 국가번호와 앞자리 0 뿐 (이슈 143)
+    text = PAREN_ZERO_RE.sub("0", text)
     text = PAREN_COUNTRY_RE.sub(r"0\1", text)
-    return ZERO_COUNTRY_RE.sub("0", text)
+    text = ZERO_COUNTRY_RE.sub("0", text)
+    # 점 + 빈칸으로 끊은 번호(`+82. 2. 555. 0100`) — 빈칸 하나로 (이슈 138)
+    text = DOT_GAP_RE.sub(" ", text)
+    # 메일 도메인의 점을 쌍점으로 읽은 것(`…@shop.hanbit:com`) — 점으로 (이슈 142)
+    return EMAIL_COLON_RE.sub(r"\1.", text)
 
 
 def latin_letters(token: str) -> str:
@@ -1948,6 +2034,9 @@ def is_role_token(token: str) -> bool:
     for k in ROLE_KEYWORDS:
         if k[0].isascii():
             if latin == k:
+                return True
+            # 인식이 한 글자 틀리거나 빠뜨린 긴 영문 직무 낱말(`Presiden`) — 일곱 자 넘는 낱말만 (이슈 140)
+            if len(k) >= 7 and len(latin) >= 6 and levenshtein(latin, k) <= 1:
                 return True
         elif token.endswith(k):
             # `…연구원` 은 그 낱말 하나이거나 `수석` · `책임` 따위 두 글자 뒤일 때만 직무 — 더 길면 기관 (ⓗ)
@@ -2084,6 +2173,70 @@ def names_from(order: int, names: list) -> bool:
     return any(n[2] == order for n in names)
 
 
+def is_lone_phone_label(text: str) -> bool:
+    """번호 없이 이름표만 있는 줄(`FAX` · `팩스` · `Mobile`) — 이슈 141."""
+    if " " in text or len(text) > 12 or any("0" <= ch <= "9" for ch in text) or "@" in text:
+        return False
+    kind = label_kind(label_key(text))
+    return kind in (("kind", "fax"), ("kind", "mobile"), ("kind", "office"), ("phone",))
+
+
+def is_bare_phone(text: str) -> bool:
+    found = PHONE_RE.findall(text)
+    return len(found) == 1 and found[0] == text
+
+
+def merged_lone_labels(texts: list) -> list:
+    """인식이 이름표와 번호를 다른 줄로 떼어 읽은 것(`02-555-0199` / `FAX`)을 한 줄로 — 이름표 줄 바로 앞이 이름표 없는
+    번호 줄이면 그 줄에, 아니면 바로 뒤의 번호 줄에 붙인다 (이슈 141)."""
+    out = list(texts)
+    i = 0
+    while i < len(out):
+        text = out[i][0]
+        if is_lone_phone_label(text):
+            if i > 0 and is_bare_phone(out[i - 1][0]):
+                out[i - 1] = (f"{text} {out[i - 1][0]}", out[i - 1][1])
+                del out[i]
+                continue
+            if i + 1 < len(out) and is_bare_phone(out[i + 1][0]):
+                out[i + 1] = (f"{text} {out[i + 1][0]}", out[i + 1][1])
+                del out[i]
+                continue
+        i += 1
+    return out
+
+
+AT_NOISES = ["(a)", "a)", "(a", "@)", "a"]
+EMAIL_LOCAL_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+
+
+def recovered_at(text: str, sites: list[str]) -> str:
+    """메일 이름표 줄에 `@` 가 없고 끝이 같은 명함 누리집 도메인이면, 그 앞의 `a` · `a)` · `(a)` 를 `@` 로
+    (`E-mail. seoyunasbworld.com` 꼴 — 인식이 `@` 를 `a` 로 읽음 · 이슈 145)."""
+    if "@" in text:
+        return text
+    head, _, token = text.rpartition(" ")
+    if not head or label_kind(label_key(head)) != ("kind", "email"):
+        return text
+    lower = token.lower()
+    for site in sites:
+        if not site or not lower.endswith(site) or len(lower) == len(site):
+            continue
+        before = token[:len(token) - len(site)]
+        for noise in AT_NOISES:
+            if before.endswith(noise) and len(before) > len(noise):
+                local = before[:len(before) - len(noise)]
+                if EMAIL_LOCAL_RE.search(local):
+                    return f"{head} {local}@{token[len(token) - len(site):]}"
+    return text
+
+
+def local_hit(token: str, locals_: list, domains_: list) -> bool:
+    """영문 낱말(3자 이상)이 같은 명함 메일 아이디 안에 있고 메일 도메인에는 없다 (이슈 146 · 149)."""
+    word = latin_letters(token)
+    return len(word) >= 3 and any(word in local for local in locals_) and not any(word in d for d in domains_)
+
+
 def parse_card(lines: list[list]) -> dict:
     """명함 줄 → 칸. 이슈 130 (2026-11-26 · 실제 명함 13장) 에서 다시 짰다 — Swift `BusinessCardParser` 와 같은 규칙.
 
@@ -2099,7 +2252,11 @@ def parse_card(lines: list[list]) -> dict:
         text = collapsed_spaces(normalized(raw))
         if text:
             texts.append((text, height))
+    texts = merged_lone_labels(texts)
     sites = [site_domain(m.group(0)) for t, _ in texts for m in URL_RE.finditer(t)]
+    of_depts = {}  # 차례 → `Head of … Team` 의 팀 (그 줄이 직무로 뽑힐 때만 소속에 붙인다)
+    domains_ = [e.split("@")[-1].lower() for t, _ in texts for e in EMAIL_RE.findall(tidy_contact(t))]
+    locals_ = [e.split("@")[0].lower() for t, _ in texts for e in EMAIL_RE.findall(tidy_contact(t))]
     contact_lines = []
     names = []   # (순위, -높이, 차례, 이름)
     roles = []   # (순위, 차례, 글)
@@ -2111,7 +2268,7 @@ def parse_card(lines: list[list]) -> dict:
         lower = text.lower()
         kind = "other"
         # ① 연락 줄
-        contact_text = tidy_contact(text)
+        contact_text = recovered_at(tidy_contact(text), sites)
         for e in EMAIL_RE.findall(contact_text):
             contact_text = contact_text.replace(e, corrected_email(e, sites))
         emails = EMAIL_RE.findall(contact_text)
@@ -2138,11 +2295,20 @@ def parse_card(lines: list[list]) -> dict:
                 if not is_syllables(t):
                     break
                 lead.append(t)
+            # 영문 이름 + 직무 한 줄(`Seoyun Han Vice President`) — 맨 앞 두 낱말이 이름 모양이면 이름 후보(영문 순위)로,
+            # 나머지는 직무로 (이슈 140)
+            if not lead and first >= 2 and CAP_WORD_RE.search(tokens[0]) and CAP_WORD_RE.search(tokens[1]) \
+                    and not is_role_token(tokens[0]) and not is_role_token(tokens[1]) \
+                    and not has_latin_org_word(f"{tokens[0]} {tokens[1]}"):
+                names.append((3, -height, order, f"{tokens[0]} {tokens[1]}"))
+                role_text = " ".join(tokens[2:]).lstrip("|/,· ")
             after = tokens[len(lead)]
-            if lead and (len(lead) == first or after[:1].isascii() and after[:1].isalpha()) \
+            # 이름과 직무 사이에 구분 기호 낱말만 있으면(`한서윤 | 대표`) 바로 붙은 것과 같다 (이슈 152)
+            reach = len(lead) == first or bool(lead) and all(t in SEP_TOKENS for t in tokens[len(lead):first])
+            if lead and (reach or after[:1].isascii() and after[:1].isalpha()) \
                     and is_name_word("".join(lead)):
                 names.append((0, -height, order, "".join(lead)))
-                if len(lead) == first:
+                if reach:
                     role_text = " ".join(tokens[first:])
             # 기관 낱말이 모든 직무 낱말보다 앞이면 그 줄을 나눈다 — `한빛대학교 연구원` → 소속 · 직무
             org_at = next((i for i, t in enumerate(tokens) if is_org(t)), None)
@@ -2153,11 +2319,18 @@ def parse_card(lines: list[list]) -> dict:
                 kinds.append("role")
                 continue
             if is_role_token(pieces[-1]) or not (is_org(text) or is_org2(text)):
+                # `Head of Partner Relations Team` — `of` 오른쪽이 팀 · 부서면 왼쪽은 직무, 오른쪽은 부서 (이슈 146 · 사용자)
+                left, of, right = role_text.partition(" of ")
+                if of and left and right and latin_letters(right.split(" ")[-1]) in LATIN_TEAM_WORDS \
+                        and any(is_role_token(p) for p in role_pieces(left)):
+                    role_text = left
+                    of_depts[order] = right
                 roles.append((role_rank(role_text), order, fixed_role(role_text)))
                 kinds.append("role")
                 continue
-        # ③ 첫째 순위 기관 — 같은 줄에 주소가 이어지면 앞에서 자른다 (ⓛ)
-        if is_org(text):
+        # ③ 첫째 순위 기관 — 같은 줄에 주소가 이어지면 앞에서 자른다 (ⓛ). 기관 낱말이 주소 낱말 안에만 있으면
+        # (`…연구소로 150` 같은 도로 이름) 기관이 아니다 (이슈 147)
+        if is_org(" ".join(t for t in tokens if not is_address_token(t))):
             cut = next((i for i, t in enumerate(tokens) if i > 0 and is_address_token(t)), None)
             org = text
             if cut is not None and is_org(" ".join(tokens[:cut])):
@@ -2187,6 +2360,24 @@ def parse_card(lines: list[list]) -> dict:
             names.append((0, -height, order, "".join(lead)))
             kinds.append("name")
             continue
+        # ④ 한글 회사 이름 + 괄호 속 영문 이름에 기관 낱말(`한빛심테크놀로지 (HanbitSim Technology)`) — 둘째 순위 기관 (이슈 152)
+        m = HANGUL_PAREN_LATIN_RE.search(text)
+        if m and has_latin_org_word(m.group(2)):
+            orgs.append((1, order, text))
+            kinds.append("org")
+            continue
+        # ⑥ `|` 로 나뉜 줄의 한 조각이 성으로 시작하는 한글 이름(`… | 한서 윤`) — 인식이 직책 글과 이름을 한 줄로 (이슈 151)
+        if " | " in text:
+            found = None
+            for piece in text.split(" | "):
+                joined = piece.replace(" ", "")
+                if is_syllables(joined) and has_surname(joined) and is_name_word(joined) \
+                        and (2 <= len(joined) <= 3 or len(joined) == 4 and joined[:2] in SURNAMES2):
+                    found = joined
+            if found:
+                names.append((1, -height, order, found))
+                kinds.append("name")
+                continue
         # ⑥ 한글 이름
         if is_hangul_name(text) and is_name_word(text.replace(" ", "")):
             joined = text.replace(" ", "")
@@ -2195,6 +2386,14 @@ def parse_card(lines: list[list]) -> dict:
             continue
         # ⑦ 영문 부서 — `Division` · `Department` 한 낱말 줄은 윗줄에 잇고, 그 낱말로 끝나는 줄은 그대로 (ⓩ)
         if latin_letters(tokens[-1]) in LATIN_DEPT_WORDS:
+            # `직무 / 부서` 한 줄 — 왼쪽은 직무, 오른쪽만 부서 (이슈 138)
+            left, bar, right = text.partition("/")
+            left, right = left.strip(" "), right.strip(" ")
+            if bar and left and right and not any(latin_letters(t) in LATIN_DEPT_WORDS for t in left.split(" ")):
+                roles.append((1, order, fixed_role(left)))
+                depts.append(right)
+                kinds.append("role")
+                continue
             if len(tokens) == 1 and order > 0 and kinds[order - 1] == "other":
                 depts.append(f"{texts[order - 1][0]} {text}")
             else:
@@ -2205,6 +2404,25 @@ def parse_card(lines: list[list]) -> dict:
         if pieces and all(is_dept_token(p) for p in pieces):
             depts.append(pieces[-1])
             kinds.append("dept")
+            continue
+        # ⑧ 메일 아이디에 성이 든 영문 이름(`S.YUN HAN` ↔ `syhan@…`) — 모두 대문자여도 이름 (이슈 146)
+        # 두세 낱말이면 마지막 낱말, 네 낱말까지는 어느 낱말이든(`Seoyun Han Min Ji` 꼴 · 이슈 149) — 메일 도메인에 든 낱말은 빼고
+        if 2 <= len(tokens) <= 4 and all(LATIN_NAME_TOKEN_RE.search(t) for t in tokens) \
+                and any(local_hit(t, locals_, domains_) for t in (tokens if len(tokens) == 4 else tokens[-1:])) \
+                and not has_latin_org_word(text):
+            names.append((1, -height, order, text))
+            kinds.append("name")
+            continue
+        # ⑧ 영문 기관 이름 — 낱말마다 대문자로 시작하는 세 낱말 넘는 줄에 `Group` · `Center` · `Institute` (이슈 146)
+        if len(tokens) >= 3 and all(t[:1].isascii() and t[:1].isupper() for t in tokens) \
+                and not any("0" <= c <= "9" for c in text) and any(latin_letters(t) in LATIN_ORG2_WORDS for t in tokens):
+            orgs.append((1, order, text))
+            kinds.append("org")
+            continue
+        # ⑧ 로고 약칭의 `S` · `O` 를 숫자로 읽은 것(`5L`) — 대문자와 `5` · `0` 만인 한 낱말은 글자로 바꿔 기관 후보 (이슈 145)
+        if MISREAD_LOGO_RE.search(text) and any("A" <= c <= "Z" for c in text) and any(c in "50" for c in text):
+            orgs.append((3, order, text.replace("5", "S").replace("0", "O")))
+            kinds.append("other")
             continue
         # ⑧ 영문 — 모두 대문자면 기관 후보, 아니면 영문 이름 후보 (ⓝ)
         if is_all_caps(text):
@@ -2219,6 +2437,22 @@ def parse_card(lines: list[list]) -> dict:
             kinds.append("name")
             continue
         kinds.append(kind)
+    # 영문 회사 줄(`… Private Limited`) 두 줄 안 위의 영문 이름 모양 줄(`Hanbit Manufacturing`)은 회사 이름의 앞부분 —
+    # 더 나은 이름 후보가 따로 있을 때만 (이슈 149)
+    for k, (rank, o_order, o_text) in enumerate(orgs):
+        prev = sorted((n for n in names if n[0] == 3 and o_order - 2 <= n[2] < o_order), key=lambda n: -n[2])
+        if rank == 0 and prev and all(ch.isascii() for ch in o_text) and any(n[0] < 3 for n in names):
+            orgs[k] = (rank, prev[0][2], f"{prev[0][3]} {o_text}")
+            names = [n for n in names if n is not prev[0]]
+    # 직무 줄 바로 위의 영문 두세 낱말(모두 대문자여도) — 이름. 손글씨 메모를 인식이 한글로 읽은 것보다 먼저 (이슈 148)
+    for i in range(len(texts) - 1):
+        line = texts[i][0]
+        toks = line.split(" ")
+        if kinds[i] == "other" and kinds[i + 1] == "role" and 2 <= len(toks) <= 3 \
+                and all(LATIN_NAME_TOKEN_RE.search(t) and "A" <= t[0] <= "Z" for t in toks) and not has_latin_org_word(line):
+            names.append((1, -texts[i][1], i, line))
+            orgs = [o for o in orgs if o[1] != i]
+            kinds[i] = "name"
     # 주소 줄 바로 위의 한글 낱말 하나 — `주식회사` 없는 회사 이름 (ⓔ)
     def company_like(i: int) -> bool:
         """한글로만 된 한두 낱말(3~12자) · 이름 모양(성으로 시작하는 2~3자 · 두 글자 성 4자)이 아님."""
@@ -2254,6 +2488,8 @@ def parse_card(lines: list[list]) -> dict:
         out["name"] = min(names)[3]
     if roles:
         out["role"] = min(roles)[2]
+        if not depts and min(roles)[1] in of_depts:
+            depts.append(of_depts[min(roles)[1]])
     if orgs:
         org = min(orgs)[2]
         if depts and depts[0] not in org:
@@ -2799,6 +3035,7 @@ def build() -> dict:
     out["cardParse"] = [{"name": c["name"], "lines": c["lines"], "expected": parse_card(c["lines"])}
                         for c in cases["cardParse"]]
     out["cardMask"] = [{"text": t, "expected": card_mask(t)} for t in cases["cardMask"]]
+    out["phoneFormat"] = [{"text": t, "expected": phone_format(t)} for t in cases["phoneFormat"]]
     out["recencySort"] = [{"name": c["name"], "people": c["people"], "expected": sort_recency(c["people"])}
                           for c in cases["recencySort"]]
     out["recentCompanions"] = [{"name": c["name"], "records": c["records"], "excluding": c.get("excluding", []),

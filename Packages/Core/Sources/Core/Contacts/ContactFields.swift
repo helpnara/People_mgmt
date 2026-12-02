@@ -121,12 +121,19 @@ public enum ContactSorter {
         let isEmail: Bool
     }
 
+    static let urlLabels: Set<String> = ["url", "web", "website", "homepage", "w", "홈페이지", "누리집"]
+
     static func sort(_ token: String, into fields: inout ContactFields) {
         // 누리집 주소 — 한 조각에 번호와 함께 있으면 먼저 떼어 기타로 (이슈 130 ⓕ · 명함 2).
         var token = token
         let urls = BusinessCardParser.matches(BusinessCardParser.urlPattern, in: token)
         if !urls.isEmpty {
             let rest = TextNormalization.collapsedSpaces(BusinessCardParser.replacing(BusinessCardParser.urlPattern, in: token, with: " "))
+            // 남은 것이 누리집 이름표뿐이면(`URL :` · `Web`) 버린다 (이슈 144).
+            if urlLabels.contains(labelKey(rest)), !rest.unicodeScalars.contains(where: { (0x30...0x39).contains($0.value) }) {
+                for url in urls { fields.place(url, as: .other) }
+                return
+            }
             if !rest.isEmpty {
                 for url in urls { fields.place(url, as: .other) }
                 token = rest
@@ -175,6 +182,8 @@ public enum ContactSorter {
             default: return nil
             }
         }
+        // 한 글자짜리 모르는 이름표는 인식이 `T` · `M` 을 잘못 읽은 것으로 본다(`[r]` · 이슈 142) — 번호 모양으로 가른다.
+        if kind == .unknown, label.count == 1 { return isMobile(value) ? .mobile : .office }
         switch kind {
         case .none, .phone: return isMobile(value) ? .mobile : .office
         case .kind(.email), .unknown: return nil
@@ -204,7 +213,7 @@ public enum ContactSorter {
         func has(_ parts: [String]) -> Bool { parts.contains { key.contains($0) } }
         if key == "f" || has(["fax", "팩스"]) { return .kind(.fax) }
         if ["e", "email", "mail"].contains(key) || has(["메일"]) { return .kind(.email) }
-        if ["m", "c", "hp", "handphone"].contains(key) || has(["mobile", "iphone", "cell", "휴대", "핸드폰", "모바일"]) {
+        if ["m", "c", "hp", "mp", "handphone"].contains(key) || has(["mobile", "iphone", "cell", "휴대", "핸드폰", "모바일"]) {
             return .kind(.mobile)
         }
         if ["o", "main", "dir"].contains(key) || has(["office", "work", "company", "direct", "회사", "사무실", "직장", "대표", "직통"]) {

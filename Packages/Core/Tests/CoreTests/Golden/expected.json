@@ -1520,6 +1520,1195 @@
     {
       "expected": {
         "contact": {
+          "email": "seoyun@hanbit.co.kr",
+          "fax": "+82 2 555 0199",
+          "mobile": "+82 10 5555 0101",
+          "office": "+82 2 555 0100",
+          "other": ""
+        },
+        "emails": [
+          "seoyun@hanbit.co.kr"
+        ],
+        "lines": [
+          "Hanbit",
+          "Better Every Day with Hanbit",
+          "Seoyun Han",
+          "Semior Dsta Strategy Consulram / Strategy Division",
+          "(주)한빛",
+          "12345) 서울시 한빛구 바다로 39, 한빛회관 6층",
+          "6F. Hanbit Bldg. 39, Bada-ro, Hanbit-gu, Seoul. Korea",
+          "Tel +82. 2. 555. 0100 Mobile +82. 10. 5555. 0101",
+          "Fax +82. 2. 555. 0199 E-mail seoyun@hanbit.co.kr"
+        ],
+        "name": "Seoyun Han",
+        "organization": "(주)한빛 Strategy Division",
+        "phones": [
+          "+82 2 555 0100",
+          "+82 10 5555 0101"
+        ],
+        "role": "Semior Dsta Strategy Consulram"
+      },
+      "lines": [
+        [
+          "Hanbit",
+          0.1272
+        ],
+        [
+          "Better Every Day with Hanbit",
+          0.0505
+        ],
+        [
+          "Seoyun Han",
+          0.0947
+        ],
+        [
+          "Semior Dsta Strategy Consulram / Strategy Division",
+          0.063
+        ],
+        [
+          "(주)한빛",
+          0.0562
+        ],
+        [
+          "12345) 서울시 한빛구 바다로 39, 한빛회관 6층",
+          0.0881
+        ],
+        [
+          "6F. Hanbit Bldg. 39, Bada-ro, Hanbit-gu, Seoul. Korea",
+          0.0749
+        ],
+        [
+          "Tel +82. 2. 555. 0100 Mobile +82. 10. 5555. 0101",
+          0.0793
+        ],
+        [
+          "Fax +82. 2. 555. 0199 E-mail seoyun@hanbit.co.kr",
+          0.0807
+        ]
+      ],
+      "name": "명함 점으로 끊은 번호 · 직무 / 부서 한 줄 (이슈 138)"
+    },
+    {
+      "expected": {
+        "contact": {
+          "email": "seoyun@hanbit.co.kr",
+          "fax": "+82 2 555.0199",
+          "mobile": "+82 10 5555 0101",
+          "office": "+82 2 555 0100",
+          "other": ""
+        },
+        "emails": [
+          "seoyun@hanbit.co.kr"
+        ],
+        "lines": [
+          "Hanbit",
+          "Seoyun Han tice Presiden",
+          "(주)한빛",
+          "Tel +82. 2. 555. 0100 Fax +82. 2. 555.0199",
+          "Mobile +82. 10. 5555. 0101 E-mail seoyun@hanbit.co.kr"
+        ],
+        "name": "Seoyun Han",
+        "organization": "(주)한빛",
+        "phones": [
+          "+82 2 555 0100",
+          "+82 2 555.0199",
+          "+82 10 5555 0101"
+        ],
+        "role": "tice Presiden"
+      },
+      "lines": [
+        [
+          "Hanbit",
+          0.124
+        ],
+        [
+          "Seoyun Han tice Presiden",
+          0.1012
+        ],
+        [
+          "(주)한빛",
+          0.0589
+        ],
+        [
+          "Tel +82. 2. 555. 0100 Fax +82. 2. 555.0199",
+          0.0475
+        ],
+        [
+          "Mobile +82. 10. 5555. 0101 E-mail seoyun@hanbit.co.kr",
+          0.0549
+        ]
+      ],
+      "name": "영문 이름 + 직무 한 줄 · 직무 낱말 오독 (이슈 140)"
+    },
+    {
+      "expected": {
+        "contact": {
+          "email": "",
+          "fax": "",
+          "mobile": "+65 9555 0101",
+          "office": "",
+          "other": ""
+        },
+        "emails": [],
+        "lines": [
+          "Seoyun Han Vice President",
+          "Hanbit Labs",
+          "M +65 9555 0101"
+        ],
+        "name": "Seoyun Han",
+        "organization": "Hanbit Labs",
+        "phones": [
+          "+65 9555 0101"
+        ],
+        "role": "Vice President"
+      },
+      "lines": [
+        [
+          "Seoyun Han Vice President",
+          0.1
+        ],
+        [
+          "Hanbit Labs",
+          0.05
+        ],
+        [
+          "M +65 9555 0101",
+          0.04
+        ]
+      ],
+      "name": "영문 이름 + 직무 한 줄 (이슈 140)"
+    },
+    {
+      "expected": {
+        "contact": {
+          "email": "hs0101@hnbh.org",
+          "fax": "02-555-0199",
+          "mobile": "010-5555-0101",
+          "office": "02-555-0100",
+          "other": ""
+        },
+        "emails": [
+          "hs0101@hnbh.org"
+        ],
+        "lines": [
+          "HNBH",
+          "한빛대학교병원 영상의학과",
+          "한빛대학교병원",
+          "임상연구강사",
+          "한서윤",
+          "이학박사",
+          "PHONE 02-555-0100",
+          "FAX 02-555-0199",
+          "12345 서울특별시 한빛구 바다로 101",
+          "MOBILE 010-5555-0101",
+          "한빛대학교병원",
+          "E-MAIL hs0101@hnbh.org",
+          "E-MAIL"
+        ],
+        "name": "한서윤",
+        "organization": "한빛대학교병원 영상의학과",
+        "phones": [
+          "02-555-0100",
+          "010-5555-0101"
+        ],
+        "role": "임상연구강사"
+      },
+      "lines": [
+        [
+          "HNBH",
+          0.1107
+        ],
+        [
+          "한빛대학교병원 영상의학과",
+          0.0645
+        ],
+        [
+          "한빛대학교병원",
+          0.0668
+        ],
+        [
+          "임상연구강사",
+          0.0486
+        ],
+        [
+          "한서윤",
+          0.0887
+        ],
+        [
+          "이학박사",
+          0.043
+        ],
+        [
+          "PHONE 02-555-0100",
+          0.0423
+        ],
+        [
+          "02-555-0199",
+          0.043
+        ],
+        [
+          "FAX",
+          0.0349
+        ],
+        [
+          "12345 서울특별시 한빛구 바다로 101",
+          0.0518
+        ],
+        [
+          "MOBILE 010-5555-0101",
+          0.043
+        ],
+        [
+          "한빛대학교병원",
+          0.0457
+        ],
+        [
+          "E-MAIL hs0101@hnbh.org",
+          0.0661
+        ],
+        [
+          "E-MAIL",
+          0.0349
+        ]
+      ],
+      "name": "떨어진 팩스 이름표 · 강사 직무 (이슈 141)"
+    },
+    {
+      "expected": {
+        "contact": {
+          "email": "seoyun.han@shop.hanbit.com",
+          "fax": "",
+          "mobile": "+8210 5555 0101",
+          "office": "+827055550100",
+          "other": ""
+        },
+        "emails": [
+          "seoyun.han@shop.hanbit.com"
+        ],
+        "lines": [
+          "HANBIT",
+          "한서윤",
+          "시니어 세일즈 어드바이저",
+          "한빛 매장 바다점",
+          "12345 경기도 한빛시 바다구 바다역로140번길 20 1F",
+          "[r] +827055550100 [M] +8210 5555 0101",
+          "seoyun.han@shop.hanbit:com",
+          "hanbitgroup.com"
+        ],
+        "name": "한서윤",
+        "organization": "HANBIT",
+        "phones": [
+          "+827055550100",
+          "+8210 5555 0101"
+        ],
+        "role": "시니어 세일즈 어드바이저"
+      },
+      "lines": [
+        [
+          "HANBIT",
+          0.098
+        ],
+        [
+          "한서윤",
+          0.0504
+        ],
+        [
+          "시니어 세일즈 어드바이저",
+          0.0566
+        ],
+        [
+          "한빛 매장 바다점",
+          0.0588
+        ],
+        [
+          "12345 경기도 한빛시 바다구 바다역로140번길 20 1F",
+          0.0617
+        ],
+        [
+          "[r] +827055550100 [M] +8210 5555 0101",
+          0.0655
+        ],
+        [
+          "seoyun.han@shop.hanbit:com",
+          0.056
+        ],
+        [
+          "hanbitgroup.com",
+          0.0683
+        ]
+      ],
+      "name": "괄호 이름표 오독 · 메일 쌍점 · 외래어 직함 (이슈 142)"
+    },
+    {
+      "expected": {
+        "contact": {
+          "email": "seoyun@hanbit.com",
+          "fax": "",
+          "mobile": "010-5555-0101",
+          "office": "",
+          "other": "https://hbt.hanbit.com/ko"
+        },
+        "emails": [
+          "seoyun@hanbit.com"
+        ],
+        "lines": [
+          "hBT",
+          "한서윤 Seoyun Han",
+          "Senior BD, Mobility / HBT Global Partner BD",
+          "12345 서울특별시 한빛구 바다로 508 한빛타워 13층",
+          "508, Bada-ro, Hanbit-gu, Seoul, 12345, Rep. of Korea",
+          "Cell (+82 0) 10-5555-0101 • seoyun@hanbit.com",
+          "https://hbt.hanbit.com/ko"
+        ],
+        "name": "한서윤",
+        "organization": "HBT",
+        "phones": [
+          "010-5555-0101"
+        ],
+        "role": "Senior BD, Mobility / HBT Global Partner BD"
+      },
+      "lines": [
+        [
+          "hBT",
+          0.1378
+        ],
+        [
+          "한서윤 Seoyun Han",
+          0.1071
+        ],
+        [
+          "Senior BD, Mobility / HBT Global Partner BD",
+          0.0795
+        ],
+        [
+          "12345 서울특별시 한빛구 바다로 508 한빛타워 13층",
+          0.0726
+        ],
+        [
+          "508, Bada-ro, Hanbit-gu, Seoul, 12345, Rep. of Korea",
+          0.0728
+        ],
+        [
+          "Cell (+82 0) 10-5555-0101 • seoyun@hanbit.com",
+          0.0569
+        ],
+        [
+          "https://hbt.hanbit.com/ko",
+          0.0593
+        ]
+      ],
+      "name": "괄호 안 +82 0 · BD 직함 (이슈 143)"
+    },
+    {
+      "expected": {
+        "contact": {
+          "email": "seoyun0101@hbt-g.com",
+          "fax": "",
+          "mobile": "",
+          "office": "+81-70-5555-0100",
+          "other": "www.hbt.co.jp/en/"
+        },
+        "emails": [
+          "seoyun0101@hbt-g.com"
+        ],
+        "lines": [
+          "HBT",
+          "Seoyun Han",
+          "Make it better",
+          "Researcher",
+          "Systems Engineering Dept.",
+          "Advanced Technology Center",
+          "Research and Development Division",
+          "I HBT Corporation",
+          "1,Bada-cho, Hanbit-ku, Hanbit 123-4567 Japan",
+          "TEL +81-70-5555-0100",
+          "E-mail : seoyun0101@hbt-g.com",
+          "URL : www.hbt.co.jp/en/"
+        ],
+        "name": "Seoyun Han",
+        "organization": "HBT Research and Development Division",
+        "phones": [
+          "+81-70-5555-0100"
+        ],
+        "role": "Researcher"
+      },
+      "lines": [
+        [
+          "HBT",
+          0.1008
+        ],
+        [
+          "Seoyun Han",
+          0.0969
+        ],
+        [
+          "Make it better",
+          0.0471
+        ],
+        [
+          "Researcher",
+          0.0434
+        ],
+        [
+          "Systems Engineering Dept.",
+          0.0504
+        ],
+        [
+          "Advanced Technology Center",
+          0.0463
+        ],
+        [
+          "Research and Development Division",
+          0.049
+        ],
+        [
+          "I HBT Corporation",
+          0.081
+        ],
+        [
+          "1,Bada-cho, Hanbit-ku, Hanbit 123-4567 Japan",
+          0.0537
+        ],
+        [
+          "TEL +81-70-5555-0100",
+          0.0381
+        ],
+        [
+          "E-mail : seoyun0101@hbt-g.com",
+          0.0494
+        ],
+        [
+          "URL : www.hbt.co.jp/en/",
+          0.0463
+        ]
+      ],
+      "name": "영문 Researcher 직함 (이슈 144)"
+    },
+    {
+      "expected": {
+        "contact": {
+          "email": "seoyun@sbworld.com",
+          "fax": "+82 53-555-0199",
+          "mobile": "+82 10-5555-0101",
+          "office": "+8253-555-0100",
+          "other": "www.sbworld.com"
+        },
+        "emails": [
+          "seoyun@sbworld.com"
+        ],
+        "lines": [
+          "정직•열정 •나눔",
+          "5B",
+          "미래기술센터",
+          "한서윤 센터장",
+          "Corporation",
+          "경북 한빛시 바다읍",
+          "Tel. +8253-555-0100",
+          "바다공단로 77",
+          "Fax. +82 53-555-0199",
+          "Cell. +82 10-5555-0101",
+          "www.sbworld.com",
+          "E-mail. seoyunasbworld.com"
+        ],
+        "name": "한서윤",
+        "organization": "SB 미래기술센터",
+        "phones": [
+          "+8253-555-0100",
+          "+82 10-5555-0101"
+        ],
+        "role": "센터장"
+      },
+      "lines": [
+        [
+          "정직•열정 •나눔",
+          0.0602
+        ],
+        [
+          "5B",
+          0.1715
+        ],
+        [
+          "미래기술센터",
+          0.0537
+        ],
+        [
+          "한서윤 센터장",
+          0.0906
+        ],
+        [
+          "Corporation",
+          0.0702
+        ],
+        [
+          "경북 한빛시 바다읍",
+          0.0581
+        ],
+        [
+          "Tel. +8253-555-0100",
+          0.0581
+        ],
+        [
+          "바다공단로 77",
+          0.0586
+        ],
+        [
+          "Fax. +82 53-555-0199",
+          0.0581
+        ],
+        [
+          "Cell. +82 10-5555-0101",
+          0.0655
+        ],
+        [
+          "www.sbworld.com",
+          0.0552
+        ],
+        [
+          "E-mail. seoyunasbworld.com",
+          0.074
+        ]
+      ],
+      "name": "로고 숫자 오독 · 메일 @ 를 a 로 (이슈 145)"
+    },
+    {
+      "expected": {
+        "contact": {
+          "email": "seoyun@sbworld.com",
+          "fax": "",
+          "mobile": "",
+          "office": "+8253-555-0100",
+          "other": "www.sbworld.com"
+        },
+        "emails": [
+          "seoyun@sbworld.com"
+        ],
+        "lines": [
+          "SB",
+          "미래기술센터",
+          "한서 윤 센터장",
+          "Corporation",
+          "Tel. +8253-555-0100",
+          "www.sbworld.com",
+          "E-mail. seoyuna)sbworld.com"
+        ],
+        "name": "한서윤",
+        "organization": "SB 미래기술센터",
+        "phones": [
+          "+8253-555-0100"
+        ],
+        "role": "센터장"
+      },
+      "lines": [
+        [
+          "SB",
+          0.1708
+        ],
+        [
+          "미래기술센터",
+          0.0524
+        ],
+        [
+          "한서 윤 센터장",
+          0.0915
+        ],
+        [
+          "Corporation",
+          0.0714
+        ],
+        [
+          "Tel. +8253-555-0100",
+          0.0567
+        ],
+        [
+          "www.sbworld.com",
+          0.0584
+        ],
+        [
+          "E-mail. seoyuna)sbworld.com",
+          0.0595
+        ]
+      ],
+      "name": "메일 @ 를 a) 로 (이슈 145)"
+    },
+    {
+      "expected": {
+        "contact": {
+          "email": "syhan@hanbit.com",
+          "fax": "",
+          "mobile": "+65 9555 0101",
+          "office": "",
+          "other": "www.hanbit.com/sg"
+        },
+        "emails": [
+          "syhan@hanbit.com"
+        ],
+        "lines": [
+          "HBTNOAI",
+          "S.YUN HAN",
+          "Head of Partner Relations Team",
+          "MOBILITY GROUP",
+          "Hanbit Mobility Group Open Lab",
+          "Singapore",
+          "2 Bada Link, Singapore 123456",
+          "M +65 9555 0101",
+          "www.hanbit.com/sg",
+          "syhan@hanbit.com"
+        ],
+        "name": "S.YUN HAN",
+        "organization": "Hanbit Mobility Group Open Lab Partner Relations Team",
+        "phones": [
+          "+65 9555 0101"
+        ],
+        "role": "Head"
+      },
+      "lines": [
+        [
+          "HBTNOAI",
+          0.0669
+        ],
+        [
+          "S.YUN HAN",
+          0.0669
+        ],
+        [
+          "Head of Partner Relations Team",
+          0.0538
+        ],
+        [
+          "MOBILITY GROUP",
+          0.0378
+        ],
+        [
+          "Hanbit Mobility Group Open Lab",
+          0.0693
+        ],
+        [
+          "Singapore",
+          0.0618
+        ],
+        [
+          "2 Bada Link, Singapore 123456",
+          0.0643
+        ],
+        [
+          "M +65 9555 0101",
+          0.0436
+        ],
+        [
+          "www.hanbit.com/sg",
+          0.0523
+        ],
+        [
+          "syhan@hanbit.com",
+          0.0566
+        ]
+      ],
+      "name": "대문자 영문 이름 · Head of 팀 · 영문 Group 기관 (이슈 146)"
+    },
+    {
+      "expected": {
+        "contact": {
+          "email": "seoyun@hanbit.com",
+          "fax": "",
+          "mobile": "010-5555-0101",
+          "office": "031-555-0100",
+          "other": "www.hanbitmobility.com"
+        },
+        "emails": [
+          "seoyun@hanbit.com"
+        ],
+        "lines": [
+          "HANBIT",
+          "MOBILITY GROUP",
+          "한서윤",
+          "R&D협력팀",
+          "연구원",
+          "모빌리티부문",
+          "R&D본부",
+          "12345 경기도 한빛시 바다읍 한빛연구소로 150",
+          "TEL : 031-555-0100 M.P : 010-5555-0101",
+          "email : seoyun@hanbit.com www.hanbitmobility.com"
+        ],
+        "name": "한서윤",
+        "organization": "HANBIT R&D협력팀",
+        "phones": [
+          "031-555-0100",
+          "010-5555-0101"
+        ],
+        "role": "연구원"
+      },
+      "lines": [
+        [
+          "HANBIT",
+          0.0938
+        ],
+        [
+          "MOBILITY GROUP",
+          0.0469
+        ],
+        [
+          "한서윤",
+          0.085
+        ],
+        [
+          "R&D협력팀",
+          0.0553
+        ],
+        [
+          "연구원",
+          0.0528
+        ],
+        [
+          "모빌리티부문",
+          0.0567
+        ],
+        [
+          "R&D본부",
+          0.0737
+        ],
+        [
+          "12345 경기도 한빛시 바다읍 한빛연구소로 150",
+          0.0557
+        ],
+        [
+          "TEL : 031-555-0100 M.P : 010-5555-0101",
+          0.0528
+        ],
+        [
+          "email : seoyun@hanbit.com www.hanbitmobility.com",
+          0.0654
+        ]
+      ],
+      "name": "도로 이름 속 기관 낱말 · M.P 이름표 (이슈 147)"
+    },
+    {
+      "expected": {
+        "contact": {
+          "email": "",
+          "fax": "",
+          "mobile": "+65 9555 0101",
+          "office": "",
+          "other": "WWW.HANBIT.SG"
+        },
+        "emails": [],
+        "lines": [
+          "넌혀서",
+          "메모장 (abcdefgh)",
+          "SEOYUN HAN",
+          "Vice President, Engineering",
+          "Mobile: +65 9555 0101",
+          "eco-SAFE",
+          "IAS",
+          "SeoyunHanahanbittechnologies.com",
+          "Email:",
+          "HANBIT Technologies Pte Ltd",
+          "14 Bada Road, Singapore 123456",
+          "WWW.HANBIT.SG"
+        ],
+        "name": "SEOYUN HAN",
+        "organization": "HANBIT Technologies Pte Ltd",
+        "phones": [
+          "+65 9555 0101"
+        ],
+        "role": "Vice President, Engineering"
+      },
+      "lines": [
+        [
+          "넌혀서",
+          0.132
+        ],
+        [
+          "메모장 (abcdefgh)",
+          0.116
+        ],
+        [
+          "SEOYUN HAN",
+          0.0819
+        ],
+        [
+          "Vice President, Engineering",
+          0.0585
+        ],
+        [
+          "Mobile: +65 9555 0101",
+          0.0439
+        ],
+        [
+          "eco-SAFE",
+          0.1332
+        ],
+        [
+          "IAS",
+          0.0643
+        ],
+        [
+          "SeoyunHanahanbittechnologies.com",
+          0.0439
+        ],
+        [
+          "Email:",
+          0.0418
+        ],
+        [
+          "HANBIT Technologies Pte Ltd",
+          0.0464
+        ],
+        [
+          "14 Bada Road, Singapore 123456",
+          0.0468
+        ],
+        [
+          "WWW.HANBIT.SG",
+          0.0409
+        ]
+      ],
+      "name": "손글씨 메모 · 직무 위 대문자 영문 이름 (이슈 148)"
+    },
+    {
+      "expected": {
+        "contact": {
+          "email": "seoyun.han@hanbit.com",
+          "fax": "+65 6555 0199",
+          "mobile": "+65 8555 0101",
+          "office": "+65 6555 0100",
+          "other": "www.hanbit.sg"
+        },
+        "emails": [
+          "seoyun.han@hanbit.com"
+        ],
+        "lines": [
+          "ab cd",
+          "make. it simple.",
+          "Hanbit Manufacturing",
+          "Hanbit",
+          "Singapore Private Limited",
+          "26 Bada South Avenue 10",
+          "Singapore 123456",
+          "T: +65 6555 0100",
+          "M: +65 8555 0101",
+          "F: +65 6555 0199",
+          "seoyun.han@hanbit.com",
+          "Seoyun Han Min Ji",
+          "www.hanbit.sg",
+          "Engineering Manager (Quality)"
+        ],
+        "name": "Seoyun Han Min Ji",
+        "organization": "Hanbit Manufacturing Singapore Private Limited",
+        "phones": [
+          "+65 6555 0100",
+          "+65 8555 0101",
+          "+65 6555 0199"
+        ],
+        "role": "Engineering Manager (Quality)"
+      },
+      "lines": [
+        [
+          "ab cd",
+          0.1135
+        ],
+        [
+          "make. it simple.",
+          0.0873
+        ],
+        [
+          "Hanbit Manufacturing",
+          0.0573
+        ],
+        [
+          "Hanbit",
+          0.0676
+        ],
+        [
+          "Singapore Private Limited",
+          0.0547
+        ],
+        [
+          "26 Bada South Avenue 10",
+          0.0459
+        ],
+        [
+          "Singapore 123456",
+          0.0515
+        ],
+        [
+          "T: +65 6555 0100",
+          0.0555
+        ],
+        [
+          "M: +65 8555 0101",
+          0.0459
+        ],
+        [
+          "F: +65 6555 0199",
+          0.0491
+        ],
+        [
+          "seoyun.han@hanbit.com",
+          0.05
+        ],
+        [
+          "Seoyun Han Min Ji",
+          0.0459
+        ],
+        [
+          "www.hanbit.sg",
+          0.0531
+        ],
+        [
+          "Engineering Manager (Quality)",
+          0.0496
+        ]
+      ],
+      "name": "네 낱말 영문 이름 · 두 줄 영문 회사 이름 (이슈 149)"
+    },
+    {
+      "expected": {
+        "contact": {
+          "email": "hanbitcode@naver.com",
+          "fax": "0504-555-0199",
+          "mobile": "010-5555-0101",
+          "office": "1555-0100",
+          "other": ""
+        },
+        "emails": [
+          "hanbitcode@naver.com"
+        ],
+        "lines": [
+          "한빛코드",
+          "한서윤",
+          "대표 / CEO",
+          "HANBITCODE",
+          "서울시 한빛구 바다로75길 15 501호",
+          "DESIGN STUDIO BY HAN SEOYUN",
+          "T: 1555-0100",
+          "H: 010-5555-0101",
+          "F : 0504-555-0199",
+          "E : hanbitcode@naver.com"
+        ],
+        "name": "한서윤",
+        "organization": "한빛코드",
+        "phones": [
+          "1555-0100",
+          "010-5555-0101"
+        ],
+        "role": "대표 / CEO"
+      },
+      "lines": [
+        [
+          "한빛코드",
+          0.0571
+        ],
+        [
+          "한서윤",
+          0.1114
+        ],
+        [
+          "대표 / CEO",
+          0.0429
+        ],
+        [
+          "HANBITCODE",
+          0.0829
+        ],
+        [
+          "서울시 한빛구 바다로75길 15 501호",
+          0.0543
+        ],
+        [
+          "DESIGN STUDIO BY HAN SEOYUN",
+          0.0257
+        ],
+        [
+          "T: 1555-0100",
+          0.0429
+        ],
+        [
+          "H: 010-5555-0101",
+          0.0486
+        ],
+        [
+          "F : 0504-555-0199",
+          0.0522
+        ],
+        [
+          "E : hanbitcode@naver.com",
+          0.0669
+        ]
+      ],
+      "name": "H 이름표 · 0504 팩스 (이슈 150)"
+    },
+    {
+      "expected": {
+        "contact": {
+          "email": "seoyun@hbu.ac.kr",
+          "fax": "",
+          "mobile": "010 5555 0101",
+          "office": "041 555 0100",
+          "other": "www.hbu.ac.kr"
+        },
+        "emails": [
+          "seoyun@hbu.ac.kr"
+        ],
+        "lines": [
+          "한빛대학교",
+          "HANBIT UNIVERSITY",
+          "꾸 | 한서 윤",
+          "데이터과학과",
+          "SINCE 1950",
+          "HANBIT UNIV. 12345. 충남 한빛시 바다구 한빛대길 31",
+          "T 041. 555, 0100 w 010. 5555. 0101",
+          "e seoyun@hbu.ac.kr www.hbu.ac.kr"
+        ],
+        "name": "한서윤",
+        "organization": "한빛대학교 데이터과학과",
+        "phones": [
+          "041 555 0100",
+          "010 5555 0101"
+        ],
+        "role": null
+      },
+      "lines": [
+        [
+          "한빛대학교",
+          0.1088
+        ],
+        [
+          "HANBIT UNIVERSITY",
+          0.0337
+        ],
+        [
+          "꾸 | 한서 윤",
+          0.1147
+        ],
+        [
+          "데이터과학과",
+          0.0441
+        ],
+        [
+          "SINCE 1950",
+          0.0412
+        ],
+        [
+          "HANBIT UNIV. 12345. 충남 한빛시 바다구 한빛대길 31",
+          0.0604
+        ],
+        [
+          "T 041. 555, 0100 w 010. 5555. 0101",
+          0.0559
+        ],
+        [
+          "e seoyun@hbu.ac.kr www.hbu.ac.kr",
+          0.0538
+        ]
+      ],
+      "name": "쉼표로 끊은 번호 · w 이름표 · | 로 붙은 이름 (이슈 151)"
+    },
+    {
+      "expected": {
+        "contact": {
+          "email": "seoyun@hbu.ac.kr",
+          "fax": "",
+          "mobile": "",
+          "office": "",
+          "other": ""
+        },
+        "emails": [
+          "seoyun@hbu.ac.kr"
+        ],
+        "lines": [
+          "한빛대학교",
+          "엇꾸 | 한서즁윤",
+          "데이터과학과",
+          "e seoyun@hbu.ac.kr"
+        ],
+        "name": null,
+        "organization": "한빛대학교 데이터과학과",
+        "phones": [],
+        "role": null
+      },
+      "lines": [
+        [
+          "한빛대학교",
+          0.1088
+        ],
+        [
+          "엇꾸 | 한서즁윤",
+          0.1147
+        ],
+        [
+          "데이터과학과",
+          0.0441
+        ],
+        [
+          "e seoyun@hbu.ac.kr",
+          0.0538
+        ]
+      ],
+      "name": "| 로 붙은 이름 · 오독 네 글자는 이름 아님 (이슈 151)"
+    },
+    {
+      "expected": {
+        "contact": {
+          "email": "hanbitsim001@gmail.com",
+          "fax": "",
+          "mobile": "010-5555-0101",
+          "office": "",
+          "other": "www.hanbitsim-tech.com · www.hanbit-x.com · Web: / / factory-"
+        },
+        "emails": [
+          "hanbitsim001@gmail.com"
+        ],
+        "lines": [
+          "한서윤 | 대표 (CEO)",
+          "한빛심테크놀로지 (HanbitSim Technology)",
+          "Tel: 010-5555-0101",
+          "Email: hanbitsim001@gmai.com",
+          "Web: www.hanbitsim-tech.com / www.hanbit-x.com / factory-",
+          "twin.co.kr",
+          "Address: 인천광역시. 바다구 한빛로 229, 5층 (물빛동)"
+        ],
+        "name": "한서윤",
+        "organization": "한빛심테크놀로지 (HanbitSim Technology)",
+        "phones": [
+          "010-5555-0101"
+        ],
+        "role": "대표 (CEO)"
+      },
+      "lines": [
+        [
+          "한서윤 | 대표 (CEO)",
+          0.0739
+        ],
+        [
+          "한빛심테크놀로지 (HanbitSim Technology)",
+          0.0752
+        ],
+        [
+          "Tel: 010-5555-0101",
+          0.0623
+        ],
+        [
+          "Email: hanbitsim001@gmai.com",
+          0.0844
+        ],
+        [
+          "Web: www.hanbitsim-tech.com / www.hanbit-x.com / factory-",
+          0.0817
+        ],
+        [
+          "twin.co.kr",
+          0.0685
+        ],
+        [
+          "Address: 인천광역시. 바다구 한빛로 229, 5층 (물빛동)",
+          0.1028
+        ]
+      ],
+      "name": "이름 | 직무 한 줄 · 한글 회사 + 괄호 영문 (이슈 152)"
+    },
+    {
+      "expected": {
+        "contact": {
           "email": "seoyun@hanbit.com",
           "fax": "",
           "mobile": "+82 10 5555 0101",
@@ -7891,6 +9080,188 @@
           "멘토링 주제 정하기"
         ]
       }
+    }
+  ],
+  "phoneFormat": [
+    {
+      "expected": "010-5555-0101",
+      "text": "010-5555-0101"
+    },
+    {
+      "expected": "010-5555-0101",
+      "text": "01055550101"
+    },
+    {
+      "expected": "010-5555-0101",
+      "text": "010 5555 0101"
+    },
+    {
+      "expected": "010-5555-0101",
+      "text": "010.5555.0101"
+    },
+    {
+      "expected": "010-5555-0101",
+      "text": "+82 10 5555 0101"
+    },
+    {
+      "expected": "010-5555-0101",
+      "text": "+82 10-5555-0101"
+    },
+    {
+      "expected": "010-5555-0101",
+      "text": "+82-10-5555-0101"
+    },
+    {
+      "expected": "010-5555-0101",
+      "text": "+82 (0)10 5555 0101"
+    },
+    {
+      "expected": "010-5555-0101",
+      "text": "+821055550101"
+    },
+    {
+      "expected": "010-5555-0101",
+      "text": "(+82 10) 5555 0101"
+    },
+    {
+      "expected": "011-555-0101",
+      "text": "011-555-0101"
+    },
+    {
+      "expected": "010-555-0101",
+      "text": "0105550101"
+    },
+    {
+      "expected": "02-555-0100",
+      "text": "02-555-0100"
+    },
+    {
+      "expected": "02-555-0100",
+      "text": "025550100"
+    },
+    {
+      "expected": "02-5555-0100",
+      "text": "0255550100"
+    },
+    {
+      "expected": "02-555-0100",
+      "text": "02 555 0100"
+    },
+    {
+      "expected": "02-555-0100",
+      "text": "+82 2 555 0100"
+    },
+    {
+      "expected": "02-555-0100",
+      "text": "+82. 2. 555. 0100"
+    },
+    {
+      "expected": "02-555-0100",
+      "text": "+82 (0)2-555-0100"
+    },
+    {
+      "expected": "02-555-0100",
+      "text": "+8225550100"
+    },
+    {
+      "expected": "031-555-0100",
+      "text": "031-555-0100"
+    },
+    {
+      "expected": "031-555-0100",
+      "text": "0315550100"
+    },
+    {
+      "expected": "031-5555-0100",
+      "text": "03155550100"
+    },
+    {
+      "expected": "070-5555-0100",
+      "text": "070-5555-0100"
+    },
+    {
+      "expected": "064-555-0100",
+      "text": "064 555 0100"
+    },
+    {
+      "expected": "0505-555-0100",
+      "text": "0505-555-0100"
+    },
+    {
+      "expected": "0505-5555-0100",
+      "text": "050555550100"
+    },
+    {
+      "expected": "1588-0000",
+      "text": "1588-0000"
+    },
+    {
+      "expected": "1588-0000",
+      "text": "15880000"
+    },
+    {
+      "expected": "+65 9555 0101",
+      "text": "+65 9555 0101"
+    },
+    {
+      "expected": "+65 9555 0101",
+      "text": "+65-9555-0101"
+    },
+    {
+      "expected": "+1 415 555 0100",
+      "text": "+1 (415) 555-0100"
+    },
+    {
+      "expected": "+1 415 555 0100",
+      "text": "+1.415.555.0100"
+    },
+    {
+      "expected": "+44 20 7946 0000",
+      "text": "+44 20 7946 0000"
+    },
+    {
+      "expected": "02-555-0100~3",
+      "text": "02-555-0100~3"
+    },
+    {
+      "expected": "02-555-0100 (내선 3)",
+      "text": "02-555-0100 (내선 3)"
+    },
+    {
+      "expected": "ext 12",
+      "text": "ext 12"
+    },
+    {
+      "expected": "123",
+      "text": "123"
+    },
+    {
+      "expected": "0123",
+      "text": "0123"
+    },
+    {
+      "expected": "+82 1",
+      "text": "+82 1"
+    },
+    {
+      "expected": "",
+      "text": ""
+    },
+    {
+      "expected": "010-5555-0101",
+      "text": "  010-5555-0101  "
+    },
+    {
+      "expected": "555-0100",
+      "text": "555-0100"
+    },
+    {
+      "expected": "5550100",
+      "text": "5550100"
+    },
+    {
+      "expected": "+82 10 5555 0101 +82 2 555 0100",
+      "text": "+82 10 5555 0101 +82 2 555 0100"
     }
   ],
   "placeCatalog": [
