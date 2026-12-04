@@ -358,6 +358,8 @@ struct PeopleListView: View {
             await ReminderScheduler.refresh(container: context.container)
             // 홈 화면 위젯의 요약 (1.1.9 · 이슈 100) · 공유로 받은 초안 (이슈 101).
             await WidgetBridge.refresh(container: context.container)
+            // 단축어가 고를 사람 목록 (1.1.18 · 이슈 155).
+            await ShortcutPeopleIndex.refresh(container: context.container)
             loadSharedDrafts()
             // 검색 색인도 미리 만들어 둔다 (이슈 8) — 첫 검색이 기다리지 않게.
             if !fetched.isEmpty, indexVersion != dataVersion {
@@ -475,7 +477,12 @@ struct PeopleListView: View {
     private func handleShortcut() {
         guard let request = shortcuts.pending else { return }
         // 잠겨 있거나 아직 자료를 못 읽었으면 두었다가 — 풀리면 `onChange(scenePhase)` · 자료를 읽으면 다시 온다.
-        if case .open = request, !StoreAccess.isReadable(scenePhase) || fetched.isEmpty { return }
+        let needsPeople: Bool
+        switch request {
+        case .open, .addRecordWith: needsPeople = true
+        case .addPerson, .addRecord, .scanCard: needsPeople = false
+        }
+        if needsPeople, !StoreAccess.isReadable(scenePhase) || fetched.isEmpty { return }
         shortcuts.pending = nil
         switch request {
         case .open(let target):
@@ -497,6 +504,12 @@ struct PeopleListView: View {
         case .scanCard:
             scanOnAdd = true
             showingAdd = true
+        case .addRecordWith(let id):
+            // `이 사람과 기록 남기기` 단축어 (1.1.18 · 이슈 155) — 그 사람이 함께한 사람으로 들어간 기록 추가. 지운 사람이면 아무것도.
+            guard let person = fetched.first(where: { $0.uuid == id && !$0.isGone }) else { return }
+            pendingShare = nil
+            shareSeed = nil
+            recordAnchor = person
         case .addRecord:
             // 사람이 없으면 기록을 붙일 곳이 없다 — 사람 추가부터.
             guard !fetched.isEmpty else {
