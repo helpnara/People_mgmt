@@ -24,6 +24,8 @@ REPO = HERE.parents[2]
 K = dt.timezone(dt.timedelta(hours=9))
 NOW = dt.datetime.now(K)
 APPS = {"부자": ("느린 부자", "#C8962E", "#FBF3E2"), "여백": ("느린 여백", "#4F8A3A", "#EEF5E9"), "인연": ("느린 인연", "#8B4C8C", "#F5ECF5")}
+# 블로그만 — 여러 앱에 걸친 글(허브 · 느린 기술 노트 · 디자인 · 결산). 쇼츠 숫자 · 범례에는 넣지 않는다 (12-06 · slow-series-blog README 가 원본).
+BLOG_ONLY = {"시리즈": ("느린 시리즈", "#46505A", "#EDF0F2")}
 
 
 def app_of(t):
@@ -132,7 +134,7 @@ def month_page(year, month, items, collected):
             cls = ["day"] + (["sun"] if idx == 0 else []) + (["sat"] if idx == 6 else []) + (["today"] if today else []) + (["dense"] if len(by_day.get(d, [])) >= 3 else []) + (["packed"] if len(by_day.get(d, [])) >= 4 else [])
             ents = []
             for i in by_day.get(d, []):
-                name, color, soft = APPS[i["app"]]
+                name, color, soft = APPS.get(i["app"]) or BLOG_ONLY[i["app"]]
                 kind = " blog" if is_blog(i) else ""
                 when = "블로그" if is_blog(i) else f'{i["at"]:%H:%M}'
                 if len(by_day.get(d, [])) >= 4:
