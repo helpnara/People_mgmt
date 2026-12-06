@@ -130,3 +130,9 @@ screenshots/     CI 가 찍어 되돌려 커밋한다. 원격 세션의 눈이�
 - **블로그도 같은 달력에** (2026-11-30 사용자). **블로그 계획의 원본은 비공개 저장소 `helpnara/slow-series-blog` 의 `README.md`** — 수요일 `느린 기술 노트` · 토요일 앱 연재(2026-12-06 사용자). 달력은 그 표를 옮겨 적는다 — 여러 앱에 걸친 글은 앱 칸 `시리즈`(쇼츠 숫자 · 범례에 안 들어감). `schedule.json` 의 `"kind": "blog"` 항목 — `at` 은 날짜만 · 상태 `쓸 것 → 초안 → 게시` · `doc`(저장소:경로) · `where`(올린 곳). 쇼츠 숫자(편 수 · 조회수 · 고정 댓글)에는 넣지 않는다.
   - **블로그 초안 완료 신호** → 그 항목 `status: 초안` · 달력. **블로그 게시 완료 신호** → `status: 게시`(게시일이 다르면 `at` 도) · 그 글 문서 머리 · 달력.
   - 답 끝 한 줄에 `make_calendar.py` 가 찍는 *블로그 — 게시 전* 중 오늘 · 내일 게시할 글도 함께 적는다.
+- **"일정 업데이트 해줘" 신호** (2026-12-06 사용자 — *블로그 글과 쇼츠 일정을 관련 repo 에서 확인해서 모두 업데이트*). 달력의 원본은 네 저장소에 흩어져 있다 — 이 신호가 오면 **넷을 모두 받아 대조한 뒤** 달력을 고친다.
+  1. **받기** — 각 작업 브랜치를 `git pull`: 이 저장소 `claude/slow-connection` · `helpnara/Asset-management` `claude/iphone-asset-management-design-7aafjc` · `helpnara/MD_Management` `claude/dreamy-pasteur-etli29` · `helpnara/slow-series-blog` `main`(비공개 — 세션에 없으면 `add_repo` 로 읽기 권한으로 붙인다).
+  2. **쇼츠** — 편마다 문안 머리의 상태(만듦 · 예약 업로드 · 게시 시각 · 고정 댓글 달림)를 읽어 `schedule.json`(`at` · `title` · `status` · `pin`)과 맞춘다. 부자 `Tools/promo/youtube-shorts.md` · 여백 `docs/promo/youtube-shorts.md` · 인연 `docs/promo-youtube-N.md`. 다른 세션이 만든 편(예: 부자 35편 기획)도 여기서 잡는다. 공개된 편은 `docs/promo-stats/` 의 최신 수집이 채운다.
+  3. **블로그** — `slow-series-blog/README.md` 의 *12월 한눈에* · *앞으로* · *수요일 기술 노트* · *지난 글* 표를 `kind: blog` 항목으로 옮긴다(상태 `게시` · `초안`(임시 저장) · `쓸 것`, 여러 앱에 걸친 글은 앱 칸 `시리즈`). 앱 저장소의 블로그 원고 머리(게시일)도 본다.
+  4. **고치기** — `schedule.json` · `promo-youtube-stats.md` 일정표 · 블로그 표 → `make_calendar.py` · `pdf.mjs` → `[skip ci]` 로 커밋 · 푸시. 다른 저장소의 문안은 어긋난 것이 있을 때만 고친다(그 저장소 브랜치로).
+  5. **보고** — 바뀐 것을 표(날짜 · 앱 · 무엇이 · 어디서 확인)로, 그리고 달력 PDF 와 그달 한 장 그림(`pdf.mjs --png`)을 파일로 보낸다. 서로 어긋나 판단이 필요한 것은 고치지 말고 선택지로 묻는다.
