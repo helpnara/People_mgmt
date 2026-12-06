@@ -419,7 +419,11 @@ struct SettingsView: View {
 
     private func refreshWidget() {
         let container = context.container
-        Task { await WidgetBridge.refresh(container: container) }
+        Task {
+            await WidgetBridge.refresh(container: container)
+            // 잠금을 켜면 단축어의 사람 목록도 지운다 (1.1.18 · 이슈 155).
+            await ShortcutPeopleIndex.refresh(container: container)
+        }
     }
 
     /// 켤 때는 한 번 확인해 본다 — 확인이 되는 기기에서만 켜진다.

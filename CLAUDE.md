@@ -14,6 +14,15 @@
 
 **문서가 기억이다.** 세션은 기억하지 못하고 문서는 기억한다. 세션 끝에는 로드맵의 "지금 어디까지" 한 줄과 08 의 표를 갱신한다.
 
+**"마감하자" 신호** (2026-12-05 사용자) — 그날까지 한 개발의 상세를 **모두** 문서에 옮겨 적고 커밋 · 푸시한다. 빠뜨리지 않게 이 차례로 본다:
+1. `docs/roadmap.md` — 맨 위 "지금 어디까지" 한 줄(오늘 날짜) · `지나온 빌드` 표에 새 빌드 줄 · §6 열어 둔 것에서 한 것 지우기
+2. `docs/08-feedback.md` — 맨 위 "지금 열린 것" 줄 · 이슈 표의 상태(🟢 닫음 · 지켜봄) · 빌드 절(체크리스트 · 사용자 답)
+3. `docs/requirements-v0.5.md` — 오늘 정한 결정은 D-번호로, 새 기능은 FR 로
+4. `docs/store-listing.md` — 제출 · 승인 · 출시 날짜와 다음 제출 시트
+5. `docs/handover.md` · `docs/06-ci.md` — 새로 겪은 함정 · 도구가 바뀐 것
+6. `CLAUDE.md` — 사용자가 새로 정한 규칙
+7. `git log` 으로 그날 커밋을 훑어 빠진 것이 없는지 본 뒤, 무엇을 고쳤는지 표로 보고한다(쇼츠 · 블로그는 그 세션이 기록하므로 달력 한 줄만)
+
 **한글로 답변한다.** 사용자에게 보이는 글은 전부 한글이다 — 진행 설명 · 질문 · 확인 목록 · 요약까지. 코드 이름 · 파일 경로 · 명령처럼 바꿀 수 없는 것만 `코드 글씨` 로 남긴다. 결정은 **선택지로 묻고 사용자가 고른다** (2026-10-17 사용자 방식).
 
 **시각은 한국 시간(KST · UTC+9)으로 말한다** (2026-11-06 사용자). 세션 · CI · 예약 알림은 UTC 로 오니 9시간을 더해 적는다 — 예: 10:53 UTC → 19:53.
@@ -68,7 +77,7 @@
 - SwiftUI 코드는 CI 로그가 첫 심판이다. 보수적으로 쓴다. **같은 자리에서 CI 가 두 번 죽으면 러너 탓이 아니라 내 코드다.**
 - 화면 확인은 `git pull` 뒤 `screenshots/*.png` 를 Read 한다. 못 찍힌 것은 `screenshots/failed/` 에 온다.
 - 실기기에서 뭔가 잡히면 **"어느 칸에서 잡았어야 했나"** 를 묻고 그 칸에 심판을 세운다.
-- 실패 로그는 GitHub MCP 도구 `actions_list` / `get_job_logs` 로 읽는다. 아티팩트 저장소는 여기서 못 연다.
+- GitHub 은 **`gh api`(REST)** 로만 다룬다(2026-12-02 · 내장 GitHub MCP 도구가 없어짐 · `gh pr` 같은 명령과 GraphQL 은 막힘). 실행 목록 `gh api repos/helpnara/People_mgmt/actions/workflows/<파일>/runs?per_page=1` · 잡 `…/actions/runs/<id>/jobs` · 로그 `…/actions/jobs/<잡>/logs` · TestFlight 돌리기 `gh api -X POST …/actions/workflows/testflight.yml/dispatches -f ref=claude/slow-connection` · 다시 돌리기 `-X POST …/actions/runs/<id>/rerun`. 아티팩트 저장소는 여기서 못 연다.
 
 ## 4. 빌드 규율
 
