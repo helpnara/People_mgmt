@@ -91,7 +91,10 @@ public struct SearchIndex: Sendable {
 
     struct Field: Sendable {
         let text: FoldedText
-        let evidence: String
+        /// 칸 이름 — `기억할 것` (이슈 158 · 근거는 `칸 이름 · 글 조각`).
+        let label: String
+        /// 칸의 원래 글 — 글 조각을 자를 때 쓴다.
+        let raw: String
     }
 
     struct Tag: Sendable {
@@ -131,15 +134,17 @@ public struct SearchIndex: Sendable {
         }
         entries = people.map { person in
             let candidates: [(String?, String)] = [
-                (person.nickname, "별명 일치"),
-                (person.organization, "소속 일치"),
-                (person.role, "직무 일치"),
-                (person.relationshipType, "관계 유형 일치"),
-                (person.metThrough, "알게 된 경로 일치"),
-                (person.firstNote, "첫 인연 메모 일치"),
-                (person.keyNote, "기억할 것 일치"),
+                (person.nickname, "별명"),
+                (person.organization, "소속"),
+                (person.role, "직무"),
+                (person.relationshipType, "관계 유형"),
+                (person.metThrough, "알게 된 경로"),
+                (person.firstNote, "첫 인연 메모"),
+                (person.keyNote, "기억할 것"),
             ]
-            let fields = candidates.compactMap { value, evidence in fold(value).map { Field(text: $0, evidence: evidence) } }
+            let fields = candidates.compactMap { value, label in
+                fold(value).map { Field(text: $0, label: label, raw: value ?? "") }
+            }
             let records = person.records.map { record in
                 RecordEntry(id: record.id, displayTitle: record.displayTitle, title: fold(record.title),
                             note: fold(record.note), location: fold(record.location), tags: tags(record.tags))
@@ -171,7 +176,8 @@ public enum SearchMatcher {
             return Match(kind: .tag, evidence: "태그 #\(tag.original) 일치")
         }
         if !term.tagOnly, let field = entry.fields.first(where: { $0.text.contains(text) }) {
-            return Match(kind: .personField, evidence: field.evidence)
+            // 칸 이름 · 걸린 글 조각 (이슈 158) — 눌러 들어가지 않고도 무엇이 걸렸는지.
+            return Match(kind: .personField, evidence: field.label + " · " + SearchSnippet.make(field.raw, term: text))
         }
         for record in entry.records {
             if !term.tagOnly {

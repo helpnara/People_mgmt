@@ -84,7 +84,15 @@ struct PeopleListView: View {
     @State private var placeChoices: [String] = []
     @State private var foundRecords: [Record] = []
     @State private var foundTotal = 0
+    /// 찾은 기록의 걸린 곳 한 줄 (이슈 158) · 기록 칸을 다 펼쳤는지 (처음 20건).
+    @State private var foundSnippets: [UUID: String] = [:]
+    @State private var showAllFound = false
     @State private var openAfterDays: Person?
+    /// 올해 기록 모두 보기 (1.1.19 · 이슈 156) — 건수는 자료가 바뀔 때 세고, 목록은 열 때 읽는다.
+    @State private var yearRecordCount = 0
+    @State private var showingYearRecords = false
+    @State private var yearRecords: [Record] = []
+    @State private var openAfterYear: Record?
     @State private var saveError: String?
     @State private var awaitingRecords: [Record] = []
     /// 오늘 시각을 넣은 다가오는 만남 가운데 가장 이른 시각 — 그때 예정을 다시 가른다 (이슈 108).
@@ -130,6 +138,8 @@ struct PeopleListView: View {
     }
 
     private var isQuerying: Bool { !SearchQuery(parsing: searchText).isEmpty }
+    /// 사람 칸의 결과 — 기록에서 걸린 것은 아래 기록 칸에 있다 (이슈 158).
+    private var personRows: [SearchRow] { searchRows.filter { $0.hit.kind != .recordField } }
 
     private struct ListKey: Hashable {
         let version: Int
@@ -227,6 +237,17 @@ struct PeopleListView: View {
             UpcomingDaysView(days: upcomingDays) { person in
                 openAfterDays = person
                 showingAllDays = false
+            }
+        }
+        .sheet(isPresented: $showingYearRecords, onDismiss: {
+            if let record = openAfterYear {
+                openAfterYear = nil
+                openRecord(record)
+            }
+        }) {
+            YearRecordsView(year: Calendar.current.component(.year, from: Date()), records: yearRecords) { record in
+                openAfterYear = record
+                showingYearRecords = false
             }
         }
         .sheet(isPresented: $addingMe) {
@@ -333,6 +354,11 @@ struct PeopleListView: View {
             await runSearch()
         }
         .task(id: RecordSearchKey(text: searchText, period: searchPeriod, place: searchPlace, version: dataVersion)) {
+            // 글자로 찾을 때는 칠 때마다 모든 기록을 훑지 않게 사람 찾기와 같이 멈춘 뒤에 (이슈 158).
+            if isQuerying {
+                try? await Task.sleep(for: PeopleSearch.debounce)
+                guard !Task.isCancelled else { return }
+            }
             findRecords()
         }
         .task(id: dataVersion) {
@@ -575,7 +601,11 @@ struct PeopleListView: View {
                     upcomingDaysSection
                 }
                 if !recentRecords.isEmpty {
-                    recordSection(recentRecords, title: "최근 기록", id: "recentSection", lead: nil)
+                    recordSection(recentRecords, title: "최근 기록", id: "recentSection", lead: nil,
+                                  moreLabel: yearRecordCount > recentRecords.count ? "올해 모두 보기 · \(yearRecordCount)건" : nil) {
+                        loadYearRecords()
+                        showingYearRecords = true
+                    }
                 }
                 Section {
                     if isFiltering {
@@ -621,13 +651,14 @@ struct PeopleListView: View {
                          : "\(displayedPeople.count)명 · \(sortOption.label)")
                 }
             } else {
-                if isRecordSearching { recordSearchSection }
-                if isQuerying {
+                // 찾기 결과는 `사람` · `기록` 두 칸 (1.1.19 · 이슈 158 · 2026-12-07 사용자) — 기록에서 걸린 것은 사람이 아니라
+                // 기록 줄(날짜 · 함께한 사람 · 제목 · 걸린 곳)로 아래 칸에. 장소로 찾으면 누구랑 언제가 바로 보인다(이슈 157).
+                if isQuerying && (!personRows.isEmpty || foundRecords.isEmpty) {
                 Section {
-                    if searchRows.isEmpty && searchedText == searchText {
+                    if personRows.isEmpty && searchedText == searchText {
                         noPeopleFound
                     }
-                    ForEach(searchRows) { row in
+                    ForEach(personRows) { row in
                         LiveRow(isGone: row.person.isGone) {
                             // 기록에서 일치했으면 그 기록 상세까지 바로 연다 (FR-034). 그래서 NavigationLink 가 아니라 Button 이다.
                             Button {
@@ -645,9 +676,10 @@ struct PeopleListView: View {
                         }
                     }
                 } header: {
-                    Text(searchedText == searchText ? "\(searchRows.count)명" : "찾는 중…")
+                    Text(searchedText == searchText ? "사람 \(personRows.count)명" : "찾는 중…")
                 }
                 }
+                if isRecordSearching || (isQuerying && !foundRecords.isEmpty) { recordSearchSection }
             }
         }
         .listStyle(.insetGrouped)
@@ -660,11 +692,15 @@ struct PeopleListView: View {
 
     /// 홈에 보이는 예정 · 결과 대기 기록의 수. 더 있으면 칸 머리에 모두 몇 건인지 적는다.
     static let plannedShown = 5
+    /// 찾은 기록 — 처음 보이는 수 · 읽어 두는 끝 (이슈 158).
+    static let foundShown = 20
+    static let foundLimit = 300
 
     /// 최근 기록 (FR-028) · 결과를 적을 만남 · 다가오는 만남 (D-62) — 누르면 그 기록으로.
     /// 아이패드는 함께한 사람의 상세를 오른쪽에 열고 그 위에 기록을 연다. `lead` 는 날짜 앞의 말(`3일 후` · `결과 적기`).
     private func recordSection(_ records: [Record], title: String, id: String,
-                               lead: ((Record) -> String)?) -> some View {
+                               lead: ((Record) -> String)?, moreLabel: String? = nil,
+                               onMore: @escaping () -> Void = {}) -> some View {
         Section {
             ForEach(records.prefix(Self.plannedShown)) { record in
                 if !record.isGone {
@@ -686,9 +722,54 @@ struct PeopleListView: View {
                     }
                 }
             }
+            // 올해 모두 보기 (1.1.19 · 이슈 156) — 다가오는 날의 `한 해 모두 보기` 와 같은 꼴.
+            if let moreLabel {
+                Button(action: onMore) {
+                    Label(moreLabel, systemImage: "calendar")
+                        .font(.scaled(15))
+                        .foregroundStyle(Color.accent)
+                }
+                .accessibilityIdentifier(id + "More")
+            }
         } header: {
             Text(records.count > Self.plannedShown ? "\(title) · 모두 \(records.count)건" : title)
                 .accessibilityIdentifier(id)
+        }
+    }
+
+    /// 기록 하나를 연다 — 아이폰은 스택에, 아이패드는 함께한 사람의 상세 위에 (최근 기록 줄과 같다).
+    private func openRecord(_ record: Record) {
+        guard !record.isGone else { return }
+        if isWide {
+            if let person = Self.firstCompanion(of: record) { open(person, recordID: record.uuid) }
+        } else {
+            path.append(record)
+        }
+    }
+
+    /// 올해 1월 1일 0시 · 내일 0시.
+    private static func thisYearBounds(calendar: Calendar = .current) -> (from: Date, to: Date) {
+        let now = Date()
+        let year = calendar.component(.year, from: now)
+        let from = calendar.date(from: DateComponents(year: year, month: 1, day: 1)) ?? now
+        let to = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
+        return (from, to)
+    }
+
+    /// 올해 기록 모두 (이슈 156) — 오늘까지 · 안 만난 약속 빼고 · 날짜가 늦은 것부터. 창을 열 때 한 번 읽는다.
+    private func loadYearRecords() {
+        guard StoreAccess.isReadable(scenePhase) else {
+            yearRecords = []
+            return
+        }
+        let bounds = Self.thisYearBounds()
+        let from = bounds.from, to = bounds.to
+        let descriptor = FetchDescriptor<Record>(
+            predicate: #Predicate<Record> { $0.occurredAt >= from && $0.occurredAt < to && $0.didNotMeet == false }
+        )
+        yearRecords = ((try? context.fetch(descriptor)) ?? []).filter { !$0.isGone }.sorted {
+            TimelineSort.areInIncreasingOrder((occurredAt: $0.occurredAt, minute: $0.occurredMinute, createdAt: $0.createdAt),
+                                              (occurredAt: $1.occurredAt, minute: $1.occurredMinute, createdAt: $1.createdAt))
         }
     }
 
@@ -745,6 +826,12 @@ struct PeopleListView: View {
                                               (occurredAt: $1.occurredAt, minute: $1.occurredMinute, createdAt: $1.createdAt))
         }
         recentRecords = Array(fetchedRecent.prefix(3))
+        // 올해 모두 보기의 건수 (이슈 156) — 세기만 한다.
+        let bounds = Self.thisYearBounds(calendar: calendar)
+        let yearFrom = bounds.from, yearTo = bounds.to
+        yearRecordCount = (try? context.fetchCount(FetchDescriptor<Record>(
+            predicate: #Predicate<Record> { $0.occurredAt >= yearFrom && $0.occurredAt < yearTo && $0.didNotMeet == false }
+        ))) ?? 0
     }
 
     /// 예정된 만남 (D-62) — 다가오는 만남(오늘보다 뒤)과 결과를 적을 만남(지난 60일 안 · 미리 적고 그날 이후 안 고친 것).
@@ -861,7 +948,7 @@ struct PeopleListView: View {
             Label("'\(shown)'\(Josa.gwaWa(shown)) 일치하는 사람이 없습니다", systemImage: "magnifyingglass")
                 .font(.scaled(16, weight: .medium))
                 .foregroundStyle(Color.ink)
-            Text("이름 · 소속 · 메모 · 태그로 찾습니다. 태그만 찾으려면 #을 붙이세요.")
+            Text("이름 · 소속 · 장소 · 메모 · 태그로 찾습니다. 태그만 찾으려면 #을 붙이세요.")
                 .font(.scaled(14))
                 .foregroundStyle(Color.muted)
         }
@@ -877,14 +964,14 @@ struct PeopleListView: View {
                     .font(.scaled(15))
                     .foregroundStyle(Color.muted)
             }
-            ForEach(foundRecords) { record in
+            ForEach(showAllFound ? foundRecords : Array(foundRecords.prefix(Self.foundShown))) { record in
                 if !record.isGone {
                     if isWide {
                         Button {
                             if let person = Self.firstCompanion(of: record) { open(person, recordID: record.uuid) }
                         } label: {
                             HStack {
-                                RecentRecordRow(record: record)
+                                RecentRecordRow(record: record, snippet: foundSnippets[record.uuid])
                                 Spacer(minLength: 0)
                             }
                             .contentShape(Rectangle())
@@ -892,10 +979,21 @@ struct PeopleListView: View {
                         .buttonStyle(.plain)
                     } else {
                         NavigationLink(value: record) {
-                            RecentRecordRow(record: record)
+                            RecentRecordRow(record: record, snippet: foundSnippets[record.uuid])
                         }
                     }
                 }
+            }
+            // 처음 20건 · 더 보기 (이슈 158 · 2026-12-07 사용자).
+            if !showAllFound && foundRecords.count > Self.foundShown {
+                Button {
+                    showAllFound = true
+                } label: {
+                    Label("더 보기 · \(foundRecords.count - Self.foundShown)건", systemImage: "chevron.down")
+                        .font(.scaled(15))
+                        .foregroundStyle(Color.accent)
+                }
+                .accessibilityIdentifier("moreFoundRecords")
             }
         } header: {
             Text(foundTotal > foundRecords.count ? "기록 \(foundTotal)건 · 최근 \(foundRecords.count)건" : "기록 \(foundTotal)건")
@@ -915,9 +1013,12 @@ struct PeopleListView: View {
 
     /// 칩 · 검색어로 기록을 찾는다 (FR-072) — 기간이 있으면 그 날들만 읽는다. 규칙은 `Core.RecordFinder` 하나다.
     private func findRecords() {
-        guard isRecordSearching, StoreAccess.isReadable(scenePhase) else {
+        showAllFound = false
+        // 칩을 고르지 않아도 글자로 찾으면 기록 칸이 나온다 (이슈 158). `#` 은 태그만 찾기 표시라 기록 찾기에서는 뗀다.
+        guard isRecordSearching || isQuerying, StoreAccess.isReadable(scenePhase) else {
             foundRecords = []
             foundTotal = 0
+            foundSnippets = [:]
             return
         }
         let calendar = Calendar.current
@@ -931,7 +1032,7 @@ struct PeopleListView: View {
         if let range, let from = start(of: range.lowerBound), let to = start(of: range.upperBound + 1) {
             descriptor.predicate = #Predicate<Record> { $0.occurredAt >= from && $0.occurredAt < to }
         }
-        let query = searchText
+        let query = searchText.replacingOccurrences(of: "#", with: "")
         let matched = ((try? context.fetch(descriptor)) ?? []).filter { record in
             guard !record.isGone else { return false }
             let parts = calendar.dateComponents([.year, .month, .day], from: record.occurredAt)
@@ -944,7 +1045,15 @@ struct PeopleListView: View {
                                               (occurredAt: $1.occurredAt, minute: $1.occurredMinute, createdAt: $1.createdAt))
         }
         foundTotal = matched.count
-        foundRecords = Array(matched.prefix(50))
+        foundRecords = Array(matched.prefix(Self.foundLimit))
+        var snippets: [UUID: String] = [:]
+        if !query.trimmingCharacters(in: .whitespaces).isEmpty {
+            for record in foundRecords {
+                let item = RecordFinder.Item(day: 0, location: record.location, title: record.title, note: record.note, tags: record.tags)
+                if let line = RecordFinder.snippet(item, query: query) { snippets[record.uuid] = line }
+            }
+        }
+        foundSnippets = snippets
     }
 
     /// **다가오는 날** (1.1.8 · 이슈 93 · FR-068) — 30일 안의 생일 · 기념일 다섯. 누르면 그 사람. 더 있으면 모두 보기(한 해).

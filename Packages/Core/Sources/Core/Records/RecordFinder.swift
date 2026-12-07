@@ -52,6 +52,24 @@ public enum RecordFinder {
         }
     }
 
+    /// **찾은 기록의 걸린 곳 한 줄** (1.1.19 · 이슈 158) — 첫 낱말이 메모 · 태그 · 제목 · 장소 차례로 처음 걸린 곳.
+    /// `메모 · …글 조각…` · `태그 #가족` · `제목 · …` · `장소 · …`. 글자가 없거나 어디에도 없으면 nil. 파이썬 `record_snippet` 과 같다.
+    public static func snippet(_ item: Item, query: String) -> String? {
+        let words = TextNormalization.collapsedSpaces(TextNormalization.normalized(query)).split(separator: " ").map {
+            TextNormalization.folded(String($0))
+        }
+        guard let word = words.first, !word.isEmpty else { return nil }
+        func has(_ value: String?) -> Bool {
+            guard let value else { return false }
+            return TextNormalization.folded(value).contains(word)
+        }
+        if let note = item.note, has(note) { return "메모 · " + SearchSnippet.make(note, term: word) }
+        if let tag = item.tags.first(where: { has($0) }) { return "태그 #" + tag }
+        if let title = item.title, has(title) { return "제목 · " + SearchSnippet.make(title, term: word) }
+        if let location = item.location, has(location) { return "장소 · " + SearchSnippet.make(location, term: word) }
+        return nil
+    }
+
     public static func matches(_ item: Item, range: ClosedRange<Int>?, place: String?, query: String) -> Bool {
         if let range, !range.contains(item.day) { return false }
         let wantedPlace = TextNormalization.folded(TextNormalization.collapsedSpaces(TextNormalization.normalized(place ?? "")))

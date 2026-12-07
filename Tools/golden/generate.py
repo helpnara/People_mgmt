@@ -393,6 +393,28 @@ def record_matches(item, rng, place, query):
     return all(w in hay for w in words)
 
 
+def record_snippet(item, query):
+    """찾은 기록의 걸린 곳 한 줄 (이슈 158) — Swift `RecordFinder.snippet` 과 같다."""
+    words = [folded(w) for w in collapsed_spaces(normalized(query)).split()]
+    if not words or not words[0]:
+        return None
+    word = words[0]
+
+    def has(value):
+        return value is not None and word in folded(value)
+
+    if has(item.get("note")):
+        return "메모 · " + search_snippet(item["note"], word)
+    for tag in item.get("tags", []):
+        if has(tag):
+            return "태그 #" + tag
+    if has(item.get("title")):
+        return "제목 · " + search_snippet(item["title"], word)
+    if has(item.get("location")):
+        return "장소 · " + search_snippet(item["location"], word)
+    return None
+
+
 def place_catalog(locations, limit=6):
     order, counts, shown = [], {}, {}
     for raw in locations:
@@ -2873,6 +2895,28 @@ def parse_query(raw: str) -> list[tuple[str, bool]]:
     return terms
 
 
+SNIPPET_WIDTH = 30
+SNIPPET_LEAD = 10
+
+
+def search_snippet(raw: str, term: str, width: int = SNIPPET_WIDTH) -> str:
+    """찾기 결과의 글 조각 (이슈 158) — Swift `SearchSnippet.make` 와 같다(코드 포인트로 센다)."""
+    text = collapsed_spaces(normalized(raw))
+    if len(text) <= width:
+        return text
+    f = folded(text)
+    position = 0
+    if len(f) == len(text) and term and len(term) <= len(f):
+        found = f.find(term)
+        if found >= 0:
+            position = found
+    start = max(0, position - SNIPPET_LEAD)
+    if start + width > len(text):
+        start = len(text) - width
+    end = start + width
+    return ("…" if start > 0 else "") + text[start:end] + ("…" if end < len(text) else "")
+
+
 def best_match(term: tuple[str, bool], person: dict):
     """(종류, 근거, 기록 id 또는 None)"""
     text, tag_only = term
@@ -2886,12 +2930,13 @@ def best_match(term: tuple[str, bool], person: dict):
         if has(tag):
             return ("tag", f"태그 #{tag} 일치", None)
     if not tag_only:
-        for field, evidence in (("nickname", "별명 일치"), ("organization", "소속 일치"),
-                                ("role", "직무 일치"), ("relationshipType", "관계 유형 일치"),
-                                ("metThrough", "알게 된 경로 일치"), ("firstNote", "첫 인연 메모 일치"),
-                                ("keyNote", "기억할 것 일치")):
+        for field, label in (("nickname", "별명"), ("organization", "소속"),
+                             ("role", "직무"), ("relationshipType", "관계 유형"),
+                             ("metThrough", "알게 된 경로"), ("firstNote", "첫 인연 메모"),
+                             ("keyNote", "기억할 것")):
             if has(person.get(field)):
-                return ("person", evidence, None)
+                # 칸 이름 · 걸린 글 조각 (이슈 158)
+                return ("person", f"{label} · {search_snippet(person[field], text)}", None)
     for record in person.get("records", []):
         shown = record["displayTitle"]
         if not tag_only:
@@ -3035,6 +3080,10 @@ def build() -> dict:
     out["cardParse"] = [{"name": c["name"], "lines": c["lines"], "expected": parse_card(c["lines"])}
                         for c in cases["cardParse"]]
     out["cardMask"] = [{"text": t, "expected": card_mask(t)} for t in cases["cardMask"]]
+    out["searchSnippet"] = [{"text": c["text"], "term": c["term"], "expected": search_snippet(c["text"], folded(c["term"]))}
+                            for c in cases["searchSnippet"]]
+    out["recordSnippet"] = [{"item": c["item"], "query": c["query"], "expected": record_snippet(c["item"], c["query"])}
+                            for c in cases["recordSnippet"]]
     out["phoneFormat"] = [{"text": t, "expected": phone_format(t)} for t in cases["phoneFormat"]]
     out["recencySort"] = [{"name": c["name"], "people": c["people"], "expected": sort_recency(c["people"])}
                           for c in cases["recencySort"]]

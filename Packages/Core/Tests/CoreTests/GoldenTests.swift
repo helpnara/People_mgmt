@@ -156,6 +156,9 @@ final class GoldenTests: XCTestCase {
         }
         struct CardCase: Decodable { let name: String; let lines: [CardLineRaw]; let expected: CardExpected }
         struct CardMaskCase: Decodable { let text: String; let expected: String }
+        struct SnippetCase: Decodable { let text: String; let term: String; let expected: String }
+        struct SnippetItem: Decodable { let location: String?; let title: String?; let note: String?; let tags: [String] }
+        struct RecordSnippetCase: Decodable { let item: SnippetItem; let query: String; let expected: String? }
         struct RecencyPerson: Decodable { let name: String; let createdAt: Double; let lastRecordAt: Double? }
         struct RecencyCase: Decodable { let name: String; let people: [RecencyPerson]; let expected: [String] }
         struct TimelineRecord: Decodable { let id: String; let occurredAt: Double; let createdAt: Double; let minute: Int? }
@@ -292,6 +295,8 @@ final class GoldenTests: XCTestCase {
         let cardParse: [CardCase]
         let cardMask: [CardMaskCase]
         let phoneFormat: [CardMaskCase]
+        let searchSnippet: [SnippetCase]
+        let recordSnippet: [RecordSnippetCase]
         let timelineSort: [TimelineCase]
         let validation: [ValidationCase]
         let recordSave: [RecordSaveCase]
@@ -409,6 +414,21 @@ final class GoldenTests: XCTestCase {
     func testCardMask() throws {
         for c in try Self.loadGolden().cardMask {
             XCTAssertEqual(CardMasking.mask(c.text), c.expected, "가림 — \(c.text)")
+        }
+    }
+
+    /// 찾기 결과의 글 조각 (이슈 158) — 파이썬 `search_snippet` 과 같게.
+    func testSearchSnippet() throws {
+        for c in try Self.loadGolden().searchSnippet {
+            XCTAssertEqual(SearchSnippet.make(c.text, term: TextNormalization.folded(c.term)), c.expected, "조각 — \(c.term)")
+        }
+    }
+
+    /// 찾은 기록의 걸린 곳 한 줄 (이슈 158) — 파이썬 `record_snippet` 과 같게.
+    func testRecordSnippet() throws {
+        for c in try Self.loadGolden().recordSnippet {
+            let item = RecordFinder.Item(day: 0, location: c.item.location, title: c.item.title, note: c.item.note, tags: c.item.tags)
+            XCTAssertEqual(RecordFinder.snippet(item, query: c.query), c.expected, "기록 조각 — \(c.query)")
         }
     }
 

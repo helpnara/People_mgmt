@@ -1931,6 +1931,132 @@
       ]
     }
   ],
+  "searchSnippet": [
+      {
+          "text": "짧은 메모",
+          "term": "메모"
+      },
+      {
+          "text": "딸 둘 · 첫째가 올해 대학에 들어갔다고 한다. 둘째는 고3이라 바쁘다고.",
+          "term": "대학"
+      },
+      {
+          "text": "딸 둘 · 첫째가 올해 대학에 들어갔다고 한다. 둘째는 고3이라 바쁘다고.",
+          "term": "바쁘다"
+      },
+      {
+          "text": "딸 둘 · 첫째가 올해 대학에 들어갔다고 한다. 둘째는 고3이라 바쁘다고.",
+          "term": "딸"
+      },
+      {
+          "text": "딸 둘 · 첫째가 올해 대학에 들어갔다고 한다. 둘째는 고3이라 바쁘다고.",
+          "term": "ㄷㅎ"
+      },
+      {
+          "text": "줄바꿈이\n있는   메모도\n한 줄로 모아서 보여 주고 길면 잘라서 앞뒤에 줄임표를 붙인다",
+          "term": "줄임표"
+      },
+      {
+          "text": "Loves CAFÉ latte, hiking on weekends and reading history books",
+          "term": "cafe"
+      },
+      {
+          "text": "Loves cafe latte, hiking on weekends and reading history books before bed",
+          "term": "BOOKS"
+      }
+  ],
+  "recordSnippet": [
+      {
+          "item": {
+              "location": "한빛역 2번 출구 고깃집",
+              "title": "저녁식사",
+              "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
+              "tags": [
+                  "가족모임",
+                  "회식"
+              ]
+          },
+          "query": "이직"
+      },
+      {
+          "item": {
+              "location": "한빛역 2번 출구 고깃집",
+              "title": "저녁식사",
+              "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
+              "tags": [
+                  "가족모임",
+                  "회식"
+              ]
+          },
+          "query": "가족"
+      },
+      {
+          "item": {
+              "location": "한빛역 2번 출구 고깃집",
+              "title": "저녁식사",
+              "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
+              "tags": [
+                  "가족모임",
+                  "회식"
+              ]
+          },
+          "query": "저녁"
+      },
+      {
+          "item": {
+              "location": "한빛역 2번 출구 고깃집",
+              "title": "저녁식사",
+              "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
+              "tags": [
+                  "가족모임",
+                  "회식"
+              ]
+          },
+          "query": "한빛역"
+      },
+      {
+          "item": {
+              "location": "한빛역 2번 출구 고깃집",
+              "title": "저녁식사",
+              "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
+              "tags": [
+                  "가족모임",
+                  "회식"
+              ]
+          },
+          "query": "없는말"
+      },
+      {
+          "item": {
+              "location": "한빛역 2번 출구 고깃집",
+              "title": "저녁식사",
+              "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
+              "tags": [
+                  "가족모임",
+                  "회식"
+              ]
+          },
+          "query": ""
+      },
+      {
+          "item": {
+              "location": null,
+              "title": null,
+              "note": null,
+              "tags": []
+          },
+          "query": "한빛"
+      },
+      {
+          "item": {
+              "location": "Café Hanbit",
+              "title": null,
+              "note": null,
+              "tags": []
+          },
+          "query": "cafe"
+      }
+  ],
   "phoneFormat": [
       "010-5555-0101",
       "01055550101",

@@ -10820,6 +10820,106 @@
       "title": ""
     }
   ],
+  "recordSnippet": [
+    {
+      "expected": "메모 · …랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 …",
+      "item": {
+        "location": "한빛역 2번 출구 고깃집",
+        "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
+        "tags": [
+          "가족모임",
+          "회식"
+        ],
+        "title": "저녁식사"
+      },
+      "query": "이직"
+    },
+    {
+      "expected": "메모 · …야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
+      "item": {
+        "location": "한빛역 2번 출구 고깃집",
+        "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
+        "tags": [
+          "가족모임",
+          "회식"
+        ],
+        "title": "저녁식사"
+      },
+      "query": "가족"
+    },
+    {
+      "expected": "제목 · 저녁식사",
+      "item": {
+        "location": "한빛역 2번 출구 고깃집",
+        "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
+        "tags": [
+          "가족모임",
+          "회식"
+        ],
+        "title": "저녁식사"
+      },
+      "query": "저녁"
+    },
+    {
+      "expected": "장소 · 한빛역 2번 출구 고깃집",
+      "item": {
+        "location": "한빛역 2번 출구 고깃집",
+        "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
+        "tags": [
+          "가족모임",
+          "회식"
+        ],
+        "title": "저녁식사"
+      },
+      "query": "한빛역"
+    },
+    {
+      "expected": null,
+      "item": {
+        "location": "한빛역 2번 출구 고깃집",
+        "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
+        "tags": [
+          "가족모임",
+          "회식"
+        ],
+        "title": "저녁식사"
+      },
+      "query": "없는말"
+    },
+    {
+      "expected": null,
+      "item": {
+        "location": "한빛역 2번 출구 고깃집",
+        "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
+        "tags": [
+          "가족모임",
+          "회식"
+        ],
+        "title": "저녁식사"
+      },
+      "query": ""
+    },
+    {
+      "expected": null,
+      "item": {
+        "location": null,
+        "note": null,
+        "tags": [],
+        "title": null
+      },
+      "query": "한빛"
+    },
+    {
+      "expected": "장소 · Café Hanbit",
+      "item": {
+        "location": "Café Hanbit",
+        "note": null,
+        "tags": [],
+        "title": null
+      },
+      "query": "cafe"
+    }
+  ],
   "relativeDay": [
     {
       "expected": "오늘",
@@ -12173,7 +12273,7 @@
             "recordID": null
           },
           {
-            "evidence": "첫 인연 메모 일치",
+            "evidence": "첫 인연 메모 · 김하늘 팀장의 소개",
             "kind": "person",
             "personID": "33333333-3333-3333-3333-333333333333",
             "recordID": null
@@ -12190,7 +12290,7 @@
             "recordID": null
           },
           {
-            "evidence": "첫 인연 메모 일치",
+            "evidence": "첫 인연 메모 · 김하늘 팀장의 소개",
             "kind": "person",
             "personID": "33333333-3333-3333-3333-333333333333",
             "recordID": null
@@ -12313,7 +12413,7 @@
       {
         "expected": [
           {
-            "evidence": "별명 일치",
+            "evidence": "별명 · 도윤 형",
             "kind": "person",
             "personID": "22222222-2222-2222-2222-222222222222",
             "recordID": null
@@ -12324,7 +12424,7 @@
       {
         "expected": [
           {
-            "evidence": "소속 일치",
+            "evidence": "소속 · 한빛대학교",
             "kind": "person",
             "personID": "22222222-2222-2222-2222-222222222222",
             "recordID": null
@@ -12335,7 +12435,7 @@
       {
         "expected": [
           {
-            "evidence": "알게 된 경로 일치",
+            "evidence": "알게 된 경로 · 소개",
             "kind": "person",
             "personID": "33333333-3333-3333-3333-333333333333",
             "recordID": null
@@ -12346,7 +12446,7 @@
       {
         "expected": [
           {
-            "evidence": "첫 인연 메모 일치",
+            "evidence": "첫 인연 메모 · 김하늘 팀장의 소개",
             "kind": "person",
             "personID": "33333333-3333-3333-3333-333333333333",
             "recordID": null
@@ -12446,7 +12546,7 @@
       {
         "expected": [
           {
-            "evidence": "소속 일치",
+            "evidence": "소속 · Nabi Labs",
             "kind": "person",
             "personID": "44444444-4444-4444-4444-444444444444",
             "recordID": null
@@ -12463,7 +12563,7 @@
             "recordID": null
           },
           {
-            "evidence": "첫 인연 메모 일치",
+            "evidence": "첫 인연 메모 · 김하늘 팀장의 소개",
             "kind": "person",
             "personID": "33333333-3333-3333-3333-333333333333",
             "recordID": null
@@ -12474,7 +12574,7 @@
       {
         "expected": [
           {
-            "evidence": "소속 일치",
+            "evidence": "소속 · Café Lumière",
             "kind": "person",
             "personID": "99999999-9999-9999-9999-999999999999",
             "recordID": null
@@ -12496,7 +12596,7 @@
       {
         "expected": [
           {
-            "evidence": "소속 일치",
+            "evidence": "소속 · Café Lumière",
             "kind": "person",
             "personID": "99999999-9999-9999-9999-999999999999",
             "recordID": null
@@ -12513,7 +12613,7 @@
             "recordID": null
           },
           {
-            "evidence": "첫 인연 메모 일치",
+            "evidence": "첫 인연 메모 · 김하늘 팀장의 소개",
             "kind": "person",
             "personID": "33333333-3333-3333-3333-333333333333",
             "recordID": null
@@ -12530,25 +12630,25 @@
             "recordID": null
           },
           {
-            "evidence": "관계 유형 일치",
+            "evidence": "관계 유형 · 고객",
             "kind": "person",
             "personID": "44444444-4444-4444-4444-444444444444",
             "recordID": null
           },
           {
-            "evidence": "알게 된 경로 일치",
+            "evidence": "알게 된 경로 · 소개",
             "kind": "person",
             "personID": "33333333-3333-3333-3333-333333333333",
             "recordID": null
           },
           {
-            "evidence": "소속 일치",
+            "evidence": "소속 · 한빛대학교",
             "kind": "person",
             "personID": "22222222-2222-2222-2222-222222222222",
             "recordID": null
           },
           {
-            "evidence": "알게 된 경로 일치",
+            "evidence": "알게 된 경로 · 행사·교육",
             "kind": "person",
             "personID": "55555555-5555-5555-5555-555555555555",
             "recordID": null
@@ -12565,7 +12665,7 @@
             "recordID": null
           },
           {
-            "evidence": "첫 인연 메모 일치",
+            "evidence": "첫 인연 메모 · 김하늘 팀장의 소개",
             "kind": "person",
             "personID": "33333333-3333-3333-3333-333333333333",
             "recordID": null
@@ -12646,7 +12746,7 @@
       {
         "expected": [
           {
-            "evidence": "소속 일치",
+            "evidence": "소속 · 청림소프트",
             "kind": "person",
             "personID": "11111111-1111-1111-1111-111111111111",
             "recordID": null
@@ -12667,7 +12767,7 @@
             "recordID": null
           },
           {
-            "evidence": "첫 인연 메모 일치",
+            "evidence": "첫 인연 메모 · 김하늘 팀장의 소개",
             "kind": "person",
             "personID": "33333333-3333-3333-3333-333333333333",
             "recordID": null
@@ -12678,7 +12778,7 @@
       {
         "expected": [
           {
-            "evidence": "기억할 것 일치",
+            "evidence": "기억할 것 · 커피는 디카페인",
             "kind": "person",
             "personID": "11111111-1111-1111-1111-111111111111",
             "recordID": null
@@ -12688,6 +12788,48 @@
       }
     ]
   },
+  "searchSnippet": [
+    {
+      "expected": "짧은 메모",
+      "term": "메모",
+      "text": "짧은 메모"
+    },
+    {
+      "expected": "… · 첫째가 올해 대학에 들어갔다고 한다. 둘째는 고3…",
+      "term": "대학",
+      "text": "딸 둘 · 첫째가 올해 대학에 들어갔다고 한다. 둘째는 고3이라 바쁘다고."
+    },
+    {
+      "expected": "…해 대학에 들어갔다고 한다. 둘째는 고3이라 바쁘다고.",
+      "term": "바쁘다",
+      "text": "딸 둘 · 첫째가 올해 대학에 들어갔다고 한다. 둘째는 고3이라 바쁘다고."
+    },
+    {
+      "expected": "딸 둘 · 첫째가 올해 대학에 들어갔다고 한다. 둘째는…",
+      "term": "딸",
+      "text": "딸 둘 · 첫째가 올해 대학에 들어갔다고 한다. 둘째는 고3이라 바쁘다고."
+    },
+    {
+      "expected": "딸 둘 · 첫째가 올해 대학에 들어갔다고 한다. 둘째는…",
+      "term": "ㄷㅎ",
+      "text": "딸 둘 · 첫째가 올해 대학에 들어갔다고 한다. 둘째는 고3이라 바쁘다고."
+    },
+    {
+      "expected": "… 모아서 보여 주고 길면 잘라서 앞뒤에 줄임표를 붙인다",
+      "term": "줄임표",
+      "text": "줄바꿈이\n있는   메모도\n한 줄로 모아서 보여 주고 길면 잘라서 앞뒤에 줄임표를 붙인다"
+    },
+    {
+      "expected": "Loves CAFÉ latte, hiking on we…",
+      "term": "cafe",
+      "text": "Loves CAFÉ latte, hiking on weekends and reading history books"
+    },
+    {
+      "expected": "…ading history books before bed",
+      "term": "BOOKS",
+      "text": "Loves cafe latte, hiking on weekends and reading history books before bed"
+    }
+  ],
   "spanText": [
     {
       "days": 0,

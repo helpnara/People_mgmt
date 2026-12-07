@@ -8,6 +8,8 @@ import SwiftUI
 struct RecentRecordRow: View {
     let record: Record
     var lead: String?
+    /// 찾기에서 걸린 곳 한 줄 (1.1.19 · 이슈 158 · `RecordFinder.snippet`) — `메모 · …글 조각…`. 찾기 결과에서만 넘긴다.
+    var snippet: String? = nil
 
     var body: some View {
         // 지운 기록은 다시 그리지 않는다 (CLAUDE.md · 이슈 27).
@@ -81,6 +83,12 @@ struct RecentRecordRow: View {
                     .font(.scaled(13))
                     .foregroundStyle(Color.muted)
                     .readableLineLimit(1)
+                if let snippet {
+                    Text(snippet)
+                        .font(.scaled(13))
+                        .foregroundStyle(Color.accent)
+                        .readableLineLimit(1)
+                }
             }
             // 첫 사진 작은 그림 (9판 · FR-058) — 사진이 없으면 자리를 차지하지 않는다(함께한 사람처럼 관계만 본다 · 풀기는 .task).
             if record.hasPhotos {
