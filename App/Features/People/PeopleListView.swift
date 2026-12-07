@@ -93,6 +93,9 @@ struct PeopleListView: View {
     @State private var showingYearRecords = false
     @State private var yearRecords: [Record] = []
     @State private var openAfterYear: Record?
+    /// 이날의 추억 (1.1.19 · 이슈 159) — 지난해들의 오늘(없으면 이번 주) 기록 최대 셋 · 날짜 앞말(`1년 전 오늘`).
+    @State private var onThisDayRecords: [Record] = []
+    @State private var onThisDayLeads: [UUID: String] = [:]
     @State private var saveError: String?
     @State private var awaitingRecords: [Record] = []
     /// 오늘 시각을 넣은 다가오는 만남 가운데 가장 이른 시각 — 그때 예정을 다시 가른다 (이슈 108).
@@ -600,6 +603,10 @@ struct PeopleListView: View {
                 if upcomingDays.contains(where: { $0.daysAway <= UpcomingDays.soon }) {
                     upcomingDaysSection
                 }
+                // 이날의 추억 (이슈 159) — 없는 날은 칸이 안 보인다.
+                if !onThisDayRecords.isEmpty {
+                    recordSection(onThisDayRecords, title: "이날의 추억", id: "onThisDaySection") { onThisDayLeads[$0.uuid] ?? "" }
+                }
                 if !recentRecords.isEmpty {
                     recordSection(recentRecords, title: "최근 기록", id: "recentSection", lead: nil,
                                   moreLabel: yearRecordCount > recentRecords.count ? "올해 모두 보기 · \(yearRecordCount)건" : nil) {
@@ -747,6 +754,50 @@ struct PeopleListView: View {
         }
     }
 
+    /// 이날의 추억 (이슈 159) — 해마다 그해 오늘의 앞뒤 3일만 읽어(기록이 있는 첫 해까지 · 길어도 60해) `Core.OnThisDay` 가 고른다.
+    /// 날짜 정밀도가 `일` 인 기록 · 안 만난 약속이 아닌 기록만. 홈이 자료를 다시 셀 때 함께 센다.
+    private func loadOnThisDay(calendar: Calendar) {
+        var first = FetchDescriptor<Record>(sortBy: [SortDescriptor(\.occurredAt)])
+        first.fetchLimit = 1
+        guard let earliest = (try? context.fetch(first))?.first else {
+            onThisDayRecords = []
+            onThisDayLeads = [:]
+            return
+        }
+        let today = UpcomingDays.today(calendar: calendar)
+        let firstYear = max(calendar.component(.year, from: earliest.occurredAt), today.year - 60)
+        var pool: [Record] = []
+        var year = today.year - 1
+        while year >= firstYear - 1 {
+            let anchor = CivilDate.clamped(year: year, month: today.month, day: today.day)
+            if let center = calendar.date(from: DateComponents(year: anchor.year, month: anchor.month, day: anchor.day)),
+               let from = calendar.date(byAdding: .day, value: -OnThisDay.window, to: center),
+               let to = calendar.date(byAdding: .day, value: OnThisDay.window + 1, to: center) {
+                let descriptor = FetchDescriptor<Record>(
+                    predicate: #Predicate<Record> { $0.occurredAt >= from && $0.occurredAt < to && $0.didNotMeet == false }
+                )
+                pool += (try? context.fetch(descriptor)) ?? []
+            }
+            year -= 1
+        }
+        var byID: [String: Record] = [:]
+        var items: [OnThisDay.Item] = []
+        for record in pool where !record.isGone && DatePrecision.of(record.occurredPrecision) == .day {
+            let key = record.uuid.uuidString
+            guard byID[key] == nil else { continue }
+            byID[key] = record
+            let parts = calendar.dateComponents([.year, .month, .day], from: record.occurredAt)
+            items.append(OnThisDay.Item(id: key, date: CivilDate(year: parts.year ?? 2000, month: parts.month ?? 1, day: parts.day ?? 1)))
+        }
+        let picks = OnThisDay.pick(items, today: today)
+        onThisDayRecords = picks.compactMap { byID[$0.id] }
+        var leads: [UUID: String] = [:]
+        for pick in picks {
+            if let record = byID[pick.id] { leads[record.uuid] = pick.phrase }
+        }
+        onThisDayLeads = leads
+    }
+
     /// 올해 1월 1일 0시 · 내일 0시.
     private static func thisYearBounds(calendar: Calendar = .current) -> (from: Date, to: Date) {
         let now = Date()
@@ -826,6 +877,7 @@ struct PeopleListView: View {
                                               (occurredAt: $1.occurredAt, minute: $1.occurredMinute, createdAt: $1.createdAt))
         }
         recentRecords = Array(fetchedRecent.prefix(3))
+        loadOnThisDay(calendar: calendar)
         // 올해 모두 보기의 건수 (이슈 156) — 세기만 한다.
         let bounds = Self.thisYearBounds(calendar: calendar)
         let yearFrom = bounds.from, yearTo = bounds.to

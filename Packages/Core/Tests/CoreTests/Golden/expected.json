@@ -8967,6 +8967,231 @@
       "yearStart": 900
     }
   ],
+  "onThisDay": [
+    {
+      "expected": [
+        {
+          "id": "a",
+          "phrase": "1년 전 오늘",
+          "sameDay": true,
+          "yearsAgo": 1
+        },
+        {
+          "id": "b",
+          "phrase": "2년 전 오늘",
+          "sameDay": true,
+          "yearsAgo": 2
+        },
+        {
+          "id": "d",
+          "phrase": "3년 전 오늘",
+          "sameDay": true,
+          "yearsAgo": 3
+        }
+      ],
+      "items": [
+        {
+          "date": "2025-12-08",
+          "id": "a"
+        },
+        {
+          "date": "2024-12-08",
+          "id": "b"
+        },
+        {
+          "date": "2025-12-07",
+          "id": "c"
+        },
+        {
+          "date": "2023-12-08",
+          "id": "d"
+        },
+        {
+          "date": "2022-12-08",
+          "id": "e"
+        }
+      ],
+      "name": "같은 날이 있으면 같은 날만 · 가까운 해부터",
+      "today": "2026-12-08"
+    },
+    {
+      "expected": [
+        {
+          "id": "b",
+          "phrase": "1년 전 이번 주",
+          "sameDay": false,
+          "yearsAgo": 1
+        },
+        {
+          "id": "a",
+          "phrase": "1년 전 이번 주",
+          "sameDay": false,
+          "yearsAgo": 1
+        },
+        {
+          "id": "c",
+          "phrase": "2년 전 이번 주",
+          "sameDay": false,
+          "yearsAgo": 2
+        }
+      ],
+      "items": [
+        {
+          "date": "2025-12-11",
+          "id": "a"
+        },
+        {
+          "date": "2025-12-07",
+          "id": "b"
+        },
+        {
+          "date": "2024-12-05",
+          "id": "c"
+        },
+        {
+          "date": "2025-12-12",
+          "id": "d"
+        },
+        {
+          "date": "2026-12-08",
+          "id": "e"
+        }
+      ],
+      "name": "같은 날이 없으면 앞뒤 3일 · 가까운 날부터",
+      "today": "2026-12-08"
+    },
+    {
+      "expected": [],
+      "items": [
+        {
+          "date": "2026-12-01",
+          "id": "a"
+        },
+        {
+          "date": "2025-12-12",
+          "id": "b"
+        },
+        {
+          "date": "2025-12-04",
+          "id": "c"
+        }
+      ],
+      "name": "올해 기록 · 4일 넘게 떨어진 기록은 빼고 없으면 빈 목록",
+      "today": "2026-12-08"
+    },
+    {
+      "expected": [
+        {
+          "id": "a",
+          "phrase": "1년 전 오늘",
+          "sameDay": true,
+          "yearsAgo": 1
+        },
+        {
+          "id": "b",
+          "phrase": "4년 전 오늘",
+          "sameDay": true,
+          "yearsAgo": 4
+        }
+      ],
+      "items": [
+        {
+          "date": "2027-02-28",
+          "id": "a"
+        },
+        {
+          "date": "2024-02-29",
+          "id": "b"
+        },
+        {
+          "date": "2026-03-01",
+          "id": "c"
+        }
+      ],
+      "name": "2월 29일 오늘 · 평년은 2월 28일과 견줌",
+      "today": "2028-02-29"
+    },
+    {
+      "expected": [
+        {
+          "id": "b",
+          "phrase": "1년 전 이번 주",
+          "sameDay": false,
+          "yearsAgo": 1
+        },
+        {
+          "id": "a",
+          "phrase": "1년 전 이번 주",
+          "sameDay": false,
+          "yearsAgo": 1
+        },
+        {
+          "id": "c",
+          "phrase": "2년 전 이번 주",
+          "sameDay": false,
+          "yearsAgo": 2
+        }
+      ],
+      "items": [
+        {
+          "date": "2025-12-30",
+          "id": "a"
+        },
+        {
+          "date": "2026-01-03",
+          "id": "b"
+        },
+        {
+          "date": "2025-01-02",
+          "id": "c"
+        }
+      ],
+      "name": "해가 바뀌는 앞뒤 3일",
+      "today": "2027-01-01"
+    },
+    {
+      "expected": [
+        {
+          "id": "d",
+          "phrase": "1년 전 이번 주",
+          "sameDay": false,
+          "yearsAgo": 1
+        },
+        {
+          "id": "a",
+          "phrase": "1년 전 이번 주",
+          "sameDay": false,
+          "yearsAgo": 1
+        },
+        {
+          "id": "c",
+          "phrase": "1년 전 이번 주",
+          "sameDay": false,
+          "yearsAgo": 1
+        }
+      ],
+      "items": [
+        {
+          "date": "2025-06-13",
+          "id": "b"
+        },
+        {
+          "date": "2025-06-17",
+          "id": "a"
+        },
+        {
+          "date": "2025-06-17",
+          "id": "c"
+        },
+        {
+          "date": "2025-06-14",
+          "id": "d"
+        }
+      ],
+      "name": "같은 해 같은 거리 · 늦은 날 먼저 · 다음은 식별자",
+      "today": "2026-06-15"
+    }
+  ],
   "personExport": [
     {
       "expected": "# 김하늘\n\n- 별명: 하늘 팀장\n- 소속: 청림소프트 · 팀장\n- 관계 유형: 동료\n- 알게 된 경로: 소개 (이도윤의 소개)\n- 생일: 5월 21일\n- 태그: #멘토 #독서모임\n\n## 연락 수단\n\n- 휴대전화: 010-1234-5678\n- 이메일: haneul@example.com\n\n## 첫 인연\n\n2019년 3월\n\n입사 첫날 옆자리.\n점심을 같이 먹었다.\n\n## 기록 2건\n\n### 2026년 10월 1일 · 식사 · 점심\n\n- 함께한 사람: 정유진, Alice Park\n- 장소: 국숫집\n- 태그: #업무\n\n이직 고민을 들었다\n\n### 2025년 · 회의 · 분기 회의\n\n---\n\n느린 인연에서 2026년 10월 20일에 내보냄\n",

@@ -25,6 +25,12 @@ struct PersonDetailView: View {
     @State private var exportFailed = false
     @State private var timelineType: String?
     @State private var timelineTag: String?
+    /// 타임라인 해 칩 · 이 사람 기록 안에서 찾기 (1.1.19 · 이슈 160) — 기록 10건 넘고 해가 둘 이상일 때만 보인다.
+    @State private var timelineYear: Int?
+    @State private var timelineQuery = ""
+    /// 함께한 기록 창 (1.1.19 · 이슈 161) — 칩에서 고른 사람 · 그때의 후보.
+    @State private var sharedWith: Person?
+    @State private var sharedCandidates: [Person] = []
     /// 다음에 이야기할 것 (11판 · FR-063) — 뺄 줄(확인 창) · 저장 실패 문구. 고정(FR-066) 실패도 여기로.
     @State private var removingTalk: TalkItem?
     @State private var saveError: String?
@@ -58,6 +64,9 @@ struct PersonDetailView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Color.ground)
+        .sheet(item: $sharedWith) { other in
+            SharedRecordsSheet(anchor: person, candidates: sharedCandidates, initial: other)
+        }
         .task {
             // CI 스크린샷: 관계 돌아보기 · 다음에 이야기할 것 구역까지 내린다.
             guard !person.isMe else { return }
@@ -348,9 +357,20 @@ struct PersonDetailView: View {
     /// 정렬은 한 번 그릴 때 한 번 (빌드 11 까지는 세 번 셌다 · 이슈 18).
     private var timelineSection: some View {
         let all = LaunchTiming.measure("상세 · 타임라인 정렬") { RecordStore.timeline(of: person) }
-        let filtering = timelineType != nil || timelineTag != nil
+        let calendar = Calendar.current
+        let years = Self.years(of: all, calendar: calendar)
+        let showsFinder = all.count > Self.finderThreshold && years.count >= 2
+        let query = showsFinder ? timelineQuery.trimmingCharacters(in: .whitespaces) : ""
+        let year = showsFinder ? timelineYear : nil
+        let filtering = timelineType != nil || timelineTag != nil || year != nil || !query.isEmpty
         let timeline = filtering
-            ? all.filter { ListFilter.matches(type: $0.recordType, tags: $0.tags, wantedType: timelineType, wantedTag: timelineTag) }
+            ? all.filter { record in
+                ListFilter.matches(type: record.recordType, tags: record.tags, wantedType: timelineType, wantedTag: timelineTag)
+                    && (year == nil || calendar.component(.year, from: record.occurredAt) == year)
+                    && (query.isEmpty || RecordFinder.matches(
+                        RecordFinder.Item(day: 0, location: record.location, title: record.title, note: record.note, tags: record.tags),
+                        range: nil, place: nil, query: query))
+            }
             : all
         return Section {
             if all.isEmpty {
@@ -358,7 +378,16 @@ struct PersonDetailView: View {
                     .font(.scaled(15))
                     .foregroundStyle(Color.muted)
             } else if all.count >= 2 {
+                if showsFinder { timelineFinder(years) }
                 timelineFilter(all)
+            }
+            // 함께 자주 있던 사람 (이슈 161) — 누르면 둘이 함께한 기록.
+            let companions: [CompanionItem] = all.isEmpty ? [] : CompanionChips.companions(of: person, in: all)
+            if !companions.isEmpty {
+                CompanionChips(companions: companions) { other in
+                    sharedCandidates = companions.map(\.person)
+                    sharedWith = other
+                }
             }
             if filtering && timeline.isEmpty {
                 Text("조건에 맞는 기록이 없습니다")
@@ -410,6 +439,55 @@ struct PersonDetailView: View {
         }
     }
 
+    /// 해 칩 · 찾기를 보이는 기록 수 (이슈 160 · 2026-12-08 사용자 — 10건 넘고 해가 둘 이상일 때).
+    static let finderThreshold = 10
+
+    /// 기록이 있는 해 — 늦은 해부터.
+    private static func years(of records: [Record], calendar: Calendar) -> [Int] {
+        Set(records.map { calendar.component(.year, from: $0.occurredAt) }).sorted(by: >)
+    }
+
+    /// 이 사람 기록 안에서 찾기 · 해 칩 (1.1.19 · 이슈 160) — 오래 알던 사람의 옛 기록으로 바로. 찾기는 제목 · 메모 · 장소 · 태그
+    /// (`Core.RecordFinder` 와 같은 규칙), 해 칩은 그해 기록만. 유형 · 태그 칩과 함께 쓴다.
+    @ViewBuilder
+    private func timelineFinder(_ years: [Int]) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.scaled(14))
+                .foregroundStyle(Color.muted)
+                .accessibilityHidden(true)
+            TextField("이 사람 기록에서 찾기 — 제목 · 메모 · 장소 · 태그", text: $timelineQuery)
+                .font(.scaled(15))
+                .submitLabel(.search)
+                .accessibilityIdentifier("timelineQuery")
+            if !timelineQuery.isEmpty {
+                Button {
+                    timelineQuery = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(Color.faint)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("찾기 지우기")
+            }
+        }
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                Image(systemName: "calendar")
+                    .font(.scaled(13))
+                    .foregroundStyle(Color.muted)
+                    .accessibilityHidden(true)
+                ForEach(years, id: \.self) { year in
+                    filterChip(String(year), selected: timelineYear == year) {
+                        timelineYear = timelineYear == year ? nil : year
+                    }
+                }
+            }
+        }
+        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+        .accessibilityIdentifier("timelineYears")
+    }
+
     /// 타임라인 거르기 칩 (FR-013) — 이 사람의 기록에 쓰인 유형 · 태그만. 고를 것이 하나뿐이면 두지 않는다.
     @ViewBuilder
     private func timelineFilter(_ records: [Record]) -> some View {
@@ -419,9 +497,10 @@ struct PersonDetailView: View {
         if types.count >= 2 || !tags.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    filterChip("전체", selected: timelineType == nil && timelineTag == nil) {
+                    filterChip("전체", selected: timelineType == nil && timelineTag == nil && timelineYear == nil) {
                         timelineType = nil
                         timelineTag = nil
+                        timelineYear = nil
                     }
                     if types.count >= 2 {
                         ForEach(types) { type in

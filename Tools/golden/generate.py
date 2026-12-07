@@ -466,6 +466,38 @@ def _clamped(year, month, day):
     return _dt.date(year, month, min(day, _days_in(month, year)))
 
 
+ON_THIS_DAY_WINDOW = 3
+ON_THIS_DAY_LIMIT = 3
+
+
+def on_this_day(items, today_str, limit=ON_THIS_DAY_LIMIT):
+    """이날의 추억 (이슈 159) — Swift `OnThisDay.pick` 과 같다."""
+    today = _dt.date.fromisoformat(today_str)
+    scored = []
+    for it in items:
+        d = _dt.date.fromisoformat(it["date"])
+        best = None
+        for year in (d.year + 1, d.year, d.year - 1):
+            if year >= today.year:
+                continue
+            anchor = _clamped(year, today.month, today.day)
+            gap = (d - anchor).days
+            if abs(gap) > ON_THIS_DAY_WINDOW:
+                continue
+            if best is None or abs(gap) < abs(best[2]):
+                best = (it["id"], d, gap, today.year - year)
+        if best is not None:
+            scored.append(best)
+    same = [x for x in scored if x[2] == 0]
+    chosen = same if same else scored
+    chosen.sort(key=lambda x: (x[3], abs(x[2]), -_day_number(x[1]), x[0]))
+    out = []
+    for i, d, gap, years in chosen[:limit]:
+        out.append({"id": i, "yearsAgo": years, "sameDay": gap == 0,
+                    "phrase": f"{years}년 전 " + ("오늘" if gap == 0 else "이번 주")})
+    return out
+
+
 def _add_months(d, months):
     index = d.year * 12 + (d.month - 1) + months
     y, m = divmod(index, 12)
@@ -3084,6 +3116,8 @@ def build() -> dict:
                             for c in cases["searchSnippet"]]
     out["recordSnippet"] = [{"item": c["item"], "query": c["query"], "expected": record_snippet(c["item"], c["query"])}
                             for c in cases["recordSnippet"]]
+    out["onThisDay"] = [{"name": c["name"], "items": c["items"], "today": c["today"], "expected": on_this_day(c["items"], c["today"])}
+                        for c in cases["onThisDay"]]
     out["phoneFormat"] = [{"text": t, "expected": phone_format(t)} for t in cases["phoneFormat"]]
     out["recencySort"] = [{"name": c["name"], "people": c["people"], "expected": sort_recency(c["people"])}
                           for c in cases["recencySort"]]
