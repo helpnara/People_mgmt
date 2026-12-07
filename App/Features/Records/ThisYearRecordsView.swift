@@ -4,7 +4,7 @@ import SwiftUI
 /// **올해 기록 모두 보기** (1.1.19 · 이슈 156 · 2026-12-07 사용자) — 홈 `최근 기록` 아래 `올해 모두 보기 · n건` 을 누르면.
 /// 올해 1월 1일부터 오늘까지의 기록을 **날짜가 늦은 것부터**, 달마다 묶어(최근 달이 위). 줄은 최근 기록과 같은 모양이고
 /// 누르면 창을 닫고 그 기록을 연다(`onOpen`). 기록은 부르는 쪽이 열 때 한 번 읽어 넘긴다 — 본문에서 읽지 않는다.
-struct YearRecordsView: View {
+struct ThisYearRecordsView: View {
     let year: Int
     let records: [Record]
     let onOpen: (Record) -> Void

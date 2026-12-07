@@ -245,7 +245,7 @@ struct PeopleListView: View {
                 openRecord(record)
             }
         }) {
-            YearRecordsView(year: Calendar.current.component(.year, from: Date()), records: yearRecords) { record in
+            ThisYearRecordsView(year: Calendar.current.component(.year, from: Date()), records: yearRecords) { record in
                 openAfterYear = record
                 showingYearRecords = false
             }
