@@ -28,9 +28,8 @@ struct PersonDetailView: View {
     /// 타임라인 해 칩 · 이 사람 기록 안에서 찾기 (1.1.19 · 이슈 160) — 기록 10건 넘고 해가 둘 이상일 때만 보인다.
     @State private var timelineYear: Int?
     @State private var timelineQuery = ""
-    /// 함께한 기록 창 (1.1.19 · 이슈 161) — 칩에서 고른 사람 · 그때의 후보.
-    @State private var sharedWith: Person?
-    @State private var sharedCandidates: [Person] = []
+    /// 함께한 사람 칩으로 거르기 (1.1.19 · 이슈 161) — 고른 사람이 모두 함께한 기록만.
+    @State private var timelineCompanions: Set<UUID> = []
     /// 다음에 이야기할 것 (11판 · FR-063) — 뺄 줄(확인 창) · 저장 실패 문구. 고정(FR-066) 실패도 여기로.
     @State private var removingTalk: TalkItem?
     @State private var saveError: String?
@@ -64,9 +63,6 @@ struct PersonDetailView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Color.ground)
-        .sheet(item: $sharedWith) { other in
-            SharedRecordsSheet(anchor: person, candidates: sharedCandidates, initial: other)
-        }
         .task {
             // CI 스크린샷: 관계 돌아보기 · 다음에 이야기할 것 구역까지 내린다.
             guard !person.isMe else { return }
@@ -362,11 +358,13 @@ struct PersonDetailView: View {
         let showsFinder = all.count > Self.finderThreshold && years.count >= 2
         let query = showsFinder ? timelineQuery.trimmingCharacters(in: .whitespaces) : ""
         let year = showsFinder ? timelineYear : nil
-        let filtering = timelineType != nil || timelineTag != nil || year != nil || !query.isEmpty
+        let companionsWanted = timelineCompanions
+        let filtering = timelineType != nil || timelineTag != nil || year != nil || !query.isEmpty || !companionsWanted.isEmpty
         let timeline = filtering
             ? all.filter { record in
                 ListFilter.matches(type: record.recordType, tags: record.tags, wantedType: timelineType, wantedTag: timelineTag)
                     && (year == nil || calendar.component(.year, from: record.occurredAt) == year)
+                    && (companionsWanted.isEmpty || companionsWanted.isSubset(of: Set((record.participants ?? []).map(\.uuid))))
                     && (query.isEmpty || RecordFinder.matches(
                         RecordFinder.Item(day: 0, location: record.location, title: record.title, note: record.note, tags: record.tags),
                         range: nil, place: nil, query: query))
@@ -381,12 +379,15 @@ struct PersonDetailView: View {
                 if showsFinder { timelineFinder(years) }
                 timelineFilter(all)
             }
-            // 함께 자주 있던 사람 (이슈 161) — 누르면 둘이 함께한 기록.
+            // 함께 자주 있던 사람 (이슈 161) — 누르면 아래 타임라인을 거른다(여럿 고르면 모두 함께한 기록 · 다시 누르면 풀림).
             let companions: [CompanionItem] = all.isEmpty ? [] : CompanionChips.companions(of: person, in: all)
             if !companions.isEmpty {
-                CompanionChips(companions: companions) { other in
-                    sharedCandidates = companions.map(\.person)
-                    sharedWith = other
+                CompanionChips(companions: companions, selected: timelineCompanions) { other in
+                    if timelineCompanions.contains(other.uuid) {
+                        timelineCompanions.remove(other.uuid)
+                    } else {
+                        timelineCompanions.insert(other.uuid)
+                    }
                 }
             }
             if filtering && timeline.isEmpty {
@@ -497,10 +498,11 @@ struct PersonDetailView: View {
         if types.count >= 2 || !tags.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    filterChip("전체", selected: timelineType == nil && timelineTag == nil && timelineYear == nil) {
+                    filterChip("전체", selected: timelineType == nil && timelineTag == nil && timelineYear == nil && timelineCompanions.isEmpty) {
                         timelineType = nil
                         timelineTag = nil
                         timelineYear = nil
+                        timelineCompanions = []
                     }
                     if types.count >= 2 {
                         ForEach(types) { type in
