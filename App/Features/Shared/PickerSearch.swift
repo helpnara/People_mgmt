@@ -10,7 +10,7 @@ import Foundation
 /// - 때: 검색어가 멈춘 뒤 300ms 에 한 번, 견주기는 주 스레드 밖에서 (요구사항 5.3).
 enum PeopleSearch {
     /// 모든 검색 칸의 안내 글.
-    static let prompt = "이름 · 소속 · 메모 · 태그 · 초성"
+    static let prompt = "이름 · 소속 · 장소 · 메모 · 태그 · 초성"
     /// 검색어가 멈춘 뒤 기다리는 시간.
     static let debounce: Duration = .milliseconds(300)
 

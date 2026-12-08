@@ -26,6 +26,8 @@ struct RecordDetailView: View {
     /// 다음에 이야기할 것 (11판 · FR-063) — 만나기 전에 칸에서 뺄 줄 · 저장 실패 문구.
     @State private var removingTalk: TalkItem?
     @State private var saveError: String?
+    /// 이어 보기 (1.1.19 · 이슈 161) — 나타날 때 한 번 읽는다 · 모두 보기 창.
+    @State private var links = RecordLinks()
 
     /// 만나기 전에 칸 · 캘린더에 추가를 보일까 — 그날이 오늘이거나 뒤인 기록 (FR-061 · FR-065).
     private var isAhead: Bool { record.countsAsMeeting && DayIndex.of(record.occurredAt) >= DayIndex.of(Date()) }
@@ -145,6 +147,13 @@ struct RecordDetailView: View {
                     }
                 }
             }
+            // 이어 보기 (1.1.19 · 이슈 161) — 같은 장소의 다른 기록 · 이 사람들과의 다른 만남.
+            if !links.samePlace.isEmpty {
+                RecordLinkSection(records: links.samePlace, title: "같은 장소의 다른 기록", id: "samePlaceSection")
+            }
+            if !links.withSame.isEmpty {
+                RecordLinkSection(records: links.withSame, title: links.withSameTitle, id: "withSameSection")
+            }
             // 만든 날 · 고친 날은 내용이 아니라 꼬리말 — 흰 상자 없이 맨 아래에 작게 (1.1.12 · 이슈 113 · 디자인 정리 2).
             Section {
             } footer: {
@@ -180,6 +189,7 @@ struct RecordDetailView: View {
         .sheet(isPresented: $editing) {
             RecordEditView(mode: .edit(record)) { _ in }
         }
+        .task(id: record.updatedAt) { links = RecordLinks.load(for: record, in: context) }
         .sheet(isPresented: $rescheduling) {
             RescheduleSheet(record: record) { copy in
                 rescheduledText = "\(copy.dateText(style: .long))에 새 약속을 만들었습니다. 홈의 다가오는 만남에서 볼 수 있습니다."
