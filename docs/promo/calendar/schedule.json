@@ -399,7 +399,7 @@
       "at": "2026-12-09",
       "app": "시리즈",
       "title": "기술 T3 · 1,000번 굴려 보는 미래",
-      "status": "초안",
+      "status": "게시",
       "where": "네이버 블로그",
       "doc": "slow-series-blog:posts/t03-monte-carlo.md",
       "_왜": "12-06 사용자 — 수요일은 느린 기술 노트 · 토요일은 연재 시리즈 (원본 slow-series-blog README) · 블로그에 임시 저장"
@@ -424,7 +424,7 @@
       "kind": "blog",
       "at": "2026-12-12",
       "app": "인연",
-      "title": "연재 4편 · 첫 인연은 사람의 속성이다",
+      "title": "연재 4편 · 이 사람, 어디서 만났더라?",
       "status": "초안",
       "where": "네이버 블로그",
       "doc": "slow-series-blog:posts/04-slow-connection.md",
