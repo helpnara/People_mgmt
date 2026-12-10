@@ -66,7 +66,7 @@ struct PeopleListView: View {
     /// 홈 `확인할 것` (이슈 163 · D-91) — 아는 사이 후보 · 같은 이름 쌍. 자료가 바뀔 때와 홈에 돌아올 때 센다(본문에서 세지 않는다).
     @State private var homeSuggestions: [AcquaintanceSuggestionRoute.Item] = []
     @State private var newSuggestionCount = 0
-    @State private var sameNamePairCount = 0
+    @State private var mergeGroupCount = 0
     private let syncMonitor = CloudSyncMonitor.shared
     /// 최근 기록 3건 (FR-028) — 오늘까지의 기록 가운데 날짜가 늦은 것부터. 자료가 바뀔 때만 읽는다.
     @State private var recentRecords: [Record] = []
@@ -939,16 +939,22 @@ struct PeopleListView: View {
     }
 
     private var hasAttention: Bool {
-        newSuggestionCount > 0 || sameNamePairCount > 0 || syncFailure != nil
+        newSuggestionCount > 0 || mergeGroupCount > 0 || syncFailure != nil
     }
 
-    /// 새 후보 수 · 같은 이름 쌍 수 · 구분 표시할 사람. 자료가 바뀔 때와 홈에 돌아올 때만.
+    /// 새 후보 수 · 같은 사람 후보 묶음 수 · 구분 표시할 사람. 자료가 바뀔 때와 홈에 돌아올 때만.
+    /// 묶음 찾기는 이름을 로마자로 바꿔 보는 계산이라 본문 밖(떼어 낸 작업)에서 센다.
     private func refreshAttention() {
         let seen = SeenSuggestionPairs.load()
         newSuggestionCount = homeSuggestions.filter { !seen.contains($0.id) }.count
         let people = fetched.filter { !$0.isGone }
-        SameNameIndex.ids = SameNamePairs.ids(in: people)
-        sameNamePairCount = SameNameIndex.ids.isEmpty ? 0 : SameNamePairs.find(in: people, distinct: DistinctPairs.load()).count
+        SameNameIndex.ids = MergeCandidates.sameNameIDs(in: people)
+        let inputs = MergeCandidates.inputs(people)
+        let distinct = DistinctPairs.load()
+        Task {
+            let groups = await MergeCandidates.groups(inputs, distinct: distinct)
+            mergeGroupCount = groups.count
+        }
     }
 
     private var attentionSection: some View {
@@ -967,12 +973,12 @@ struct PeopleListView: View {
                     NavigationLink(value: route) { label }
                 }
             }
-            if sameNamePairCount > 0 {
+            if mergeGroupCount > 0 {
                 NavigationLink {
-                    SameNameReviewView()
+                    MergeCandidatesView()
                 } label: {
-                    attentionLabel("같은 이름인 사람", detail: "같은 사람이면 합치고, 동명이인이면 그대로",
-                                   count: "\(sameNamePairCount)쌍", systemImage: "person.crop.rectangle.stack")
+                    attentionLabel("같은 사람 후보", detail: "같은 사람이면 합치고, 다른 사람이면 그대로",
+                                   count: "\(mergeGroupCount)묶음", systemImage: "person.crop.rectangle.stack")
                 }
             }
             if let failure = syncFailure {

@@ -147,7 +147,7 @@ struct PersonDetailView: View {
         }
         .sheet(isPresented: $merging) {
             NavigationStack {
-                MergePeopleView(first: person, second: nil) { kept in
+                MergeChooseView(people: [person]) { kept in
                     // 이 사람이 다른 사람에게 합쳐졌으면 상세를 닫는다 — 지운 사람을 다시 그리지 않게.
                     if kept !== person { dismiss() }
                 }

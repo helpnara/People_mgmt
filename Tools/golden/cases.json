@@ -231,7 +231,8 @@
         "role": "팀장",
         "relationshipType": "동료",
         "metThrough": "직장",
-        "firstNote": "입사 첫날 옆자리", "keyNote": "커피는 디카페인",
+        "firstNote": "입사 첫날 옆자리",
+        "keyNote": "커피는 디카페인",
         "tags": [
           "멘토",
           "독서모임"
@@ -379,7 +380,9 @@
       "ㄲ",
       "ㅊㄹ",
       "ㅇㄷㅇ 소개",
-      "ㅎㄴ", "디카페인"]
+      "ㅎㄴ",
+      "디카페인"
+    ]
   },
   "josa": [
     "홍길동",
@@ -399,12 +402,41 @@
     {
       "name": "같은 날은 늦은 시각 먼저 · 시각 없는 기록은 그날의 끝이라 맨 위 · 시각이 같으면 나중에 만든 것 먼저",
       "records": [
-        {"id": "a", "occurredAt": 300, "createdAt": 1, "minute": 600},
-        {"id": "b", "occurredAt": 300, "createdAt": 2, "minute": 900},
-        {"id": "c", "occurredAt": 300, "createdAt": 3},
-        {"id": "d", "occurredAt": 200, "createdAt": 9, "minute": 1200},
-        {"id": "e", "occurredAt": 300, "createdAt": 4, "minute": 900},
-        {"id": "f", "occurredAt": 400, "createdAt": 1, "minute": 0}
+        {
+          "id": "a",
+          "occurredAt": 300,
+          "createdAt": 1,
+          "minute": 600
+        },
+        {
+          "id": "b",
+          "occurredAt": 300,
+          "createdAt": 2,
+          "minute": 900
+        },
+        {
+          "id": "c",
+          "occurredAt": 300,
+          "createdAt": 3
+        },
+        {
+          "id": "d",
+          "occurredAt": 200,
+          "createdAt": 9,
+          "minute": 1200
+        },
+        {
+          "id": "e",
+          "occurredAt": 300,
+          "createdAt": 4,
+          "minute": 900
+        },
+        {
+          "id": "f",
+          "occurredAt": 400,
+          "createdAt": 1,
+          "minute": 0
+        }
       ]
     },
     {
@@ -1932,307 +1964,307 @@
     }
   ],
   "searchSnippet": [
-      {
-          "text": "짧은 메모",
-          "term": "메모"
-      },
-      {
-          "text": "딸 둘 · 첫째가 올해 대학에 들어갔다고 한다. 둘째는 고3이라 바쁘다고.",
-          "term": "대학"
-      },
-      {
-          "text": "딸 둘 · 첫째가 올해 대학에 들어갔다고 한다. 둘째는 고3이라 바쁘다고.",
-          "term": "바쁘다"
-      },
-      {
-          "text": "딸 둘 · 첫째가 올해 대학에 들어갔다고 한다. 둘째는 고3이라 바쁘다고.",
-          "term": "딸"
-      },
-      {
-          "text": "딸 둘 · 첫째가 올해 대학에 들어갔다고 한다. 둘째는 고3이라 바쁘다고.",
-          "term": "ㄷㅎ"
-      },
-      {
-          "text": "줄바꿈이\n있는   메모도\n한 줄로 모아서 보여 주고 길면 잘라서 앞뒤에 줄임표를 붙인다",
-          "term": "줄임표"
-      },
-      {
-          "text": "Loves CAFÉ latte, hiking on weekends and reading history books",
-          "term": "cafe"
-      },
-      {
-          "text": "Loves cafe latte, hiking on weekends and reading history books before bed",
-          "term": "BOOKS"
-      }
+    {
+      "text": "짧은 메모",
+      "term": "메모"
+    },
+    {
+      "text": "딸 둘 · 첫째가 올해 대학에 들어갔다고 한다. 둘째는 고3이라 바쁘다고.",
+      "term": "대학"
+    },
+    {
+      "text": "딸 둘 · 첫째가 올해 대학에 들어갔다고 한다. 둘째는 고3이라 바쁘다고.",
+      "term": "바쁘다"
+    },
+    {
+      "text": "딸 둘 · 첫째가 올해 대학에 들어갔다고 한다. 둘째는 고3이라 바쁘다고.",
+      "term": "딸"
+    },
+    {
+      "text": "딸 둘 · 첫째가 올해 대학에 들어갔다고 한다. 둘째는 고3이라 바쁘다고.",
+      "term": "ㄷㅎ"
+    },
+    {
+      "text": "줄바꿈이\n있는   메모도\n한 줄로 모아서 보여 주고 길면 잘라서 앞뒤에 줄임표를 붙인다",
+      "term": "줄임표"
+    },
+    {
+      "text": "Loves CAFÉ latte, hiking on weekends and reading history books",
+      "term": "cafe"
+    },
+    {
+      "text": "Loves cafe latte, hiking on weekends and reading history books before bed",
+      "term": "BOOKS"
+    }
   ],
   "recordSnippet": [
-      {
-          "item": {
-              "location": "한빛역 2번 출구 고깃집",
-              "title": "저녁식사",
-              "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
-              "tags": [
-                  "가족모임",
-                  "회식"
-              ]
-          },
-          "query": "이직"
+    {
+      "item": {
+        "location": "한빛역 2번 출구 고깃집",
+        "title": "저녁식사",
+        "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
+        "tags": [
+          "가족모임",
+          "회식"
+        ]
       },
-      {
-          "item": {
-              "location": "한빛역 2번 출구 고깃집",
-              "title": "저녁식사",
-              "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
-              "tags": [
-                  "가족모임",
-                  "회식"
-              ]
-          },
-          "query": "가족"
+      "query": "이직"
+    },
+    {
+      "item": {
+        "location": "한빛역 2번 출구 고깃집",
+        "title": "저녁식사",
+        "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
+        "tags": [
+          "가족모임",
+          "회식"
+        ]
       },
-      {
-          "item": {
-              "location": "한빛역 2번 출구 고깃집",
-              "title": "저녁식사",
-              "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
-              "tags": [
-                  "가족모임",
-                  "회식"
-              ]
-          },
-          "query": "저녁"
+      "query": "가족"
+    },
+    {
+      "item": {
+        "location": "한빛역 2번 출구 고깃집",
+        "title": "저녁식사",
+        "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
+        "tags": [
+          "가족모임",
+          "회식"
+        ]
       },
-      {
-          "item": {
-              "location": "한빛역 2번 출구 고깃집",
-              "title": "저녁식사",
-              "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
-              "tags": [
-                  "가족모임",
-                  "회식"
-              ]
-          },
-          "query": "한빛역"
+      "query": "저녁"
+    },
+    {
+      "item": {
+        "location": "한빛역 2번 출구 고깃집",
+        "title": "저녁식사",
+        "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
+        "tags": [
+          "가족모임",
+          "회식"
+        ]
       },
-      {
-          "item": {
-              "location": "한빛역 2번 출구 고깃집",
-              "title": "저녁식사",
-              "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
-              "tags": [
-                  "가족모임",
-                  "회식"
-              ]
-          },
-          "query": "없는말"
+      "query": "한빛역"
+    },
+    {
+      "item": {
+        "location": "한빛역 2번 출구 고깃집",
+        "title": "저녁식사",
+        "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
+        "tags": [
+          "가족모임",
+          "회식"
+        ]
       },
-      {
-          "item": {
-              "location": "한빛역 2번 출구 고깃집",
-              "title": "저녁식사",
-              "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
-              "tags": [
-                  "가족모임",
-                  "회식"
-              ]
-          },
-          "query": ""
+      "query": "없는말"
+    },
+    {
+      "item": {
+        "location": "한빛역 2번 출구 고깃집",
+        "title": "저녁식사",
+        "note": "오랜만에 셋이 모여 이직 이야기를 길게 나눴다. 다음엔 가족과 함께 보자고 했다.",
+        "tags": [
+          "가족모임",
+          "회식"
+        ]
       },
-      {
-          "item": {
-              "location": null,
-              "title": null,
-              "note": null,
-              "tags": []
-          },
-          "query": "한빛"
+      "query": ""
+    },
+    {
+      "item": {
+        "location": null,
+        "title": null,
+        "note": null,
+        "tags": []
       },
-      {
-          "item": {
-              "location": "Café Hanbit",
-              "title": null,
-              "note": null,
-              "tags": []
-          },
-          "query": "cafe"
-      }
+      "query": "한빛"
+    },
+    {
+      "item": {
+        "location": "Café Hanbit",
+        "title": null,
+        "note": null,
+        "tags": []
+      },
+      "query": "cafe"
+    }
   ],
   "onThisDay": [
-      {
-          "name": "같은 날이 있으면 같은 날만 · 가까운 해부터",
-          "today": "2026-12-08",
-          "items": [
-              {
-                  "id": "a",
-                  "date": "2025-12-08"
-              },
-              {
-                  "id": "b",
-                  "date": "2024-12-08"
-              },
-              {
-                  "id": "c",
-                  "date": "2025-12-07"
-              },
-              {
-                  "id": "d",
-                  "date": "2023-12-08"
-              },
-              {
-                  "id": "e",
-                  "date": "2022-12-08"
-              }
-          ]
-      },
-      {
-          "name": "같은 날이 없으면 앞뒤 3일 · 가까운 날부터",
-          "today": "2026-12-08",
-          "items": [
-              {
-                  "id": "a",
-                  "date": "2025-12-11"
-              },
-              {
-                  "id": "b",
-                  "date": "2025-12-07"
-              },
-              {
-                  "id": "c",
-                  "date": "2024-12-05"
-              },
-              {
-                  "id": "d",
-                  "date": "2025-12-12"
-              },
-              {
-                  "id": "e",
-                  "date": "2026-12-08"
-              }
-          ]
-      },
-      {
-          "name": "올해 기록 · 4일 넘게 떨어진 기록은 빼고 없으면 빈 목록",
-          "today": "2026-12-08",
-          "items": [
-              {
-                  "id": "a",
-                  "date": "2026-12-01"
-              },
-              {
-                  "id": "b",
-                  "date": "2025-12-12"
-              },
-              {
-                  "id": "c",
-                  "date": "2025-12-04"
-              }
-          ]
-      },
-      {
-          "name": "2월 29일 오늘 · 평년은 2월 28일과 견줌",
-          "today": "2028-02-29",
-          "items": [
-              {
-                  "id": "a",
-                  "date": "2027-02-28"
-              },
-              {
-                  "id": "b",
-                  "date": "2024-02-29"
-              },
-              {
-                  "id": "c",
-                  "date": "2026-03-01"
-              }
-          ]
-      },
-      {
-          "name": "해가 바뀌는 앞뒤 3일",
-          "today": "2027-01-01",
-          "items": [
-              {
-                  "id": "a",
-                  "date": "2025-12-30"
-              },
-              {
-                  "id": "b",
-                  "date": "2026-01-03"
-              },
-              {
-                  "id": "c",
-                  "date": "2025-01-02"
-              }
-          ]
-      },
-      {
-          "name": "같은 해 같은 거리 · 늦은 날 먼저 · 다음은 식별자",
-          "today": "2026-06-15",
-          "items": [
-              {
-                  "id": "b",
-                  "date": "2025-06-13"
-              },
-              {
-                  "id": "a",
-                  "date": "2025-06-17"
-              },
-              {
-                  "id": "c",
-                  "date": "2025-06-17"
-              },
-              {
-                  "id": "d",
-                  "date": "2025-06-14"
-              }
-          ]
-      }
+    {
+      "name": "같은 날이 있으면 같은 날만 · 가까운 해부터",
+      "today": "2026-12-08",
+      "items": [
+        {
+          "id": "a",
+          "date": "2025-12-08"
+        },
+        {
+          "id": "b",
+          "date": "2024-12-08"
+        },
+        {
+          "id": "c",
+          "date": "2025-12-07"
+        },
+        {
+          "id": "d",
+          "date": "2023-12-08"
+        },
+        {
+          "id": "e",
+          "date": "2022-12-08"
+        }
+      ]
+    },
+    {
+      "name": "같은 날이 없으면 앞뒤 3일 · 가까운 날부터",
+      "today": "2026-12-08",
+      "items": [
+        {
+          "id": "a",
+          "date": "2025-12-11"
+        },
+        {
+          "id": "b",
+          "date": "2025-12-07"
+        },
+        {
+          "id": "c",
+          "date": "2024-12-05"
+        },
+        {
+          "id": "d",
+          "date": "2025-12-12"
+        },
+        {
+          "id": "e",
+          "date": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "name": "올해 기록 · 4일 넘게 떨어진 기록은 빼고 없으면 빈 목록",
+      "today": "2026-12-08",
+      "items": [
+        {
+          "id": "a",
+          "date": "2026-12-01"
+        },
+        {
+          "id": "b",
+          "date": "2025-12-12"
+        },
+        {
+          "id": "c",
+          "date": "2025-12-04"
+        }
+      ]
+    },
+    {
+      "name": "2월 29일 오늘 · 평년은 2월 28일과 견줌",
+      "today": "2028-02-29",
+      "items": [
+        {
+          "id": "a",
+          "date": "2027-02-28"
+        },
+        {
+          "id": "b",
+          "date": "2024-02-29"
+        },
+        {
+          "id": "c",
+          "date": "2026-03-01"
+        }
+      ]
+    },
+    {
+      "name": "해가 바뀌는 앞뒤 3일",
+      "today": "2027-01-01",
+      "items": [
+        {
+          "id": "a",
+          "date": "2025-12-30"
+        },
+        {
+          "id": "b",
+          "date": "2026-01-03"
+        },
+        {
+          "id": "c",
+          "date": "2025-01-02"
+        }
+      ]
+    },
+    {
+      "name": "같은 해 같은 거리 · 늦은 날 먼저 · 다음은 식별자",
+      "today": "2026-06-15",
+      "items": [
+        {
+          "id": "b",
+          "date": "2025-06-13"
+        },
+        {
+          "id": "a",
+          "date": "2025-06-17"
+        },
+        {
+          "id": "c",
+          "date": "2025-06-17"
+        },
+        {
+          "id": "d",
+          "date": "2025-06-14"
+        }
+      ]
+    }
   ],
   "phoneFormat": [
-      "010-5555-0101",
-      "01055550101",
-      "010 5555 0101",
-      "010.5555.0101",
-      "+82 10 5555 0101",
-      "+82 10-5555-0101",
-      "+82-10-5555-0101",
-      "+82 (0)10 5555 0101",
-      "+821055550101",
-      "(+82 10) 5555 0101",
-      "011-555-0101",
-      "0105550101",
-      "02-555-0100",
-      "025550100",
-      "0255550100",
-      "02 555 0100",
-      "+82 2 555 0100",
-      "+82. 2. 555. 0100",
-      "+82 (0)2-555-0100",
-      "+8225550100",
-      "031-555-0100",
-      "0315550100",
-      "03155550100",
-      "070-5555-0100",
-      "064 555 0100",
-      "0505-555-0100",
-      "050555550100",
-      "1588-0000",
-      "15880000",
-      "+65 9555 0101",
-      "+65-9555-0101",
-      "+1 (415) 555-0100",
-      "+1.415.555.0100",
-      "+44 20 7946 0000",
-      "02-555-0100~3",
-      "02-555-0100 (내선 3)",
-      "ext 12",
-      "123",
-      "0123",
-      "+82 1",
-      "",
-      "  010-5555-0101  ",
-      "555-0100",
-      "5550100",
-      "+82 10 5555 0101 +82 2 555 0100"
+    "010-5555-0101",
+    "01055550101",
+    "010 5555 0101",
+    "010.5555.0101",
+    "+82 10 5555 0101",
+    "+82 10-5555-0101",
+    "+82-10-5555-0101",
+    "+82 (0)10 5555 0101",
+    "+821055550101",
+    "(+82 10) 5555 0101",
+    "011-555-0101",
+    "0105550101",
+    "02-555-0100",
+    "025550100",
+    "0255550100",
+    "02 555 0100",
+    "+82 2 555 0100",
+    "+82. 2. 555. 0100",
+    "+82 (0)2-555-0100",
+    "+8225550100",
+    "031-555-0100",
+    "0315550100",
+    "03155550100",
+    "070-5555-0100",
+    "064 555 0100",
+    "0505-555-0100",
+    "050555550100",
+    "1588-0000",
+    "15880000",
+    "+65 9555 0101",
+    "+65-9555-0101",
+    "+1 (415) 555-0100",
+    "+1.415.555.0100",
+    "+44 20 7946 0000",
+    "02-555-0100~3",
+    "02-555-0100 (내선 3)",
+    "ext 12",
+    "123",
+    "0123",
+    "+82 1",
+    "",
+    "  010-5555-0101  ",
+    "555-0100",
+    "5550100",
+    "+82 10 5555 0101 +82 2 555 0100"
   ],
   "cardMask": [
     "청림소프트 주식회사",
@@ -5753,94 +5785,552 @@
     }
   ],
   "tagCatalog": [
-    {"name": "사람과 기록 · 표기 여럿 · 한 목록 안 겹침",
-     "personTags": [["멘토", "독서모임"], ["Mentor", "#멘토"], ["mentor"], ["  독서  모임 "], []],
-     "recordTags": [["업무", "멘토"], ["업무"], ["업무", "UX"], ["ux"], ["#"]],
-     "suggest": [
-       {"input": "멘", "chosen": []},
-       {"input": "ㅁㅌ", "chosen": []},
-       {"input": "멘", "chosen": ["#멘토"]},
-       {"input": "m", "chosen": []},
-       {"input": "모임", "chosen": []},
-       {"input": "ㅇ", "chosen": []},
-       {"input": "#", "chosen": []},
-       {"input": "   ", "chosen": []},
-       {"input": "x", "chosen": []},
-       {"input": "업", "chosen": ["업무"]}
-     ]},
-    {"name": "빈 모음", "personTags": [], "recordTags": [], "suggest": [{"input": "a", "chosen": []}]},
-    {"name": "같은 수는 이름 순", "personTags": [["다", "가"], ["나"]], "recordTags": [["가나"]],
-     "suggest": [{"input": "가", "chosen": []}, {"input": "ㄱ", "chosen": []}]}
+    {
+      "name": "사람과 기록 · 표기 여럿 · 한 목록 안 겹침",
+      "personTags": [
+        [
+          "멘토",
+          "독서모임"
+        ],
+        [
+          "Mentor",
+          "#멘토"
+        ],
+        [
+          "mentor"
+        ],
+        [
+          "  독서  모임 "
+        ],
+        []
+      ],
+      "recordTags": [
+        [
+          "업무",
+          "멘토"
+        ],
+        [
+          "업무"
+        ],
+        [
+          "업무",
+          "UX"
+        ],
+        [
+          "ux"
+        ],
+        [
+          "#"
+        ]
+      ],
+      "suggest": [
+        {
+          "input": "멘",
+          "chosen": []
+        },
+        {
+          "input": "ㅁㅌ",
+          "chosen": []
+        },
+        {
+          "input": "멘",
+          "chosen": [
+            "#멘토"
+          ]
+        },
+        {
+          "input": "m",
+          "chosen": []
+        },
+        {
+          "input": "모임",
+          "chosen": []
+        },
+        {
+          "input": "ㅇ",
+          "chosen": []
+        },
+        {
+          "input": "#",
+          "chosen": []
+        },
+        {
+          "input": "   ",
+          "chosen": []
+        },
+        {
+          "input": "x",
+          "chosen": []
+        },
+        {
+          "input": "업",
+          "chosen": [
+            "업무"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "빈 모음",
+      "personTags": [],
+      "recordTags": [],
+      "suggest": [
+        {
+          "input": "a",
+          "chosen": []
+        }
+      ]
+    },
+    {
+      "name": "같은 수는 이름 순",
+      "personTags": [
+        [
+          "다",
+          "가"
+        ],
+        [
+          "나"
+        ]
+      ],
+      "recordTags": [
+        [
+          "가나"
+        ]
+      ],
+      "suggest": [
+        {
+          "input": "가",
+          "chosen": []
+        },
+        {
+          "input": "ㄱ",
+          "chosen": []
+        }
+      ]
+    }
   ],
   "tagRename": [
-    {"name": "이름 바꾸기", "tags": ["멘토", "업무"], "from": "멘토", "to": "선배"},
-    {"name": "대소문자 · # 무시하고 찾기", "tags": ["Mentor", "업무"], "from": "#mentor", "to": "멘토"},
-    {"name": "합치기 — 이미 있는 태그로", "tags": ["멘토", "업무", "선배"], "from": "멘토", "to": "선배"},
-    {"name": "합치기 — 앞의 자리에 남는다", "tags": ["선배", "멘토"], "from": "멘토", "to": "선배"},
-    {"name": "없는 태그", "tags": ["업무"], "from": "멘토", "to": "선배"},
-    {"name": "빈 새 이름은 그대로", "tags": ["멘토"], "from": "멘토", "to": "  #  "},
-    {"name": "표기만 바꾸기", "tags": ["mentor"], "from": "mentor", "to": "Mentor"},
-    {"name": "새 이름도 정리", "tags": ["멘토"], "from": "멘토", "to": "  #좋은   선배 "}
+    {
+      "name": "이름 바꾸기",
+      "tags": [
+        "멘토",
+        "업무"
+      ],
+      "from": "멘토",
+      "to": "선배"
+    },
+    {
+      "name": "대소문자 · # 무시하고 찾기",
+      "tags": [
+        "Mentor",
+        "업무"
+      ],
+      "from": "#mentor",
+      "to": "멘토"
+    },
+    {
+      "name": "합치기 — 이미 있는 태그로",
+      "tags": [
+        "멘토",
+        "업무",
+        "선배"
+      ],
+      "from": "멘토",
+      "to": "선배"
+    },
+    {
+      "name": "합치기 — 앞의 자리에 남는다",
+      "tags": [
+        "선배",
+        "멘토"
+      ],
+      "from": "멘토",
+      "to": "선배"
+    },
+    {
+      "name": "없는 태그",
+      "tags": [
+        "업무"
+      ],
+      "from": "멘토",
+      "to": "선배"
+    },
+    {
+      "name": "빈 새 이름은 그대로",
+      "tags": [
+        "멘토"
+      ],
+      "from": "멘토",
+      "to": "  #  "
+    },
+    {
+      "name": "표기만 바꾸기",
+      "tags": [
+        "mentor"
+      ],
+      "from": "mentor",
+      "to": "Mentor"
+    },
+    {
+      "name": "새 이름도 정리",
+      "tags": [
+        "멘토"
+      ],
+      "from": "멘토",
+      "to": "  #좋은   선배 "
+    }
   ],
   "listFilter": [
-    {"name": "사람 — 관계 유형 · 태그",
-     "items": [
-       {"type": "동료", "tags": ["멘토", "독서모임"]},
-       {"type": "친구", "tags": ["Mentor"]},
-       {"type": null, "tags": []},
-       {"type": " 동료", "tags": ["업무"]},
-       {"type": "Colleague", "tags": ["#멘토"]}
-     ],
-     "filters": [
-       {"type": null, "tag": null},
-       {"type": "동료", "tag": null},
-       {"type": null, "tag": "멘토"},
-       {"type": null, "tag": "mentor"},
-       {"type": "동료", "tag": "멘토"},
-       {"type": "colleague", "tag": null},
-       {"type": "가족", "tag": null},
-       {"type": null, "tag": "  "}
-     ]},
-    {"name": "기록 — 유형 열쇠 · 태그",
-     "items": [
-       {"type": "meal", "tags": ["업무"]},
-       {"type": "meeting", "tags": ["업무", "분기"]},
-       {"type": "meal", "tags": []}
-     ],
-     "filters": [
-       {"type": "meal", "tag": null},
-       {"type": null, "tag": "업무"},
-       {"type": "meeting", "tag": "업무"},
-       {"type": "meal", "tag": "분기"}
-     ]}
+    {
+      "name": "사람 — 관계 유형 · 태그",
+      "items": [
+        {
+          "type": "동료",
+          "tags": [
+            "멘토",
+            "독서모임"
+          ]
+        },
+        {
+          "type": "친구",
+          "tags": [
+            "Mentor"
+          ]
+        },
+        {
+          "type": null,
+          "tags": []
+        },
+        {
+          "type": " 동료",
+          "tags": [
+            "업무"
+          ]
+        },
+        {
+          "type": "Colleague",
+          "tags": [
+            "#멘토"
+          ]
+        }
+      ],
+      "filters": [
+        {
+          "type": null,
+          "tag": null
+        },
+        {
+          "type": "동료",
+          "tag": null
+        },
+        {
+          "type": null,
+          "tag": "멘토"
+        },
+        {
+          "type": null,
+          "tag": "mentor"
+        },
+        {
+          "type": "동료",
+          "tag": "멘토"
+        },
+        {
+          "type": "colleague",
+          "tag": null
+        },
+        {
+          "type": "가족",
+          "tag": null
+        },
+        {
+          "type": null,
+          "tag": "  "
+        }
+      ]
+    },
+    {
+      "name": "기록 — 유형 열쇠 · 태그",
+      "items": [
+        {
+          "type": "meal",
+          "tags": [
+            "업무"
+          ]
+        },
+        {
+          "type": "meeting",
+          "tags": [
+            "업무",
+            "분기"
+          ]
+        },
+        {
+          "type": "meal",
+          "tags": []
+        }
+      ],
+      "filters": [
+        {
+          "type": "meal",
+          "tag": null
+        },
+        {
+          "type": null,
+          "tag": "업무"
+        },
+        {
+          "type": "meeting",
+          "tag": "업무"
+        },
+        {
+          "type": "meal",
+          "tag": "분기"
+        }
+      ]
+    }
   ],
   "typeChoices": [
-    ["동료", "친구", " 동료", null, "", "가족", "친구", "동료"],
-    ["Colleague", "colleague", "가족"],
+    [
+      "동료",
+      "친구",
+      " 동료",
+      null,
+      "",
+      "가족",
+      "친구",
+      "동료"
+    ],
+    [
+      "Colleague",
+      "colleague",
+      "가족"
+    ],
     [],
-    [null, "  "]
+    [
+      null,
+      "  "
+    ]
   ],
   "approxDate": [
-    {"iso": "2021-03-04T09:00:00+09:00", "timeZone": "Asia/Seoul", "precision": 0},
-    {"iso": "2021-03-04T09:00:00+09:00", "timeZone": "Asia/Seoul", "precision": 1},
-    {"iso": "2021-03-04T09:00:00+09:00", "timeZone": "Asia/Seoul", "precision": 2},
-    {"iso": "2021-03-01T00:30:00+09:00", "timeZone": "Asia/Seoul", "precision": 1},
-    {"iso": "2021-03-01T00:30:00+09:00", "timeZone": "UTC", "precision": 1},
-    {"iso": "2019-12-31T23:30:00+09:00", "timeZone": "Asia/Seoul", "precision": 2},
-    {"iso": "2019-12-31T23:30:00+09:00", "timeZone": "America/Los_Angeles", "precision": 2},
-    {"iso": "2024-02-29T12:00:00+00:00", "timeZone": "UTC", "precision": 1},
-    {"iso": "2024-02-29T12:00:00+00:00", "timeZone": "UTC", "precision": 9}
+    {
+      "iso": "2021-03-04T09:00:00+09:00",
+      "timeZone": "Asia/Seoul",
+      "precision": 0
+    },
+    {
+      "iso": "2021-03-04T09:00:00+09:00",
+      "timeZone": "Asia/Seoul",
+      "precision": 1
+    },
+    {
+      "iso": "2021-03-04T09:00:00+09:00",
+      "timeZone": "Asia/Seoul",
+      "precision": 2
+    },
+    {
+      "iso": "2021-03-01T00:30:00+09:00",
+      "timeZone": "Asia/Seoul",
+      "precision": 1
+    },
+    {
+      "iso": "2021-03-01T00:30:00+09:00",
+      "timeZone": "UTC",
+      "precision": 1
+    },
+    {
+      "iso": "2019-12-31T23:30:00+09:00",
+      "timeZone": "Asia/Seoul",
+      "precision": 2
+    },
+    {
+      "iso": "2019-12-31T23:30:00+09:00",
+      "timeZone": "America/Los_Angeles",
+      "precision": 2
+    },
+    {
+      "iso": "2024-02-29T12:00:00+00:00",
+      "timeZone": "UTC",
+      "precision": 1
+    },
+    {
+      "iso": "2024-02-29T12:00:00+00:00",
+      "timeZone": "UTC",
+      "precision": 9
+    }
   ],
-  "personExport": [{"name": "모든 칸", "person": {"name": "김하늘", "nickname": "하늘 팀장", "organization": "청림소프트", "role": "팀장", "relationshipType": "동료", "metThrough": "소개", "introducer": "이도윤", "birthday": "5월 21일", "tags": ["멘토", "독서모임"], "contacts": [{"label": "휴대전화", "value": "010-1234-5678"}, {"label": "사무실", "value": " "}, {"label": "이메일", "value": "haneul@example.com"}], "firstMet": "2019년 3월", "firstNote": "입사 첫날 옆자리.\n점심을 같이 먹었다.", "records": [{"date": "2026년 10월 1일", "type": "식사", "title": "점심", "note": "이직 고민을 들었다", "location": "국숫집", "tags": ["업무"], "companions": ["정유진", "Alice Park"]}, {"date": "2025년", "type": "회의", "title": " 분기 회의 ", "companions": []}], "exportedOn": "2026년 10월 20일"}}, {"name": "이름만", "person": {"name": "  윤서아 ", "exportedOn": "2026년 10월 20일"}}, {"name": "첫 인연 메모만 · 소개자 없는 소개", "person": {"name": "최민준", "metThrough": "소개", "firstNote": "행사에서 만남", "organization": " ", "role": "연구원", "exportedOn": "2026년 1월 2일"}},
-    {"name": "기념일 · 기억할 것 · 다음에 이야기할 것 (1.1.8) — 생일 아래 줄마다 · 빈 종류는 기념일 · 빈 줄은 쓰지 않음", "person": {"name": "김하늘", "birthday": "5월 21일", "specialDays": [{"label": "결혼기념일", "value": "2018년 10월 12일"}, {"label": " ", "value": "3월 2일"}, {"label": "입사일", "value": " "}], "contacts": [{"label": "휴대전화", "value": "010-1234-5678"}], "keyNote": "커피는 디카페인.  첫째는 하준", "talkItems": ["입학 선물 물어보기", " ", "멘토링 주제 정하기"], "records": [], "exportedOn": "2026년 11월 6일"}}
+  "personExport": [
+    {
+      "name": "모든 칸",
+      "person": {
+        "name": "김하늘",
+        "nickname": "하늘 팀장",
+        "organization": "청림소프트",
+        "role": "팀장",
+        "relationshipType": "동료",
+        "metThrough": "소개",
+        "introducer": "이도윤",
+        "birthday": "5월 21일",
+        "tags": [
+          "멘토",
+          "독서모임"
+        ],
+        "contacts": [
+          {
+            "label": "휴대전화",
+            "value": "010-1234-5678"
+          },
+          {
+            "label": "사무실",
+            "value": " "
+          },
+          {
+            "label": "이메일",
+            "value": "haneul@example.com"
+          }
+        ],
+        "firstMet": "2019년 3월",
+        "firstNote": "입사 첫날 옆자리.\n점심을 같이 먹었다.",
+        "records": [
+          {
+            "date": "2026년 10월 1일",
+            "type": "식사",
+            "title": "점심",
+            "note": "이직 고민을 들었다",
+            "location": "국숫집",
+            "tags": [
+              "업무"
+            ],
+            "companions": [
+              "정유진",
+              "Alice Park"
+            ]
+          },
+          {
+            "date": "2025년",
+            "type": "회의",
+            "title": " 분기 회의 ",
+            "companions": []
+          }
+        ],
+        "exportedOn": "2026년 10월 20일"
+      }
+    },
+    {
+      "name": "이름만",
+      "person": {
+        "name": "  윤서아 ",
+        "exportedOn": "2026년 10월 20일"
+      }
+    },
+    {
+      "name": "첫 인연 메모만 · 소개자 없는 소개",
+      "person": {
+        "name": "최민준",
+        "metThrough": "소개",
+        "firstNote": "행사에서 만남",
+        "organization": " ",
+        "role": "연구원",
+        "exportedOn": "2026년 1월 2일"
+      }
+    },
+    {
+      "name": "기념일 · 기억할 것 · 다음에 이야기할 것 (1.1.8) — 생일 아래 줄마다 · 빈 종류는 기념일 · 빈 줄은 쓰지 않음",
+      "person": {
+        "name": "김하늘",
+        "birthday": "5월 21일",
+        "specialDays": [
+          {
+            "label": "결혼기념일",
+            "value": "2018년 10월 12일"
+          },
+          {
+            "label": " ",
+            "value": "3월 2일"
+          },
+          {
+            "label": "입사일",
+            "value": " "
+          }
+        ],
+        "contacts": [
+          {
+            "label": "휴대전화",
+            "value": "010-1234-5678"
+          }
+        ],
+        "keyNote": "커피는 디카페인.  첫째는 하준",
+        "talkItems": [
+          "입학 선물 물어보기",
+          " ",
+          "멘토링 주제 정하기"
+        ],
+        "records": [],
+        "exportedOn": "2026년 11월 6일"
+      }
+    }
   ],
   "chosung": [
-    {"text": "김하늘", "terms": ["ㄱㅎㄴ", "ㄱ", "ㅎㄴ", "김ㅎ", "고ㅎ", "ㄲ", "하ㄴ", "ㄱㄴ", "김하늘", "ㅎ늘"]},
-    {"text": "까치 카페", "terms": ["ㄲㅊ", "ㄱㅊ", "ㅊ ㅋ", "ㅋㅍ", "cafe"]},
-    {"text": "Alice 박", "terms": ["ㅂ", "e ㅂ", "ㄱ", "alice"]},
-    {"text": "ㅋㅋ 웃음", "terms": ["ㅋㅋ", "ㅋ ㅇ", "ㅇㅇ"]},
-    {"text": "각 NFD 한글", "terms": ["ㄱ", "ㅎㄱ"]},
-    {"text": "청림소프트", "terms": ["ㅊㄹ", "ㅅㅍㅌ", "림ㅅ", "ㅊ림", "ㅊㄹㅅㅍㅌ", "ㅊㄹㅅㅍㅌㅇ"]}
+    {
+      "text": "김하늘",
+      "terms": [
+        "ㄱㅎㄴ",
+        "ㄱ",
+        "ㅎㄴ",
+        "김ㅎ",
+        "고ㅎ",
+        "ㄲ",
+        "하ㄴ",
+        "ㄱㄴ",
+        "김하늘",
+        "ㅎ늘"
+      ]
+    },
+    {
+      "text": "까치 카페",
+      "terms": [
+        "ㄲㅊ",
+        "ㄱㅊ",
+        "ㅊ ㅋ",
+        "ㅋㅍ",
+        "cafe"
+      ]
+    },
+    {
+      "text": "Alice 박",
+      "terms": [
+        "ㅂ",
+        "e ㅂ",
+        "ㄱ",
+        "alice"
+      ]
+    },
+    {
+      "text": "ㅋㅋ 웃음",
+      "terms": [
+        "ㅋㅋ",
+        "ㅋ ㅇ",
+        "ㅇㅇ"
+      ]
+    },
+    {
+      "text": "각 NFD 한글",
+      "terms": [
+        "ㄱ",
+        "ㅎㄱ"
+      ]
+    },
+    {
+      "text": "청림소프트",
+      "terms": [
+        "ㅊㄹ",
+        "ㅅㅍㅌ",
+        "림ㅅ",
+        "ㅊ림",
+        "ㅊㄹㅅㅍㅌ",
+        "ㅊㄹㅅㅍㅌㅇ"
+      ]
+    }
   ],
   "folded": [
     "café",
@@ -6873,7 +7363,43 @@
         }
       ]
     },
-    {"name": "기념일 (1.1.8) — 해를 알면 그대로, 모르면 1604 와 빼는 해 표시, 빈 이름은 기념일, 쉼표는 이스케이프", "people": [{"name": "김하늘", "fields": {"mobile": "", "office": "", "fax": "", "email": "", "other": ""}, "birthMonth": 5, "birthDay": 21, "anniversaries": [{"label": "결혼기념일", "month": 10, "day": 12, "year": 2018}, {"label": "입사일, 첫 회사", "month": 3, "day": 2, "year": null}, {"label": "", "month": 2, "day": 29, "year": null}]}]}
+    {
+      "name": "기념일 (1.1.8) — 해를 알면 그대로, 모르면 1604 와 빼는 해 표시, 빈 이름은 기념일, 쉼표는 이스케이프",
+      "people": [
+        {
+          "name": "김하늘",
+          "fields": {
+            "mobile": "",
+            "office": "",
+            "fax": "",
+            "email": "",
+            "other": ""
+          },
+          "birthMonth": 5,
+          "birthDay": 21,
+          "anniversaries": [
+            {
+              "label": "결혼기념일",
+              "month": 10,
+              "day": 12,
+              "year": 2018
+            },
+            {
+              "label": "입사일, 첫 회사",
+              "month": 3,
+              "day": 2,
+              "year": null
+            },
+            {
+              "label": "",
+              "month": 2,
+              "day": 29,
+              "year": null
+            }
+          ]
+        }
+      ]
+    }
   ],
   "vcardParse": [
     {
@@ -6892,7 +7418,10 @@
       "name": "4.0 · 이름 없는 카드는 건너뜀 · 시각 붙은 생일",
       "text": "BEGIN:VCARD\r\nVERSION:4.0\r\nFN:  이  도윤 \r\nTEL;TYPE=\"work,voice\";VALUE=uri:tel:+82-2-555-1234\r\nBDAY:19851103T000000Z\r\nEND:VCARD\r\n"
     },
-    {"name": "기념일 (1.1.8) — 기기 연락처의 itemN.X-ABDATE · X-ABLabel, 기본 이름표는 기념일, 4.0 ANNIVERSARY, 없는 날은 버림", "text": "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:김하늘\r\nitem1.X-ABDATE;type=pref:2018-10-12\r\nitem1.X-ABLabel:결혼기념일\r\nitem2.X-ABDATE;X-APPLE-OMIT-YEAR=1604:1604-03-02\r\nitem2.X-ABLabel:_$!<Anniversary>!$_\r\nitem3.X-ABDATE:2019-02-30\r\nitem3.X-ABLabel:없는 날\r\nitem4.X-ABDATE:--07-15\r\nEND:VCARD\r\nBEGIN:VCARD\r\nVERSION:4.0\r\nFN:정유진\r\nANNIVERSARY:20200915\r\nEND:VCARD\r\n"}
+    {
+      "name": "기념일 (1.1.8) — 기기 연락처의 itemN.X-ABDATE · X-ABLabel, 기본 이름표는 기념일, 4.0 ANNIVERSARY, 없는 날은 버림",
+      "text": "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:김하늘\r\nitem1.X-ABDATE;type=pref:2018-10-12\r\nitem1.X-ABLabel:결혼기념일\r\nitem2.X-ABDATE;X-APPLE-OMIT-YEAR=1604:1604-03-02\r\nitem2.X-ABLabel:_$!<Anniversary>!$_\r\nitem3.X-ABDATE:2019-02-30\r\nitem3.X-ABLabel:없는 날\r\nitem4.X-ABDATE:--07-15\r\nEND:VCARD\r\nBEGIN:VCARD\r\nVERSION:4.0\r\nFN:정유진\r\nANNIVERSARY:20200915\r\nEND:VCARD\r\n"
+    }
   ],
   "importMatch": [
     {
@@ -6996,49 +7525,185 @@
       ]
     }
   ],
-  "detailLayout": [null, "", "timeline,card", "-review,timeline", "card,card,unknown,-timeline", " timeline , - card ", "-", ",,",
+  "detailLayout": [
+    null,
+    "",
+    "timeline,card",
+    "-review,timeline",
+    "card,card,unknown,-timeline",
+    " timeline , - card ",
+    "-",
+    ",,",
     "acquaintances,introduced,review,firstEncounter,card,timeline",
-    "-card,-firstEncounter,-review,-introduced,-acquaintances,-timeline", "timeline,-review,firstEncounter,card,introduced,acquaintances", "-milestones,timeline,card,firstEncounter,review,introduced,acquaintances", "card,milestones,timeline"],
+    "-card,-firstEncounter,-review,-introduced,-acquaintances,-timeline",
+    "timeline,-review,firstEncounter,card,introduced,acquaintances",
+    "-milestones,timeline,card,firstEncounter,review,introduced,acquaintances",
+    "card,milestones,timeline"
+  ],
   "detailMove": [
-    {"stored": null, "source": [5], "destination": 0},
-    {"stored": null, "source": [0], "destination": 6},
-    {"stored": null, "source": [1, 3], "destination": 5},
-    {"stored": null, "source": [2], "destination": 2},
-    {"stored": "-review,timeline", "source": [0], "destination": 2}
+    {
+      "stored": null,
+      "source": [
+        5
+      ],
+      "destination": 0
+    },
+    {
+      "stored": null,
+      "source": [
+        0
+      ],
+      "destination": 6
+    },
+    {
+      "stored": null,
+      "source": [
+        1,
+        3
+      ],
+      "destination": 5
+    },
+    {
+      "stored": null,
+      "source": [
+        2
+      ],
+      "destination": 2
+    },
+    {
+      "stored": "-review,timeline",
+      "source": [
+        0
+      ],
+      "destination": 2
+    }
   ],
   "plannedMeetings": [
     {
       "name": "앞날짜는 다가오는 만남 · 가까운 날부터 · 같은 날은 먼저 만든 것부터",
       "today": 1000,
-      "phraseDays": [1001, 1003, 1010, 1045, 1400],
+      "phraseDays": [
+        1001,
+        1003,
+        1010,
+        1045,
+        1400
+      ],
       "records": [
-        {"id": "00000000-0000-0000-0000-000000000301", "day": 1010, "createdDay": 995, "updatedDay": 995, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000302", "day": 1003, "createdDay": 999, "updatedDay": 999, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000303", "day": 1003, "createdDay": 996, "updatedDay": 1000, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000304", "day": 1001, "createdDay": 1000, "updatedDay": 1000, "dayPrecise": true}
+        {
+          "id": "00000000-0000-0000-0000-000000000301",
+          "day": 1010,
+          "createdDay": 995,
+          "updatedDay": 995,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000302",
+          "day": 1003,
+          "createdDay": 999,
+          "updatedDay": 999,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000303",
+          "day": 1003,
+          "createdDay": 996,
+          "updatedDay": 1000,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000304",
+          "day": 1001,
+          "createdDay": 1000,
+          "updatedDay": 1000,
+          "dayPrecise": true
+        }
       ]
     },
     {
       "name": "오늘 날짜의 예정은 다가오는 만남이 아니라 결과를 적을 만남",
       "today": 1000,
       "records": [
-        {"id": "00000000-0000-0000-0000-000000000311", "day": 1000, "createdDay": 998, "updatedDay": 998, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000312", "day": 1001, "createdDay": 998, "updatedDay": 998, "dayPrecise": true}
+        {
+          "id": "00000000-0000-0000-0000-000000000311",
+          "day": 1000,
+          "createdDay": 998,
+          "updatedDay": 998,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000312",
+          "day": 1001,
+          "createdDay": 998,
+          "updatedDay": 998,
+          "dayPrecise": true
+        }
       ]
     },
     {
       "name": "시각을 넣은 오늘 예정은 그 시각 전까지 다가오는 만남(오늘) — 같은 분이면 결과를 적을 만남 · 시각 없음 · 월까지는 그대로 (이슈 108)",
       "today": 1000,
       "nowMinute": 420,
-      "phraseDays": [1000, 1001],
+      "phraseDays": [
+        1000,
+        1001
+      ],
       "records": [
-        {"id": "00000000-0000-0000-0000-000000000401", "day": 1000, "createdDay": 998, "updatedDay": 998, "dayPrecise": true, "minute": 1050},
-        {"id": "00000000-0000-0000-0000-000000000402", "day": 1000, "createdDay": 998, "updatedDay": 998, "dayPrecise": true, "minute": 420},
-        {"id": "00000000-0000-0000-0000-000000000403", "day": 1000, "createdDay": 998, "updatedDay": 998, "dayPrecise": true, "minute": 360},
-        {"id": "00000000-0000-0000-0000-000000000404", "day": 1000, "createdDay": 998, "updatedDay": 998, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000405", "day": 1001, "createdDay": 998, "updatedDay": 998, "dayPrecise": true, "minute": 600},
-        {"id": "00000000-0000-0000-0000-000000000406", "day": 1000, "createdDay": 990, "updatedDay": 990, "dayPrecise": false, "minute": 1200},
-        {"id": "00000000-0000-0000-0000-000000000407", "day": 1000, "createdDay": 1000, "updatedDay": 1000, "dayPrecise": true, "minute": 900}
+        {
+          "id": "00000000-0000-0000-0000-000000000401",
+          "day": 1000,
+          "createdDay": 998,
+          "updatedDay": 998,
+          "dayPrecise": true,
+          "minute": 1050
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000402",
+          "day": 1000,
+          "createdDay": 998,
+          "updatedDay": 998,
+          "dayPrecise": true,
+          "minute": 420
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000403",
+          "day": 1000,
+          "createdDay": 998,
+          "updatedDay": 998,
+          "dayPrecise": true,
+          "minute": 360
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000404",
+          "day": 1000,
+          "createdDay": 998,
+          "updatedDay": 998,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000405",
+          "day": 1001,
+          "createdDay": 998,
+          "updatedDay": 998,
+          "dayPrecise": true,
+          "minute": 600
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000406",
+          "day": 1000,
+          "createdDay": 990,
+          "updatedDay": 990,
+          "dayPrecise": false,
+          "minute": 1200
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000407",
+          "day": 1000,
+          "createdDay": 1000,
+          "updatedDay": 1000,
+          "dayPrecise": true,
+          "minute": 900
+        }
       ]
     },
     {
@@ -7046,13 +7711,61 @@
       "today": 1000,
       "nowMinute": 1439,
       "records": [
-        {"id": "00000000-0000-0000-0000-000000000401", "day": 1000, "createdDay": 998, "updatedDay": 998, "dayPrecise": true, "minute": 1050},
-        {"id": "00000000-0000-0000-0000-000000000402", "day": 1000, "createdDay": 998, "updatedDay": 998, "dayPrecise": true, "minute": 420},
-        {"id": "00000000-0000-0000-0000-000000000403", "day": 1000, "createdDay": 998, "updatedDay": 998, "dayPrecise": true, "minute": 360},
-        {"id": "00000000-0000-0000-0000-000000000404", "day": 1000, "createdDay": 998, "updatedDay": 998, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000405", "day": 1001, "createdDay": 998, "updatedDay": 998, "dayPrecise": true, "minute": 600},
-        {"id": "00000000-0000-0000-0000-000000000406", "day": 1000, "createdDay": 990, "updatedDay": 990, "dayPrecise": false, "minute": 1200},
-        {"id": "00000000-0000-0000-0000-000000000407", "day": 1000, "createdDay": 1000, "updatedDay": 1000, "dayPrecise": true, "minute": 900}
+        {
+          "id": "00000000-0000-0000-0000-000000000401",
+          "day": 1000,
+          "createdDay": 998,
+          "updatedDay": 998,
+          "dayPrecise": true,
+          "minute": 1050
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000402",
+          "day": 1000,
+          "createdDay": 998,
+          "updatedDay": 998,
+          "dayPrecise": true,
+          "minute": 420
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000403",
+          "day": 1000,
+          "createdDay": 998,
+          "updatedDay": 998,
+          "dayPrecise": true,
+          "minute": 360
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000404",
+          "day": 1000,
+          "createdDay": 998,
+          "updatedDay": 998,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000405",
+          "day": 1001,
+          "createdDay": 998,
+          "updatedDay": 998,
+          "dayPrecise": true,
+          "minute": 600
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000406",
+          "day": 1000,
+          "createdDay": 990,
+          "updatedDay": 990,
+          "dayPrecise": false,
+          "minute": 1200
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000407",
+          "day": 1000,
+          "createdDay": 1000,
+          "updatedDay": 1000,
+          "dayPrecise": true,
+          "minute": 900
+        }
       ]
     },
     {
@@ -7060,52 +7773,200 @@
       "today": 1000,
       "nowMinute": 1100,
       "records": [
-        {"id": "00000000-0000-0000-0000-000000000501", "day": 1000, "createdDay": 998, "updatedDay": 1000, "updatedMinute": 600, "dayPrecise": true, "minute": 1050},
-        {"id": "00000000-0000-0000-0000-000000000502", "day": 1000, "createdDay": 998, "updatedDay": 1000, "updatedMinute": 1060, "dayPrecise": true, "minute": 1050},
-        {"id": "00000000-0000-0000-0000-000000000503", "day": 1000, "createdDay": 1000, "createdMinute": 480, "updatedDay": 1000, "updatedMinute": 480, "dayPrecise": true, "minute": 1050},
-        {"id": "00000000-0000-0000-0000-000000000504", "day": 1000, "createdDay": 998, "updatedDay": 1000, "updatedMinute": 1050, "dayPrecise": true, "minute": 1050},
-        {"id": "00000000-0000-0000-0000-000000000505", "day": 1000, "createdDay": 998, "updatedDay": 1000, "updatedMinute": 600, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000506", "day": 999, "createdDay": 990, "updatedDay": 999, "updatedMinute": 700, "dayPrecise": true, "minute": 1200},
-        {"id": "00000000-0000-0000-0000-000000000507", "day": 1000, "createdDay": 998, "updatedDay": 1000, "dayPrecise": true, "minute": 1050},
-        {"id": "00000000-0000-0000-0000-000000000508", "day": 1002, "createdDay": 1002, "createdMinute": 400, "updatedDay": 1002, "updatedMinute": 400, "dayPrecise": true, "minute": 600}
+        {
+          "id": "00000000-0000-0000-0000-000000000501",
+          "day": 1000,
+          "createdDay": 998,
+          "updatedDay": 1000,
+          "updatedMinute": 600,
+          "dayPrecise": true,
+          "minute": 1050
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000502",
+          "day": 1000,
+          "createdDay": 998,
+          "updatedDay": 1000,
+          "updatedMinute": 1060,
+          "dayPrecise": true,
+          "minute": 1050
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000503",
+          "day": 1000,
+          "createdDay": 1000,
+          "createdMinute": 480,
+          "updatedDay": 1000,
+          "updatedMinute": 480,
+          "dayPrecise": true,
+          "minute": 1050
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000504",
+          "day": 1000,
+          "createdDay": 998,
+          "updatedDay": 1000,
+          "updatedMinute": 1050,
+          "dayPrecise": true,
+          "minute": 1050
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000505",
+          "day": 1000,
+          "createdDay": 998,
+          "updatedDay": 1000,
+          "updatedMinute": 600,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000506",
+          "day": 999,
+          "createdDay": 990,
+          "updatedDay": 999,
+          "updatedMinute": 700,
+          "dayPrecise": true,
+          "minute": 1200
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000507",
+          "day": 1000,
+          "createdDay": 998,
+          "updatedDay": 1000,
+          "dayPrecise": true,
+          "minute": 1050
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000508",
+          "day": 1002,
+          "createdDay": 1002,
+          "createdMinute": 400,
+          "updatedDay": 1002,
+          "updatedMinute": 400,
+          "dayPrecise": true,
+          "minute": 600
+        }
       ]
     },
     {
       "name": "그날 뒤에 만든 기록(지난 일을 적은 것)은 묻지 않는다",
       "today": 1000,
       "records": [
-        {"id": "00000000-0000-0000-0000-000000000321", "day": 997, "createdDay": 997, "updatedDay": 997, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000322", "day": 997, "createdDay": 999, "updatedDay": 999, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000323", "day": 997, "createdDay": 996, "updatedDay": 996, "dayPrecise": true}
+        {
+          "id": "00000000-0000-0000-0000-000000000321",
+          "day": 997,
+          "createdDay": 997,
+          "updatedDay": 997,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000322",
+          "day": 997,
+          "createdDay": 999,
+          "updatedDay": 999,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000323",
+          "day": 997,
+          "createdDay": 996,
+          "updatedDay": 996,
+          "dayPrecise": true
+        }
       ]
     },
     {
       "name": "그날 이후 고쳤으면(결과를 적었거나 그대로 만났어요) 빠진다",
       "today": 1000,
       "records": [
-        {"id": "00000000-0000-0000-0000-000000000331", "day": 995, "createdDay": 991, "updatedDay": 995, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000332", "day": 995, "createdDay": 991, "updatedDay": 998, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000333", "day": 995, "createdDay": 991, "updatedDay": 994, "dayPrecise": true}
+        {
+          "id": "00000000-0000-0000-0000-000000000331",
+          "day": 995,
+          "createdDay": 991,
+          "updatedDay": 995,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000332",
+          "day": 995,
+          "createdDay": 991,
+          "updatedDay": 998,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000333",
+          "day": 995,
+          "createdDay": 991,
+          "updatedDay": 994,
+          "dayPrecise": true
+        }
       ]
     },
     {
       "name": "월까지 · 연도만 정한 예정은 결과를 묻지 않지만 다가오는 만남에는 보인다",
       "today": 1000,
       "records": [
-        {"id": "00000000-0000-0000-0000-000000000341", "day": 998, "createdDay": 970, "updatedDay": 970, "dayPrecise": false},
-        {"id": "00000000-0000-0000-0000-000000000342", "day": 1020, "createdDay": 999, "updatedDay": 999, "dayPrecise": false},
-        {"id": "00000000-0000-0000-0000-000000000343", "day": 998, "createdDay": 970, "updatedDay": 970, "dayPrecise": true}
+        {
+          "id": "00000000-0000-0000-0000-000000000341",
+          "day": 998,
+          "createdDay": 970,
+          "updatedDay": 970,
+          "dayPrecise": false
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000342",
+          "day": 1020,
+          "createdDay": 999,
+          "updatedDay": 999,
+          "dayPrecise": false
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000343",
+          "day": 998,
+          "createdDay": 970,
+          "updatedDay": 970,
+          "dayPrecise": true
+        }
       ]
     },
     {
       "name": "60일 안까지만 묻는다 · 최근 날부터 · 같은 날은 id 순",
       "today": 1000,
       "records": [
-        {"id": "00000000-0000-0000-0000-000000000351", "day": 940, "createdDay": 930, "updatedDay": 930, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000352", "day": 939, "createdDay": 930, "updatedDay": 930, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000354", "day": 999, "createdDay": 991, "updatedDay": 991, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000353", "day": 999, "createdDay": 991, "updatedDay": 991, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000355", "day": 970, "createdDay": 969, "updatedDay": 969, "dayPrecise": true}
+        {
+          "id": "00000000-0000-0000-0000-000000000351",
+          "day": 940,
+          "createdDay": 930,
+          "updatedDay": 930,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000352",
+          "day": 939,
+          "createdDay": 930,
+          "updatedDay": 930,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000354",
+          "day": 999,
+          "createdDay": 991,
+          "updatedDay": 991,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000353",
+          "day": 999,
+          "createdDay": 991,
+          "updatedDay": 991,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000355",
+          "day": 970,
+          "createdDay": 969,
+          "updatedDay": 969,
+          "dayPrecise": true
+        }
       ]
     },
     {
@@ -7113,8 +7974,20 @@
       "today": 1000,
       "window": 7,
       "records": [
-        {"id": "00000000-0000-0000-0000-000000000361", "day": 993, "createdDay": 992, "updatedDay": 992, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000362", "day": 992, "createdDay": 991, "updatedDay": 991, "dayPrecise": true}
+        {
+          "id": "00000000-0000-0000-0000-000000000361",
+          "day": 993,
+          "createdDay": 992,
+          "updatedDay": 992,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000362",
+          "day": 992,
+          "createdDay": 991,
+          "updatedDay": 991,
+          "dayPrecise": true
+        }
       ]
     },
     {
@@ -7126,74 +7999,339 @@
       "name": "결과 적기 알림은 어제부터 · 가까운 날부터 넷 · 이미 고친 것 · 월까지는 빼고",
       "today": 1000,
       "records": [
-        {"id": "00000000-0000-0000-0000-000000000371", "day": 999, "createdDay": 995, "updatedDay": 995, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000372", "day": 998, "createdDay": 995, "updatedDay": 995, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000373", "day": 1000, "createdDay": 999, "updatedDay": 999, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000374", "day": 1002, "createdDay": 1000, "updatedDay": 1000, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000375", "day": 1002, "createdDay": 999, "updatedDay": 999, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000376", "day": 1009, "createdDay": 1000, "updatedDay": 1000, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000377", "day": 1001, "createdDay": 1000, "updatedDay": 1000, "dayPrecise": false},
-        {"id": "00000000-0000-0000-0000-000000000378", "day": 999, "createdDay": 995, "updatedDay": 999, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000379", "day": 1030, "createdDay": 1000, "updatedDay": 1000, "dayPrecise": true}
+        {
+          "id": "00000000-0000-0000-0000-000000000371",
+          "day": 999,
+          "createdDay": 995,
+          "updatedDay": 995,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000372",
+          "day": 998,
+          "createdDay": 995,
+          "updatedDay": 995,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000373",
+          "day": 1000,
+          "createdDay": 999,
+          "updatedDay": 999,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000374",
+          "day": 1002,
+          "createdDay": 1000,
+          "updatedDay": 1000,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000375",
+          "day": 1002,
+          "createdDay": 999,
+          "updatedDay": 999,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000376",
+          "day": 1009,
+          "createdDay": 1000,
+          "updatedDay": 1000,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000377",
+          "day": 1001,
+          "createdDay": 1000,
+          "updatedDay": 1000,
+          "dayPrecise": false
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000378",
+          "day": 999,
+          "createdDay": 995,
+          "updatedDay": 999,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000379",
+          "day": 1030,
+          "createdDay": 1000,
+          "updatedDay": 1000,
+          "dayPrecise": true
+        }
       ]
     },
     {
       "name": "같은 날은 시각 순 — 다가오는 만남 · 알림은 이른 시각부터, 결과를 적을 만남은 늦은 시각부터, 시각 없음은 그날의 끝",
       "today": 1000,
       "records": [
-        {"id": "00000000-0000-0000-0000-000000000381", "day": 1002, "createdDay": 1000, "updatedDay": 1000, "dayPrecise": true, "minute": 900},
-        {"id": "00000000-0000-0000-0000-000000000382", "day": 1002, "createdDay": 1000, "updatedDay": 1000, "dayPrecise": true, "minute": 540},
-        {"id": "00000000-0000-0000-0000-000000000383", "day": 1002, "createdDay": 1000, "updatedDay": 1000, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000384", "day": 1001, "createdDay": 1000, "updatedDay": 1000, "dayPrecise": true, "minute": 1200},
-        {"id": "00000000-0000-0000-0000-000000000385", "day": 1000, "createdDay": 997, "updatedDay": 997, "dayPrecise": true, "minute": 600},
-        {"id": "00000000-0000-0000-0000-000000000386", "day": 1000, "createdDay": 997, "updatedDay": 997, "dayPrecise": true},
-        {"id": "00000000-0000-0000-0000-000000000387", "day": 1000, "createdDay": 997, "updatedDay": 997, "dayPrecise": true, "minute": 1000}
+        {
+          "id": "00000000-0000-0000-0000-000000000381",
+          "day": 1002,
+          "createdDay": 1000,
+          "updatedDay": 1000,
+          "dayPrecise": true,
+          "minute": 900
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000382",
+          "day": 1002,
+          "createdDay": 1000,
+          "updatedDay": 1000,
+          "dayPrecise": true,
+          "minute": 540
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000383",
+          "day": 1002,
+          "createdDay": 1000,
+          "updatedDay": 1000,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000384",
+          "day": 1001,
+          "createdDay": 1000,
+          "updatedDay": 1000,
+          "dayPrecise": true,
+          "minute": 1200
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000385",
+          "day": 1000,
+          "createdDay": 997,
+          "updatedDay": 997,
+          "dayPrecise": true,
+          "minute": 600
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000386",
+          "day": 1000,
+          "createdDay": 997,
+          "updatedDay": 997,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000387",
+          "day": 1000,
+          "createdDay": 997,
+          "updatedDay": 997,
+          "dayPrecise": true,
+          "minute": 1000
+        }
       ]
     },
-    {"name": "약속 당일 알림 — 오늘 · 앞날의 미리 적은 예정, 가까운 날 → 이른 시각부터 넷 · 이미 고친 것 · 그날 적은 것 · 월까지 · 어제는 빼고", "today": 2000, "records": [
-      {"id": "00000000-0000-0000-0000-000000000901", "day": 2000, "createdDay": 1990, "updatedDay": 1990, "dayPrecise": true, "minute": 720},
-      {"id": "00000000-0000-0000-0000-000000000902", "day": 2000, "createdDay": 1990, "updatedDay": 2000, "dayPrecise": true, "minute": 600},
-      {"id": "00000000-0000-0000-0000-000000000903", "day": 2000, "createdDay": 2000, "updatedDay": 2000, "dayPrecise": true},
-      {"id": "00000000-0000-0000-0000-000000000904", "day": 1999, "createdDay": 1990, "updatedDay": 1990, "dayPrecise": true},
-      {"id": "00000000-0000-0000-0000-000000000905", "day": 2001, "createdDay": 1995, "updatedDay": 1995, "dayPrecise": true},
-      {"id": "00000000-0000-0000-0000-000000000906", "day": 2001, "createdDay": 1995, "updatedDay": 1995, "dayPrecise": true, "minute": 480},
-      {"id": "00000000-0000-0000-0000-000000000907", "day": 2003, "createdDay": 1995, "updatedDay": 1995, "dayPrecise": false},
-      {"id": "00000000-0000-0000-0000-000000000908", "day": 2005, "createdDay": 1995, "updatedDay": 1995, "dayPrecise": true},
-      {"id": "00000000-0000-0000-0000-000000000909", "day": 2009, "createdDay": 1995, "updatedDay": 1995, "dayPrecise": true}
-    ]}
+    {
+      "name": "약속 당일 알림 — 오늘 · 앞날의 미리 적은 예정, 가까운 날 → 이른 시각부터 넷 · 이미 고친 것 · 그날 적은 것 · 월까지 · 어제는 빼고",
+      "today": 2000,
+      "records": [
+        {
+          "id": "00000000-0000-0000-0000-000000000901",
+          "day": 2000,
+          "createdDay": 1990,
+          "updatedDay": 1990,
+          "dayPrecise": true,
+          "minute": 720
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000902",
+          "day": 2000,
+          "createdDay": 1990,
+          "updatedDay": 2000,
+          "dayPrecise": true,
+          "minute": 600
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000903",
+          "day": 2000,
+          "createdDay": 2000,
+          "updatedDay": 2000,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000904",
+          "day": 1999,
+          "createdDay": 1990,
+          "updatedDay": 1990,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000905",
+          "day": 2001,
+          "createdDay": 1995,
+          "updatedDay": 1995,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000906",
+          "day": 2001,
+          "createdDay": 1995,
+          "updatedDay": 1995,
+          "dayPrecise": true,
+          "minute": 480
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000907",
+          "day": 2003,
+          "createdDay": 1995,
+          "updatedDay": 1995,
+          "dayPrecise": false
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000908",
+          "day": 2005,
+          "createdDay": 1995,
+          "updatedDay": 1995,
+          "dayPrecise": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000909",
+          "day": 2009,
+          "createdDay": 1995,
+          "updatedDay": 1995,
+          "dayPrecise": true
+        }
+      ]
+    }
   ],
   "dayReminderMinute": [
-    {"meeting": null, "preferred": 540},
-    {"meeting": 750, "preferred": 540},
-    {"meeting": 600, "preferred": 540},
-    {"meeting": 540, "preferred": 540},
-    {"meeting": 480, "preferred": 540},
-    {"meeting": 30, "preferred": 480},
-    {"meeting": 1380, "preferred": 1320},
-    {"meeting": 1439, "preferred": 0}
+    {
+      "meeting": null,
+      "preferred": 540
+    },
+    {
+      "meeting": 750,
+      "preferred": 540
+    },
+    {
+      "meeting": 600,
+      "preferred": 540
+    },
+    {
+      "meeting": 540,
+      "preferred": 540
+    },
+    {
+      "meeting": 480,
+      "preferred": 540
+    },
+    {
+      "meeting": 30,
+      "preferred": 480
+    },
+    {
+      "meeting": 1380,
+      "preferred": 1320
+    },
+    {
+      "meeting": 1439,
+      "preferred": 0
+    }
   ],
   "repeatRule": [
-    {"rule": 0, "date": "2026-11-06", "todays": ["2026-11-07"]},
-    {"rule": 1, "date": "2026-11-06", "todays": ["2026-11-06", "2026-11-13", "2026-12-01"]},
-    {"rule": 1, "date": "2026-12-29"},
-    {"rule": 2, "date": "2026-12-25"},
-    {"rule": 3, "date": "2026-01-31", "anchorDay": 31, "todays": ["2026-02-01", "2026-04-15"]},
-    {"rule": 3, "date": "2026-02-28", "anchorDay": 31},
-    {"rule": 3, "date": "2028-01-30"},
-    {"rule": 3, "date": "2026-12-15"},
-    {"rule": 4, "date": "2026-11-10", "todays": ["2027-01-20"]},
-    {"rule": 4, "date": "2026-11-01"},
-    {"rule": 4, "date": "2026-11-26"},
-    {"rule": 4, "date": "2026-10-30"},
-    {"rule": 4, "date": "2026-12-31"},
-    {"rule": 4, "date": "2028-01-29"}
+    {
+      "rule": 0,
+      "date": "2026-11-06",
+      "todays": [
+        "2026-11-07"
+      ]
+    },
+    {
+      "rule": 1,
+      "date": "2026-11-06",
+      "todays": [
+        "2026-11-06",
+        "2026-11-13",
+        "2026-12-01"
+      ]
+    },
+    {
+      "rule": 1,
+      "date": "2026-12-29"
+    },
+    {
+      "rule": 2,
+      "date": "2026-12-25"
+    },
+    {
+      "rule": 3,
+      "date": "2026-01-31",
+      "anchorDay": 31,
+      "todays": [
+        "2026-02-01",
+        "2026-04-15"
+      ]
+    },
+    {
+      "rule": 3,
+      "date": "2026-02-28",
+      "anchorDay": 31
+    },
+    {
+      "rule": 3,
+      "date": "2028-01-30"
+    },
+    {
+      "rule": 3,
+      "date": "2026-12-15"
+    },
+    {
+      "rule": 4,
+      "date": "2026-11-10",
+      "todays": [
+        "2027-01-20"
+      ]
+    },
+    {
+      "rule": 4,
+      "date": "2026-11-01"
+    },
+    {
+      "rule": 4,
+      "date": "2026-11-26"
+    },
+    {
+      "rule": 4,
+      "date": "2026-10-30"
+    },
+    {
+      "rule": 4,
+      "date": "2026-12-31"
+    },
+    {
+      "rule": 4,
+      "date": "2028-01-29"
+    }
   ],
   "repeatDue": [
-    {"day": 1000, "updatedDay": 990, "today": 999},
-    {"day": 1000, "updatedDay": 990, "today": 1000},
-    {"day": 1000, "updatedDay": 1000, "today": 1000},
-    {"day": 1000, "updatedDay": 990, "today": 1001},
-    {"day": 1000, "updatedDay": 1003, "today": 999}
+    {
+      "day": 1000,
+      "updatedDay": 990,
+      "today": 999
+    },
+    {
+      "day": 1000,
+      "updatedDay": 990,
+      "today": 1000
+    },
+    {
+      "day": 1000,
+      "updatedDay": 1000,
+      "today": 1000
+    },
+    {
+      "day": 1000,
+      "updatedDay": 990,
+      "today": 1001
+    },
+    {
+      "day": 1000,
+      "updatedDay": 1003,
+      "today": 999
+    }
   ],
   "footnoteSplit": [
     "기본은 오늘입니다. 예정된 만남은 앞날짜로 적어도 됩니다. 날짜가 정확하지 않으면 월까지 · 연도만을 고르세요.",
@@ -7208,10 +8346,22 @@
     "  앞뒤 빈칸.  둘째.  "
   ],
   "widgetDDay": [
-    {"day": 1000, "today": 1000},
-    {"day": 1001, "today": 1000},
-    {"day": 1012, "today": 1000},
-    {"day": 999, "today": 1000}
+    {
+      "day": 1000,
+      "today": 1000
+    },
+    {
+      "day": 1001,
+      "today": 1000
+    },
+    {
+      "day": 1012,
+      "today": 1000
+    },
+    {
+      "day": 999,
+      "today": 1000
+    }
   ],
   "appLink": [
     "slowconnection://person/6BA7B810-9DAD-11D1-80B4-00C04FD430C8",
@@ -7222,42 +8372,282 @@
     "https://example.com/person/6BA7B810-9DAD-11D1-80B4-00C04FD430C8"
   ],
   "recordFinder": [
-    {"name": "기간 · 장소 · 글자 — 오늘 포함 · 앞날짜는 올해에만 · 장소는 대소문자 무시 · 낱말은 모두", "today": "2026-11-06", "items": [
-      {"id": "r1", "date": "2026-11-06", "location": "강남역 카페", "title": "커피 약속", "note": "온보딩 피드백", "tags": ["업무"]},
-      {"id": "r2", "date": "2026-10-31", "location": "강남  역", "title": "점심", "note": null, "tags": []},
-      {"id": "r3", "date": "2026-10-30", "location": "판교 본사", "title": "분기 회의", "note": "로드맵 우선순위", "tags": ["업무", "회의록"]},
-      {"id": "r4", "date": "2026-10-08", "location": "Seoul Forest", "title": "산책", "note": null, "tags": []},
-      {"id": "r5", "date": "2026-01-01", "location": null, "title": "새해 인사", "note": "전화", "tags": []},
-      {"id": "r6", "date": "2025-12-31", "location": "판교 본사", "title": "송년회", "note": null, "tags": ["회식"]},
-      {"id": "r7", "date": "2026-11-20", "location": "강남역 카페", "title": "다음 약속", "note": null, "tags": []}
-    ], "queries": [
-      {"period": "week"},
-      {"period": "month"},
-      {"period": "thisYear"},
-      {"period": "lastYear"},
-      {"place": "강남역"},
-      {"place": "seoul"},
-      {"period": "month", "place": "판교"},
-      {"query": "업무 회의"},
-      {"query": "  "},
-      {"period": "thisYear", "query": "약속"},
-      {"place": "없는 곳"}
-    ]}
+    {
+      "name": "기간 · 장소 · 글자 — 오늘 포함 · 앞날짜는 올해에만 · 장소는 대소문자 무시 · 낱말은 모두",
+      "today": "2026-11-06",
+      "items": [
+        {
+          "id": "r1",
+          "date": "2026-11-06",
+          "location": "강남역 카페",
+          "title": "커피 약속",
+          "note": "온보딩 피드백",
+          "tags": [
+            "업무"
+          ]
+        },
+        {
+          "id": "r2",
+          "date": "2026-10-31",
+          "location": "강남  역",
+          "title": "점심",
+          "note": null,
+          "tags": []
+        },
+        {
+          "id": "r3",
+          "date": "2026-10-30",
+          "location": "판교 본사",
+          "title": "분기 회의",
+          "note": "로드맵 우선순위",
+          "tags": [
+            "업무",
+            "회의록"
+          ]
+        },
+        {
+          "id": "r4",
+          "date": "2026-10-08",
+          "location": "Seoul Forest",
+          "title": "산책",
+          "note": null,
+          "tags": []
+        },
+        {
+          "id": "r5",
+          "date": "2026-01-01",
+          "location": null,
+          "title": "새해 인사",
+          "note": "전화",
+          "tags": []
+        },
+        {
+          "id": "r6",
+          "date": "2025-12-31",
+          "location": "판교 본사",
+          "title": "송년회",
+          "note": null,
+          "tags": [
+            "회식"
+          ]
+        },
+        {
+          "id": "r7",
+          "date": "2026-11-20",
+          "location": "강남역 카페",
+          "title": "다음 약속",
+          "note": null,
+          "tags": []
+        }
+      ],
+      "queries": [
+        {
+          "period": "week"
+        },
+        {
+          "period": "month"
+        },
+        {
+          "period": "thisYear"
+        },
+        {
+          "period": "lastYear"
+        },
+        {
+          "place": "강남역"
+        },
+        {
+          "place": "seoul"
+        },
+        {
+          "period": "month",
+          "place": "판교"
+        },
+        {
+          "query": "업무 회의"
+        },
+        {
+          "query": "  "
+        },
+        {
+          "period": "thisYear",
+          "query": "약속"
+        },
+        {
+          "place": "없는 곳"
+        }
+      ]
+    }
   ],
   "placeCatalog": [
-    {"name": "많이 쓴 차례 · 같으면 먼저 나온 차례 · 빈칸 정리 · 대소문자 무시 · 빈 것 버림", "locations": ["강남역 카페", "판교 본사", "강남역  카페", null, "", "Seoul Forest", "seoul forest", "판교 본사", "강남역 카페", "성수동"]},
-    {"name": "여섯까지만", "locations": ["가", "나", "다", "라", "마", "바", "사", "가"]},
-    {"name": "한도를 바꾸면 그만큼", "limit": 2, "locations": ["가", "나", "다", "다"]},
-    {"name": "비어 있음", "locations": []}
+    {
+      "name": "많이 쓴 차례 · 같으면 먼저 나온 차례 · 빈칸 정리 · 대소문자 무시 · 빈 것 버림",
+      "locations": [
+        "강남역 카페",
+        "판교 본사",
+        "강남역  카페",
+        null,
+        "",
+        "Seoul Forest",
+        "seoul forest",
+        "판교 본사",
+        "강남역 카페",
+        "성수동"
+      ]
+    },
+    {
+      "name": "여섯까지만",
+      "locations": [
+        "가",
+        "나",
+        "다",
+        "라",
+        "마",
+        "바",
+        "사",
+        "가"
+      ]
+    },
+    {
+      "name": "한도를 바꾸면 그만큼",
+      "limit": 2,
+      "locations": [
+        "가",
+        "나",
+        "다",
+        "다"
+      ]
+    },
+    {
+      "name": "비어 있음",
+      "locations": []
+    }
   ],
   "savedCommunityName": [
-    {"name": "절반 넘게 겹치면 그 이름", "members": ["a", "b", "c", "d"], "labels": [{"name": "독서모임", "members": ["a", "b", "c"]}]},
-    {"name": "딱 절반이면 쓰지 않는다", "members": ["a", "b", "c", "d"], "labels": [{"name": "등산", "members": ["a", "b", "x", "y"]}]},
-    {"name": "가장 많이 겹치는 것 · 같으면 먼저 받은 것", "members": ["a", "b", "c", "d"], "labels": [{"name": "옛 이름", "members": ["a", "b", "c"]}, {"name": "새 이름", "members": ["a", "b", "c", "d", "e"]}, {"name": "같은 점수 뒤", "members": ["a", "b", "c"]}]},
-    {"name": "빈 이름은 건너뛴다", "members": ["a", "b"], "labels": [{"name": "  ", "members": ["a", "b"]}, {"name": " 회사  동기 ", "members": ["a", "b"]}]},
-    {"name": "사람이 없으면 없다", "members": [], "labels": [{"name": "아무거나", "members": []}]}
+    {
+      "name": "절반 넘게 겹치면 그 이름",
+      "members": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "labels": [
+        {
+          "name": "독서모임",
+          "members": [
+            "a",
+            "b",
+            "c"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "딱 절반이면 쓰지 않는다",
+      "members": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "labels": [
+        {
+          "name": "등산",
+          "members": [
+            "a",
+            "b",
+            "x",
+            "y"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "가장 많이 겹치는 것 · 같으면 먼저 받은 것",
+      "members": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "labels": [
+        {
+          "name": "옛 이름",
+          "members": [
+            "a",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "name": "새 이름",
+          "members": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ]
+        },
+        {
+          "name": "같은 점수 뒤",
+          "members": [
+            "a",
+            "b",
+            "c"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "빈 이름은 건너뛴다",
+      "members": [
+        "a",
+        "b"
+      ],
+      "labels": [
+        {
+          "name": "  ",
+          "members": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "name": " 회사  동기 ",
+          "members": [
+            "a",
+            "b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "사람이 없으면 없다",
+      "members": [],
+      "labels": [
+        {
+          "name": "아무거나",
+          "members": []
+        }
+      ]
+    }
   ],
-  "timeOfDay": [0, 5, 59, 540, 545, 719, 720, 721, 870, 1439, 1500, -3],
+  "timeOfDay": [
+    0,
+    5,
+    59,
+    540,
+    545,
+    719,
+    720,
+    721,
+    870,
+    1439,
+    1500,
+    -3
+  ],
   "milestones": [
     {
       "name": "아무것도 없으면 표식도 한 줄도 없다",
@@ -7275,7 +8665,11 @@
       "name": "기록 하나 — 첫 기록만(마지막 기록은 두 건부터)",
       "today": 10000,
       "records": [
-        {"id": "00000000-0000-0000-0000-000000000401", "day": 9970, "year": 2026}
+        {
+          "id": "00000000-0000-0000-0000-000000000401",
+          "day": 9970,
+          "year": 2026
+        }
       ]
     },
     {
@@ -7284,8 +8678,16 @@
       "firstMetDay": 9500,
       "firstMetYear": 2025,
       "records": [
-        {"id": "00000000-0000-0000-0000-000000000402", "day": 9500, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000403", "day": 9990, "year": 2026}
+        {
+          "id": "00000000-0000-0000-0000-000000000402",
+          "day": 9500,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000403",
+          "day": 9990,
+          "year": 2026
+        }
       ]
     },
     {
@@ -7294,30 +8696,78 @@
       "firstMetDay": 9100,
       "firstMetYear": 2023,
       "records": [
-        {"id": "00000000-0000-0000-0000-000000000410", "day": 9300, "year": 2024},
-        {"id": "00000000-0000-0000-0000-000000000411", "day": 9350, "year": 2024},
-        {"id": "00000000-0000-0000-0000-000000000412", "day": 9700, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000413", "day": 9750, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000414", "day": 9980, "year": 2026}
+        {
+          "id": "00000000-0000-0000-0000-000000000410",
+          "day": 9300,
+          "year": 2024
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000411",
+          "day": 9350,
+          "year": 2024
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000412",
+          "day": 9700,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000413",
+          "day": 9750,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000414",
+          "day": 9980,
+          "year": 2026
+        }
       ]
     },
     {
       "name": "한 해에만 있으면 가장 많이 만난 해는 없다",
       "today": 10000,
       "records": [
-        {"id": "00000000-0000-0000-0000-000000000420", "day": 9940, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000421", "day": 9960, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000422", "day": 9995, "year": 2026}
+        {
+          "id": "00000000-0000-0000-0000-000000000420",
+          "day": 9940,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000421",
+          "day": 9960,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000422",
+          "day": 9995,
+          "year": 2026
+        }
       ]
     },
     {
       "name": "다가오는 만남은 가장 이른 앞날 하나 · 앞날은 기록 수에 들지 않는다",
       "today": 10000,
       "records": [
-        {"id": "00000000-0000-0000-0000-000000000430", "day": 9900, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000431", "day": 10003, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000432", "day": 10001, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000433", "day": 9998, "year": 2026}
+        {
+          "id": "00000000-0000-0000-0000-000000000430",
+          "day": 9900,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000431",
+          "day": 10003,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000432",
+          "day": 10001,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000433",
+          "day": 9998,
+          "year": 2026
+        }
       ]
     },
     {
@@ -7326,58 +8776,266 @@
       "firstMetDay": 8800,
       "firstMetYear": 2023,
       "records": [
-        {"id": "00000000-0000-0000-0000-000000000440", "day": 9600, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000441", "day": 9605, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000442", "day": 9610, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000443", "day": 9615, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000444", "day": 9620, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000445", "day": 9625, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000446", "day": 9630, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000447", "day": 9635, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000448", "day": 9640, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000449", "day": 9645, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000450", "day": 9650, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000451", "day": 9655, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000452", "day": 9660, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000453", "day": 9665, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000454", "day": 9670, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000455", "day": 9675, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000456", "day": 9680, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000457", "day": 9685, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000458", "day": 9690, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000459", "day": 9695, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000460", "day": 9700, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000461", "day": 9705, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000462", "day": 9710, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000463", "day": 9715, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000464", "day": 9720, "year": 2025},
-        {"id": "00000000-0000-0000-0000-000000000465", "day": 9725, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000466", "day": 9730, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000467", "day": 9735, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000468", "day": 9740, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000469", "day": 9745, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000470", "day": 9750, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000471", "day": 9755, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000472", "day": 9760, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000473", "day": 9765, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000474", "day": 9770, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000475", "day": 9775, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000476", "day": 9780, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000477", "day": 9785, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000478", "day": 9790, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000479", "day": 9795, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000480", "day": 9800, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000481", "day": 9805, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000482", "day": 9810, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000483", "day": 9815, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000484", "day": 9820, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000485", "day": 9825, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000486", "day": 9830, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000487", "day": 9835, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000488", "day": 9840, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000489", "day": 9845, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000490", "day": 9850, "year": 2026},
-        {"id": "00000000-0000-0000-0000-000000000491", "day": 9855, "year": 2026}
+        {
+          "id": "00000000-0000-0000-0000-000000000440",
+          "day": 9600,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000441",
+          "day": 9605,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000442",
+          "day": 9610,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000443",
+          "day": 9615,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000444",
+          "day": 9620,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000445",
+          "day": 9625,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000446",
+          "day": 9630,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000447",
+          "day": 9635,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000448",
+          "day": 9640,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000449",
+          "day": 9645,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000450",
+          "day": 9650,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000451",
+          "day": 9655,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000452",
+          "day": 9660,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000453",
+          "day": 9665,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000454",
+          "day": 9670,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000455",
+          "day": 9675,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000456",
+          "day": 9680,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000457",
+          "day": 9685,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000458",
+          "day": 9690,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000459",
+          "day": 9695,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000460",
+          "day": 9700,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000461",
+          "day": 9705,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000462",
+          "day": 9710,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000463",
+          "day": 9715,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000464",
+          "day": 9720,
+          "year": 2025
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000465",
+          "day": 9725,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000466",
+          "day": 9730,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000467",
+          "day": 9735,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000468",
+          "day": 9740,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000469",
+          "day": 9745,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000470",
+          "day": 9750,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000471",
+          "day": 9755,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000472",
+          "day": 9760,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000473",
+          "day": 9765,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000474",
+          "day": 9770,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000475",
+          "day": 9775,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000476",
+          "day": 9780,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000477",
+          "day": 9785,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000478",
+          "day": 9790,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000479",
+          "day": 9795,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000480",
+          "day": 9800,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000481",
+          "day": 9805,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000482",
+          "day": 9810,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000483",
+          "day": 9815,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000484",
+          "day": 9820,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000485",
+          "day": 9825,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000486",
+          "day": 9830,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000487",
+          "day": 9835,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000488",
+          "day": 9840,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000489",
+          "day": 9845,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000490",
+          "day": 9850,
+          "year": 2026
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000491",
+          "day": 9855,
+          "year": 2026
+        }
       ]
     }
   ],
@@ -8414,6 +10072,405 @@
           "y": 0.1
         }
       ]
+    }
+  ],
+  "duplicateGroups": [
+    {
+      "name": "같은 이름 셋은 한 묶음",
+      "people": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "김하늘",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "나래",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "name": "김 하늘",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000004",
+          "name": "김하늘",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        }
+      ]
+    },
+    {
+      "name": "한글 · 영문 이름 · 성 순서 · 붙임표 · 대문자",
+      "people": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "김하늘",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "Haneul Kim",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "name": "KIM HA-NEUL",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000004",
+          "name": "Gim Haneul",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000005",
+          "name": "Haneul Park",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        }
+      ]
+    },
+    {
+      "name": "성 변형 · 이름 변형",
+      "people": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "이서준",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "Seojun Lee",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "name": "정은영",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000004",
+          "name": "Eunyoung Jung",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000005",
+          "name": "최현우",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000006",
+          "name": "Hyunwoo Choi",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000007",
+          "name": "박지성",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000008",
+          "name": "Jisung Park",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        }
+      ]
+    },
+    {
+      "name": "두 글자 성 · 시는 shi 도",
+      "people": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "남궁민수",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "Minsoo Namkoong",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "name": "신시아",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000004",
+          "name": "Shia Shin",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        }
+      ]
+    },
+    {
+      "name": "같은 휴대전화 · 같은 메일 · 짧은 번호는 잇지 않음",
+      "people": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "한빛",
+          "organization": null,
+          "phones": [
+            "010-5555-0101"
+          ],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "빛나리",
+          "organization": null,
+          "phones": [
+            "01055550101"
+          ],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "name": "다온",
+          "organization": null,
+          "phones": [],
+          "emails": [
+            "daon@example.com"
+          ]
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000004",
+          "name": "온새미",
+          "organization": null,
+          "phones": [],
+          "emails": [
+            " DAON@Example.com "
+          ]
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000005",
+          "name": "가람",
+          "organization": null,
+          "phones": [
+            "555-0101"
+          ],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000006",
+          "name": "마루",
+          "organization": null,
+          "phones": [
+            "5550101"
+          ],
+          "emails": []
+        }
+      ]
+    },
+    {
+      "name": "성 빠진 이름은 같은 소속일 때만",
+      "people": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "하늘",
+          "organization": "느린상회",
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "김하늘",
+          "organization": "느린 상회",
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "name": "바다",
+          "organization": "빠른상회",
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000004",
+          "name": "이바다",
+          "organization": "느린상회",
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000005",
+          "name": "슬기",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000006",
+          "name": "박슬기",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        }
+      ]
+    },
+    {
+      "name": "다른 사람임 쌍은 잇지 않는다 · 셋째로 이어지면 한 묶음",
+      "people": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "김하늘",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "김하늘",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "name": "이나래",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000004",
+          "name": "이나래",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000005",
+          "name": "이 나래",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        }
+      ],
+      "distinct": [
+        "00000000-0000-0000-0000-000000000001|00000000-0000-0000-0000-000000000002",
+        "00000000-0000-0000-0000-000000000003|00000000-0000-0000-0000-000000000004"
+      ]
+    },
+    {
+      "name": "근거가 여럿이면 모두",
+      "people": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "김하늘",
+          "organization": null,
+          "phones": [
+            "010-5555-0101"
+          ],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "Haneul Kim",
+          "organization": null,
+          "phones": [
+            "010 5555 0101"
+          ],
+          "emails": [
+            "sky@example.com"
+          ]
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "name": "하늘이",
+          "organization": null,
+          "phones": [],
+          "emails": [
+            "sky@example.com"
+          ]
+        }
+      ]
+    }
+  ],
+  "romanize": [
+    {
+      "hangul": "김하늘",
+      "spelling": "haneulkim"
+    },
+    {
+      "hangul": "이서준",
+      "spelling": "leeseojun"
+    },
+    {
+      "hangul": "최현우",
+      "spelling": "choihyunwoo"
+    },
+    {
+      "hangul": "정은영",
+      "spelling": "jungeunyoung"
+    },
+    {
+      "hangul": "박지성",
+      "spelling": "parkjisung"
+    },
+    {
+      "hangul": "김하늘",
+      "spelling": "haneulpark"
+    },
+    {
+      "hangul": "남궁민수",
+      "spelling": "namkoongminsoo"
+    },
+    {
+      "hangul": "신시아",
+      "spelling": "shinshia"
+    },
+    {
+      "hangul": "강동원",
+      "spelling": "kangdongwon"
+    },
+    {
+      "hangul": "백승훈",
+      "spelling": "paikseunghoon"
+    },
+    {
+      "hangul": "하늘",
+      "spelling": "haneul"
     }
   ]
 }

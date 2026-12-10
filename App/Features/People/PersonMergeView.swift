@@ -2,7 +2,7 @@ import Core
 import SwiftData
 import SwiftUI
 
-/// `다른 사람임` 한 같은 이름 쌍 (이슈 164 · D-91) — 다시 묻지 않는다. 이 기기에만 둔다(사람 · 기록이 아니라 앱의 기억).
+/// `다른 사람임` 한 쌍 (이슈 164 · 165) — 다시 묻지 않는다. 이 기기에만 둔다(사람 · 기록이 아니라 앱의 기억).
 enum DistinctPairs {
     private static let key = "distinctSameNamePairs"
 
@@ -10,43 +10,59 @@ enum DistinctPairs {
         Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
     }
 
-    static func add(_ a: UUID, _ b: UUID) {
+    /// 묶음의 모든 쌍을 `다른 사람임` 으로 (이슈 165 — `모두 다른 사람`).
+    static func add(all ids: [UUID]) {
         var stored = UserDefaults.standard.stringArray(forKey: key) ?? []
-        let pair = AcquaintanceSuggestions.pairKey(a, b)
-        guard !stored.contains(pair) else { return }
-        stored.append(pair)
+        var known = Set(stored)
+        for i in ids.indices {
+            for j in ids.indices where j > i {
+                let pair = DuplicateFinder.pairKey(ids[i], ids[j])
+                if known.insert(pair).inserted { stored.append(pair) }
+            }
+        }
         UserDefaults.standard.set(stored, forKey: key)
     }
 }
 
-/// **같은 이름인 사람** (이슈 164 · D-91) — 띄어쓰기 · 대소문자만 다른 이름(`PersonStore.sameNameKey`)끼리 짝을 짓는다.
-/// `다른 사람임` 한 쌍은 뺀다. 먼저 등록한 사람이 앞.
-enum SameNamePairs {
-    static func find(in people: [Person], distinct: Set<String>) -> [(Person, Person)] {
-        var groups: [String: [Person]] = [:]
-        for person in people where !person.isGone && !person.isMe {
-            let key = PersonStore.sameNameKey(person.name)
-            guard !key.isEmpty else { continue }
-            groups[key, default: []].append(person)
-        }
-        var pairs: [(Person, Person)] = []
-        for key in groups.keys.sorted() {
-            let members = (groups[key] ?? []).sorted {
-                $0.createdAt != $1.createdAt ? $0.createdAt < $1.createdAt : $0.uuid.uuidString < $1.uuid.uuidString
-            }
-            guard members.count > 1 else { continue }
-            for i in members.indices {
-                for j in members.indices where j > i {
-                    guard !distinct.contains(AcquaintanceSuggestions.pairKey(members[i].uuid, members[j].uuid)) else { continue }
-                    pairs.append((members[i], members[j]))
-                }
-            }
-        }
-        return pairs
+/// **같은 사람 후보** (이슈 165 · 166 · D-92) — 앱의 사람을 Core 의 `DuplicateFinder` 에 넘겨 묶음으로 받는다.
+/// 번호는 **휴대전화만** 견준다 — 사무실 번호는 같은 회사 사람끼리 같다. 사람 값은 주 스레드에서 만들고, 셈은 밖에서.
+enum MergeCandidates {
+    struct Group: Identifiable {
+        let people: [Person]
+        let reasons: [String]
+        var id: String { people.map(\.uuid.uuidString).joined(separator: "|") }
     }
 
-    /// 같은 이름이 둘 이상인 사람 (`다른 사람임` 과 상관없이) — 목록 · 고르기에서 구분 표시를 붙일 사람.
-    static func ids(in people: [Person]) -> Set<UUID> {
+    /// 견줄 값 — 등록한 차례로.
+    @MainActor
+    static func inputs(_ people: [Person]) -> [DuplicateFinder.Person] {
+        people.filter { !$0.isGone && !$0.isMe }
+            .sorted { $0.createdAt != $1.createdAt ? $0.createdAt < $1.createdAt : $0.uuid.uuidString < $1.uuid.uuidString }
+            .map { person in
+                DuplicateFinder.Person(id: person.uuid, name: person.name, organization: person.organization,
+                                       phones: [person.mobilePhone].compactMap { $0 }, emails: [person.email].compactMap { $0 })
+            }
+    }
+
+    /// 주 스레드 밖에서 센다 — 사람이 많으면 로마자 표기 견주기가 무겁다.
+    static func groups(_ inputs: [DuplicateFinder.Person], distinct: Set<String>) async -> [DuplicateFinder.Group] {
+        await Task.detached(priority: .utility) { DuplicateFinder.groups(inputs, distinct: distinct) }.value
+    }
+
+    @MainActor
+    static func find(in people: [Person], distinct: Set<String>) async -> [Group] {
+        var byID: [UUID: Person] = [:]
+        for person in people { byID[person.uuid] = person }
+        let found = await groups(inputs(people), distinct: distinct)
+        return found.compactMap { group in
+            let members = group.ids.compactMap { byID[$0] }.filter { !$0.isGone }
+            return members.count > 1 ? Group(people: members, reasons: group.reasons.map(\.label)) : nil
+        }
+    }
+
+    /// 같은 이름이 둘 이상인 사람 — 목록 · 고르기에서 구분 표시를 붙일 사람 (이슈 164 ③).
+    @MainActor
+    static func sameNameIDs(in people: [Person]) -> Set<UUID> {
         var counts: [String: [UUID]] = [:]
         for person in people where !person.isGone && !person.isMe {
             counts[PersonStore.sameNameKey(person.name), default: []].append(person.uuid)
@@ -72,33 +88,35 @@ enum SameNameIndex {
     }
 }
 
-/// 두 사람을 견주는 줄 — 소속 · 처음 만난 날 · 기록 수 · 마지막 기록.
+/// 한 사람을 알아볼 정보 — 소속 · 연락 · 처음 만난 날 · 기록 수 · 마지막 기록 · 등록. **고르는 칸이 아니다**(동그라미 없음 · 이슈 165).
 struct PersonCompareRow: View {
     let person: Person
-    var selected = false
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                .font(.scaled(20))
-                .foregroundStyle(selected ? Color.accent : Color.muted)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(person.name)
-                    .font(.scaled(17, weight: .semibold))
-                    .foregroundStyle(Color.ink)
-                Text(person.subtitle ?? "소속 없음")
-                    .font(.scaled(14))
-                    .foregroundStyle(Color.muted)
-                Text(details)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(person.name)
+                .font(.scaled(17, weight: .semibold))
+                .foregroundStyle(Color.ink)
+            Text(person.subtitle ?? "소속 없음")
+                .font(.scaled(14))
+                .foregroundStyle(Color.muted)
+            if let contact {
+                Text(contact)
                     .font(.scaled(13))
                     .foregroundStyle(Color.muted)
             }
-            Spacer(minLength: 0)
+            Text(details)
+                .font(.scaled(13))
+                .foregroundStyle(Color.muted)
         }
         .padding(.vertical, 4)
-        .contentShape(Rectangle())
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private var contact: String? {
+        let parts = [person.mobilePhone, person.email].compactMap { $0 }.filter { !$0.isEmpty }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     private var details: String {
@@ -116,29 +134,175 @@ struct PersonCompareRow: View {
     }
 }
 
-/// **사람 합치기** (이슈 164 · D-91 · 2026-12-10 사용자).
-///
-/// 남길 사람을 고르면 다른 사람의 기록 · 아는 사이 · 소개 · 기념일 · 다음에 이야기할 것이 옮겨 가고 그 사람은 지워진다.
-/// 칸은 남길 사람 값이 먼저이고 빈 칸만 채운다. **되돌릴 수 없어** 확인 창을 한 번 더 띄운다.
-/// `second` 가 없으면(사람 상세 메뉴에서 열 때) 먼저 합칠 사람을 고른다. 끝나면 스스로 닫고 남긴 사람을 알린다.
-struct MergePeopleView: View {
-    let first: Person
-    @State var second: Person?
+// MARK: - 합치기 계획 (여러 사람을 한 사람에게)
+
+extension PersonStore {
+    /// 합친 뒤 보일 칸 한 줄 — `filled` 면 빈 칸이 다른 사람 값으로 채워진 것.
+    struct MergePreviewRow: Identifiable {
+        let label: String
+        let value: String
+        let filled: Bool
+        var id: String { label }
+    }
+
+    struct MergePlan {
+        let records: Int
+        let ties: Int
+        let rows: [MergePreviewRow]
+        let appended: [String]
+    }
+
+    /// `others` 를 차례로 `kept` 에 합치면 — `merge` 와 같은 규칙(남길 사람 값이 먼저, 빈 칸은 먼저 합치는 사람 값으로).
+    func mergePlan(kept: Person, others: [Person]) -> MergePlan {
+        let others = others.filter { $0 !== kept && !$0.isGone }
+        let leaving = Set(others.map(\.uuid))
+        var recordIDs = Set<UUID>()
+        for other in others {
+            for record in other.records ?? [] where !record.isGone && !(record.participants ?? []).contains(where: { $0 === kept }) {
+                recordIDs.insert(record.uuid)
+            }
+        }
+        let keptKnown = Set(kept.acquaintances.map(\.uuid))
+        var newTies = Set<UUID>()
+        for other in others {
+            for person in other.acquaintances where person !== kept && !person.isMe
+                && !leaving.contains(person.uuid) && !keptKnown.contains(person.uuid) {
+                newTies.insert(person.uuid)
+            }
+        }
+        func text(_ value: String?) -> String? { TextNormalization.nilIfEmpty(value ?? "") }
+        func row(_ label: String, _ get: (Person) -> String?) -> MergePreviewRow? {
+            if let mine = get(kept) { return MergePreviewRow(label: label, value: mine, filled: false) }
+            for other in others { if let theirs = get(other) { return MergePreviewRow(label: label, value: theirs, filled: true) } }
+            return nil
+        }
+        let month: (Person) -> String? = { $0.firstMetDate.map { $0.formatted(.dateTime.year().month()) } }
+        let birthday: (Person) -> String? = { person in
+            guard let m = person.birthMonth, let d = person.birthDay else { return nil }
+            return "\(m)월 \(d)일"
+        }
+        let rows = [
+            MergePreviewRow(label: "이름", value: kept.name, filled: false),
+            row("소속") { text($0.organization) }, row("직무") { text($0.role) },
+            row("휴대전화") { text($0.mobilePhone) }, row("메일") { text($0.email) },
+            row("처음 만난 날", month), row("생일", birthday),
+            row("관계 유형") { text($0.relationshipType) },
+        ].compactMap { $0 }
+        var appended: [String] = []
+        for other in others {
+            for label in mergeSummary(removing: other, into: kept).appended where !appended.contains(label) {
+                appended.append(label)
+            }
+        }
+        return MergePlan(records: recordIDs.count, ties: newTies.count, rows: rows, appended: appended)
+    }
+
+    /// 여러 사람을 차례로 합친다. 하나가 실패하면 거기서 멈춘다(앞의 것은 합쳐진 채) — 화면이 알린다.
+    func merge(_ others: [Person], into kept: Person) throws {
+        for other in others where other !== kept && !other.isGone {
+            try merge(other, into: kept)
+        }
+    }
+}
+
+// MARK: - 1단계 · 남길 사람 고르기
+
+/// **사람 합치기 1단계** (이슈 165 · D-92) — 사람마다 카드, 카드 아래 `이 사람으로 남기기` 하나. 동그라미 고르기 칸은 두지 않는다.
+/// 사람 상세 메뉴에서 열면 한 사람만 들고 와서, 먼저 `합칠 사람 더하기` 로 고른다. 끝나면 스스로 닫고 남긴 사람을 알린다.
+struct MergeChooseView: View {
+    @State var people: [Person]
+    var reasons: [String] = []
     var onDone: (Person) -> Void = { _ in }
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @State private var keepFirst = true
-    @State private var summary: PersonStore.MergeSummary?
     @State private var candidates: [Person] = []
+    @State private var adding: Person?
+    @State private var kept: Person?
+
+    var body: some View {
+        List {
+            if !reasons.isEmpty {
+                Section {
+                    Text(reasons.joined(separator: " · "))
+                        .font(.scaled(14, weight: .medium))
+                        .foregroundStyle(Color.accent)
+                } header: {
+                    Text("같은 사람일 수 있는 근거")
+                }
+            }
+            ForEach(people.filter { !$0.isGone }, id: \.uuid) { person in
+                Section {
+                    PersonCompareRow(person: person)
+                    if people.filter({ !$0.isGone }).count > 1 {
+                        Button {
+                            kept = person
+                        } label: {
+                            Text("이 사람으로 남기기")
+                                .font(.scaled(15, weight: .semibold))
+                                .frame(maxWidth: .infinity)
+                        }
+                        .tint(Color.accent)
+                    }
+                }
+            }
+            Section {
+                NavigationLink {
+                    PersonPickerView(people: candidates, selection: $adding, title: "합칠 사람")
+                } label: {
+                    Label("합칠 사람 더하기", systemImage: "plus.circle")
+                        .font(.scaled(15))
+                }
+            } footer: {
+                FootnoteText("남길 사람의 이름 · 소속 같은 칸은 그대로 두고, 다른 사람의 기록 · 아는 사이를 옮겨 옵니다. 다음 화면에서 합친 뒤 모습을 먼저 봅니다.")
+            }
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Color.ground)
+        .navigationTitle("남길 사람 고르기")
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(item: $kept) { person in
+            MergeConfirmView(kept: person, others: people.filter { $0 !== person && !$0.isGone }) { merged in
+                dismiss()
+                onDone(merged)
+            }
+        }
+        .task(id: people.count) {
+            let inGroup = Set(people.map(\.uuid))
+            candidates = PersonStore.sorted(((try? PersonStore(context: context).allPeople()) ?? [])
+                .filter { !inGroup.contains($0.uuid) && !$0.isGone }, by: .name)
+        }
+        .onChange(of: adding) { _, person in
+            guard let person, !people.contains(where: { $0 === person }) else { return }
+            people.append(person)
+            adding = nil
+        }
+    }
+}
+
+// MARK: - 2단계 · 합칠 사람 · 합친 뒤 모습
+
+/// **사람 합치기 2단계** (이슈 165 · D-92) — 합칠 사람(처음엔 모두)과 합친 뒤 모습을 보고 `합치기 · n명` → 확인 창.
+/// **되돌릴 수 없다.** 끝나면 `onDone(남긴 사람)` — 1단계가 창을 닫는다.
+struct MergeConfirmView: View {
+    let kept: Person
+    let others: [Person]
+    var onDone: (Person) -> Void = { _ in }
+
+    @Environment(\.modelContext) private var context
+    @State private var chosen: Set<UUID> = []
+    @State private var plan: PersonStore.MergePlan?
     @State private var confirming = false
     @State private var errorMessage: String?
+    @State private var started = false
 
     private var store: PersonStore { PersonStore(context: context) }
+    private var picked: [Person] { others.filter { chosen.contains($0.uuid) && !$0.isGone } }
 
     var body: some View {
         // 지워진 객체를 다시 그리지 않는다 (CLAUDE.md · 느린 부자 189번).
-        if first.isGone || (second?.isGone ?? false) {
+        if kept.isGone {
             ContentUnavailableView("합친 사람입니다", systemImage: "person.2.slash")
         } else {
             content
@@ -148,60 +312,76 @@ struct MergePeopleView: View {
     private var content: some View {
         List {
             Section {
-                choice(first, keep: true)
-                if let second {
-                    choice(second, keep: false)
-                }
-                NavigationLink {
-                    PersonPickerView(people: candidates, selection: $second, title: "합칠 사람")
-                } label: {
-                    Label(second == nil ? "합칠 사람 고르기" : "다른 사람으로 바꾸기", systemImage: "person.crop.circle.badge.questionmark")
-                        .font(.scaled(15))
-                }
+                PersonCompareRow(person: kept)
             } header: {
-                Text("남길 사람을 고르세요")
-            } footer: {
-                FootnoteText("남길 사람의 칸 값은 그대로 두고, 빈 칸만 다른 사람의 값으로 채웁니다. 다른 사람은 합친 뒤 지워집니다.")
+                Text("남길 사람")
             }
-            if let summary, second != nil {
-                Section {
-                    LabeledContent("옮겨 갈 기록") { Text("\(summary.records)건").monospacedDigit() }
-                    LabeledContent("옮겨 갈 아는 사이") { Text("\(summary.ties)명").monospacedDigit() }
-                    if !summary.filled.isEmpty {
-                        LabeledContent("채울 빈 칸") { Text(summary.filled.joined(separator: " · ")).multilineTextAlignment(.trailing) }
-                    }
-                    if !summary.appended.isEmpty {
-                        LabeledContent("이어 붙일 칸") { Text(summary.appended.joined(separator: " · ")).multilineTextAlignment(.trailing) }
-                    }
-                } header: {
-                    Text("합치면")
-                } footer: {
-                    FootnoteText("태그는 합치고, 남길 사람에게 이미 다른 번호 · 메일이 있으면 기타 연락에 한 줄로 남깁니다.")
-                }
-                .font(.scaled(15))
-                Section {
-                    Button {
-                        confirming = true
-                    } label: {
-                        Text("합치기")
-                            .font(.scaled(16, weight: .semibold))
-                            .frame(maxWidth: .infinity)
+            Section {
+                ForEach(others.filter { !$0.isGone }, id: \.uuid) { person in
+                    Toggle(isOn: Binding(get: { chosen.contains(person.uuid) }, set: { on in
+                        if on { chosen.insert(person.uuid) } else { chosen.remove(person.uuid) }
+                    })) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(person.name).font(.scaled(16)).foregroundStyle(Color.ink)
+                            Text(person.subtitle ?? SameNameIndex.line(firstMet: person.firstMetDate, createdAt: person.createdAt))
+                                .font(.scaled(13)).foregroundStyle(Color.muted)
+                        }
                     }
                     .tint(Color.accent)
                 }
+            } header: {
+                Text("합칠 사람")
+            } footer: {
+                FootnoteText("끈 사람은 그대로 둡니다. 합친 사람은 지워집니다.")
+            }
+            if let plan, !picked.isEmpty {
+                Section {
+                    ForEach(plan.rows) { row in
+                        LabeledContent(row.label) {
+                            HStack(spacing: 6) {
+                                Text(row.value).multilineTextAlignment(.trailing)
+                                if row.filled {
+                                    Text("채움").font(.scaled(12, weight: .semibold)).foregroundStyle(Color.accent)
+                                }
+                            }
+                        }
+                    }
+                    LabeledContent("옮겨 올 기록") { Text("\(plan.records)건").monospacedDigit() }
+                    LabeledContent("옮겨 올 아는 사이") { Text("\(plan.ties)명").monospacedDigit() }
+                    if !plan.appended.isEmpty {
+                        LabeledContent("이어 붙일 칸") { Text(plan.appended.joined(separator: " · ")).multilineTextAlignment(.trailing) }
+                    }
+                } header: {
+                    Text("합친 뒤")
+                } footer: {
+                    FootnoteText("채움은 남길 사람에게 비어 있던 칸입니다. 태그는 합치고, 다른 번호 · 메일은 기타 연락에 한 줄로 남깁니다.")
+                }
+                .font(.scaled(15))
+            }
+            Section {
+                Button {
+                    confirming = true
+                } label: {
+                    Text(picked.isEmpty ? "합칠 사람을 고르세요" : "합치기 · \(picked.count)명")
+                        .font(.scaled(16, weight: .semibold))
+                        .frame(maxWidth: .infinity)
+                }
+                .tint(Color.accent)
+                .disabled(picked.isEmpty)
             }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Color.ground)
-        .navigationTitle("사람 합치기")
+        .navigationTitle("합치기")
         .navigationBarTitleDisplayMode(.inline)
-        .task {
-            candidates = PersonStore.sorted(((try? store.allPeople()) ?? []).filter { $0 !== first && !$0.isGone }, by: .name)
+        .onAppear {
+            guard !started else { return }
+            started = true
+            chosen = Set(others.map(\.uuid))
         }
-        .task(id: SummaryKey(keepFirst: keepFirst, second: second?.uuid)) {
-            guard let pair = pair else { summary = nil; return }
-            summary = store.mergeSummary(removing: pair.removed, into: pair.kept)
+        .task(id: chosen) {
+            plan = store.mergePlan(kept: kept, others: picked)
         }
         .confirmationDialog("사람 합치기", isPresented: $confirming, titleVisibility: .hidden) {
             Button("합치기", role: .destructive, action: merge)
@@ -216,37 +396,14 @@ struct MergePeopleView: View {
         }
     }
 
-    private struct SummaryKey: Hashable {
-        let keepFirst: Bool
-        let second: UUID?
-    }
-
-    private var pair: (kept: Person, removed: Person)? {
-        guard let second else { return nil }
-        return keepFirst ? (first, second) : (second, first)
-    }
-
-    private func choice(_ person: Person, keep: Bool) -> some View {
-        Button {
-            keepFirst = keep
-        } label: {
-            PersonCompareRow(person: person, selected: keepFirst == keep)
-        }
-        .buttonStyle(.plain)
-    }
-
     private var confirmText: String {
-        guard let pair else { return "" }
-        let kept = pair.kept.name, removed = pair.removed.name
-        return "'\(removed)'\(Josa.eulReul(removed)) '\(kept)'에 합치고 지웁니다. 기록 \(summary?.records ?? 0)건 · 아는 사이 \(summary?.ties ?? 0)명이 옮겨 갑니다. 되돌릴 수 없습니다."
+        let names = picked.map(\.name).joined(separator: ", ")
+        return "\(names) — \(picked.count)명을 '\(kept.name)'에 합치고 지웁니다. 기록 \(plan?.records ?? 0)건 · 아는 사이 \(plan?.ties ?? 0)명이 옮겨 옵니다. 되돌릴 수 없습니다."
     }
 
     private func merge() {
-        guard let pair else { return }
-        let kept = pair.kept
         do {
-            try store.merge(pair.removed, into: kept)
-            dismiss()
+            try store.merge(picked, into: kept)
             onDone(kept)
         } catch {
             errorMessage = "\(error.localizedDescription) 기기 저장 공간이 부족하지 않은지 확인한 뒤 다시 시도해 주세요."
@@ -254,63 +411,95 @@ struct MergePeopleView: View {
     }
 }
 
-/// **같은 이름인 사람 확인** (이슈 164 · D-91) — 홈 `확인할 것` 에서 들어온다. 쌍마다 둘을 나란히 보고
-/// `합치기` 또는 `다른 사람임`(다시 묻지 않음). 목록은 들어올 때와 합친 뒤 다시 센다 — 본문에서 세지 않는다.
-struct SameNameReviewView: View {
+// MARK: - 후보 목록
+
+/// **같은 사람 후보** (이슈 165 · 166 · D-92) — 홈 `확인할 것` 에서 들어온다. 같은 사람일 수 있는 사람들을 **묶음 카드 한 장**으로
+/// (3명이면 카드 하나). 카드에는 근거와 사람들의 짧은 정보만 두고 고르는 칸은 두지 않는다. `합치기` 는 1단계로, `모두 다른 사람` 은
+/// 묶음의 모든 쌍을 다시 묻지 않게. 목록은 들어올 때와 합친 뒤 다시 센다 — 본문에서 세지 않는다.
+struct MergeCandidatesView: View {
     @Environment(\.modelContext) private var context
-    @State private var pairs: [(Person, Person)] = []
+    @State private var groups: [MergeCandidates.Group] = []
     @State private var loaded = false
     @State private var reload = 0
 
     var body: some View {
         List {
-            if loaded && pairs.isEmpty {
-                ContentUnavailableView("같은 이름인 사람이 없습니다", systemImage: "checkmark.circle")
+            if loaded && groups.isEmpty {
+                ContentUnavailableView("같은 사람 후보가 없습니다", systemImage: "checkmark.circle")
                     .listRowBackground(Color.clear)
             }
-            ForEach(pairs.indices, id: \.self) { index in
-                let pair = pairs[index]
-                if !pair.0.isGone && !pair.1.isGone {
+            ForEach(groups) { group in
+                if group.people.allSatisfy({ !$0.isGone }) {
                     Section {
-                        PersonCompareRow(person: pair.0)
-                        PersonCompareRow(person: pair.1)
-                        HStack(spacing: 12) {
-                            NavigationLink {
-                                MergePeopleView(first: pair.0, second: pair.1) { _ in reload += 1 }
-                            } label: {
-                                Text("합치기").font(.scaled(15, weight: .semibold))
-                            }
-                            .buttonStyle(.bordered)
-                            .tint(Color.accent)
-                            Button {
-                                DistinctPairs.add(pair.0.uuid, pair.1.uuid)
-                                reload += 1
-                            } label: {
-                                Text("다른 사람임").font(.scaled(15))
-                            }
-                            .buttonStyle(.bordered)
-                            .tint(Color.muted)
-                            Spacer(minLength: 0)
-                        }
+                        card(group)
                     }
                 }
             }
-            if !pairs.isEmpty {
+            if !groups.isEmpty {
                 Section {
                 } footer: {
-                    FootnoteText("띄어쓰기 · 대소문자만 다른 같은 이름끼리 모았습니다. 같은 사람이면 합치고, 동명이인이면 다른 사람임을 누르세요. 다른 사람임은 다시 묻지 않습니다.")
+                    FootnoteText("같은 이름 · 한글과 영문 이름 · 같은 휴대전화나 메일 · 성을 뺀 같은 소속의 이름으로 찾았습니다. 같은 사람이면 합치고, 아니면 모두 다른 사람을 누르세요. 다시 묻지 않습니다.")
                 }
             }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Color.ground)
-        .navigationTitle("같은 이름인 사람")
+        .navigationTitle("같은 사람 후보")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: reload) {
             let people = (try? PersonStore(context: context).allPeople()) ?? []
-            pairs = SameNamePairs.find(in: people, distinct: DistinctPairs.load())
+            groups = await MergeCandidates.find(in: people, distinct: DistinctPairs.load())
             loaded = true
         }
+    }
+
+    private func card(_ group: MergeCandidates.Group) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(group.people.count > 2 ? "\(group.people[0].name) 외 \(group.people.count - 1)명" : group.people.map(\.name).joined(separator: " · "))
+                    .font(.scaled(17, weight: .semibold))
+                    .foregroundStyle(Color.ink)
+                Spacer(minLength: 8)
+                Text("\(group.people.count)명").font(.scaled(14)).monospacedDigit().foregroundStyle(Color.muted)
+            }
+            Text(group.reasons.joined(separator: " · "))
+                .font(.scaled(13, weight: .medium))
+                .foregroundStyle(Color.accent)
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(group.people, id: \.uuid) { person in
+                    Text(line(person))
+                        .font(.scaled(14))
+                        .foregroundStyle(Color.bodyText)
+                        .readableLineLimit(1)
+                }
+            }
+            AdaptiveStack(spacing: 12) {
+                NavigationLink {
+                    MergeChooseView(people: group.people, reasons: group.reasons) { _ in reload += 1 }
+                } label: {
+                    Text("합치기").font(.scaled(15, weight: .semibold)).tapTarget()
+                }
+                .buttonStyle(.bordered)
+                .tint(Color.accent)
+                Button {
+                    DistinctPairs.add(all: group.people.map(\.uuid))
+                    reload += 1
+                } label: {
+                    Text("모두 다른 사람").font(.scaled(15)).tapTarget()
+                }
+                .buttonStyle(.bordered)
+                .tint(Color.muted)
+                Spacer(minLength: 0)
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    /// 사람 한 줄 — 이름 · 소속(없으면 처음 만난 날 · 등록) · 기록 수.
+    private func line(_ person: Person) -> String {
+        let detail = person.subtitle ?? SameNameIndex.line(firstMet: person.firstMetDate, createdAt: person.createdAt)
+        let count = (person.records ?? []).filter { !$0.isGone }.count
+        return "\(person.name) · \(detail) · 기록 \(count)건"
     }
 }

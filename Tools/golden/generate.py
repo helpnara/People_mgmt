@@ -470,6 +470,184 @@ ON_THIS_DAY_WINDOW = 3
 ON_THIS_DAY_LIMIT = 3
 
 
+# ── 같은 사람 후보 (DuplicateFinder · 이슈 166 · D-92) ─────────────────────────
+
+DUP_INITIALS = ["g", "kk", "n", "d", "tt", "r", "m", "b", "pp", "s", "ss", "", "j", "jj", "ch", "k", "t", "p", "h"]
+DUP_MEDIALS = ["a", "ae", "ya", "yae", "eo", "e", "yeo", "ye", "o", "wa", "wae", "oe", "yo", "u", "wo", "we", "wi", "yu", "eu", "ui", "i"]
+DUP_FINALS = ["", "k", "k", "k", "n", "n", "n", "t", "l", "k", "m", "l", "l", "l", "p", "l", "m", "p", "p", "t", "t", "ng", "t", "t", "k", "t", "p", "t"]
+DUP_INITIAL_ALT = {"g": ["k"], "d": ["t"], "b": ["p"], "r": ["l"]}
+DUP_MEDIAL_ALT = {"eo": ["u", "o"], "yeo": ["yu", "yo", "you"], "u": ["oo"], "yu": ["yoo"], "eu": ["u"], "ui": ["ee", "i"], "i": ["ee"], "oe": ["oi"]}
+DUP_SURNAMES = {
+    "김": ["kim", "gim"], "이": ["lee", "yi", "rhee", "i", "rhie"], "박": ["park", "pak", "bak"],
+    "최": ["choi", "choe"], "정": ["jung", "jeong", "chung", "joung"], "강": ["kang", "gang"],
+    "조": ["cho", "jo", "joe"], "윤": ["yoon", "yun"], "장": ["jang", "chang"], "임": ["lim", "im", "yim"],
+    "한": ["han"], "오": ["oh", "o"], "서": ["seo", "suh", "so"], "신": ["shin", "sin"], "권": ["kwon", "gwon"],
+    "황": ["hwang"], "안": ["ahn", "an"], "송": ["song"], "류": ["ryu", "yoo", "yu", "ryoo"], "유": ["yoo", "yu"],
+    "전": ["jeon", "jun", "chun", "chon"], "홍": ["hong"], "고": ["ko", "go", "koh"], "문": ["moon", "mun"],
+    "양": ["yang"], "손": ["son", "sohn"], "배": ["bae", "pae"], "백": ["baek", "paik", "baik"],
+    "허": ["heo", "hur", "huh"], "남": ["nam"], "심": ["shim", "sim"], "노": ["noh", "no", "roh"], "하": ["ha"],
+    "곽": ["kwak", "gwak"], "성": ["sung", "seong"], "차": ["cha"], "주": ["joo", "ju", "chu"], "우": ["woo", "u"],
+    "구": ["koo", "ku", "gu"], "나": ["na", "ra"], "민": ["min"], "진": ["jin", "chin"], "지": ["ji", "chi"],
+    "엄": ["eom", "um", "uhm"], "채": ["chae"], "원": ["won"], "천": ["cheon", "chun"], "방": ["bang"],
+    "공": ["kong", "gong"], "현": ["hyun", "hyeon"], "함": ["ham"], "변": ["byun", "byeon"], "염": ["yeom", "yum"],
+    "여": ["yeo", "yu", "yoh"], "추": ["choo", "chu"], "도": ["do", "doh"], "소": ["so"], "석": ["seok", "suk"],
+    "선": ["sun", "seon"], "설": ["seol", "sul"], "마": ["ma"], "길": ["gil", "kil"], "연": ["yeon", "yun"],
+    "위": ["wi", "wee"], "표": ["pyo"], "명": ["myung", "myeong"], "기": ["ki", "gi"], "반": ["ban", "pan"],
+    "라": ["ra", "la"], "왕": ["wang"], "금": ["keum", "geum", "kum"], "옥": ["ok"], "육": ["yuk", "yook"],
+    "인": ["in"], "맹": ["maeng"], "제": ["je", "jae"], "모": ["mo"], "탁": ["tak"], "국": ["kook", "guk"],
+    "남궁": ["namgung", "namkoong"], "제갈": ["jegal"], "선우": ["sunwoo", "seonwoo"], "황보": ["hwangbo"],
+    "독고": ["dokgo"], "사공": ["sagong"],
+}
+DUP_REASONS = ["같은 이름", "한글 · 영문 이름", "같은 번호", "같은 메일", "성 빠진 이름 · 같은 소속"]
+
+
+def dup_is_hangul(c):
+    return "가" <= c <= "힣"
+
+
+def dup_syllable_variants(ch):
+    if len(ch) != 1 or not dup_is_hangul(ch):
+        return [ch.lower()]
+    code = ord(ch) - 0xAC00
+    initial, medial, final = DUP_INITIALS[code // 588], DUP_MEDIALS[(code % 588) // 28], DUP_FINALS[code % 28]
+    heads = [initial] + DUP_INITIAL_ALT.get(initial, [])
+    if initial == "s" and medial == "i":
+        heads.append("sh")
+    vowels = [medial] + DUP_MEDIAL_ALT.get(medial, [])
+    if initial == "" and medial == "u":
+        vowels += ["woo", "wu"]
+    out = []
+    for h in heads:
+        for v in vowels:
+            t = h + v + final
+            if t not in out:
+                out.append(t)
+    return out
+
+
+def dup_romanizations(hangul):
+    sy = list(hangul)
+    if len(sy) < 2:
+        return set()
+    splits = []
+    if len(sy) >= 3 and "".join(sy[:2]) in DUP_SURNAMES:
+        splits.append((DUP_SURNAMES["".join(sy[:2])], sy[2:]))
+    splits.append((DUP_SURNAMES.get(sy[0]) or dup_syllable_variants(sy[0]), sy[1:]))
+    result = set()
+    for surnames, given in splits:
+        givens = [""]
+        for syl in given:
+            vs = dup_syllable_variants(syl)
+            givens = [g + v for g in givens for v in vs]
+        for sn in surnames:
+            for g in givens:
+                result.add(sn + g)
+                result.add(g + sn)
+    return result
+
+
+def dup_hangul_name(name):
+    compact = "".join(c for c in normalized(name) if not c.isspace())
+    if 2 <= len(compact) <= 5 and all(dup_is_hangul(c) for c in compact):
+        return compact
+    return None
+
+
+def dup_latin_name(name):
+    letters = ""
+    for c in normalized(name):
+        if c in " -.',":
+            continue
+        if "a" <= c <= "z":
+            letters += c
+        elif "A" <= c <= "Z":
+            letters += c.lower()
+        else:
+            return None
+    return letters if len(letters) >= 3 else None
+
+
+def dup_keys(p):
+    compact = "".join(c for c in p["name"] if not c.isspace())
+    hangul = dup_hangul_name(p["name"])
+    org = folded("".join(c for c in (p.get("organization") or "") if not c.isspace()))
+    return {
+        "nameKey": folded(compact),
+        "hangul": hangul,
+        "latin": dup_latin_name(p["name"]),
+        "phones": {d for d in ("".join(c for c in x if c in "0123456789") for x in p.get("phones", [])) if len(d) >= 8},
+        "emails": {e for e in (x.strip().lower() for x in p.get("emails", [])) if "@" in e},
+        "org": org or None,
+        "romanized": dup_romanizations(hangul) if hangul else set(),
+    }
+
+
+def dup_given_only(short, full):
+    if not 2 <= len(short) <= 3:
+        return False
+    for n in (1, 2):
+        if len(full) == len(short) + n and full[-len(short):] == short and full[:n] in DUP_SURNAMES:
+            return True
+    return False
+
+
+def dup_reasons(a, b):
+    r = []
+    if a["nameKey"] and a["nameKey"] == b["nameKey"]:
+        r.append(0)
+    if (b["latin"] and b["latin"] in a["romanized"]) or (a["latin"] and a["latin"] in b["romanized"]):
+        r.append(1)
+    if a["phones"] & b["phones"]:
+        r.append(2)
+    if a["emails"] & b["emails"]:
+        r.append(3)
+    if a["org"] and a["org"] == b["org"] and a["hangul"] and b["hangul"] and \
+            (dup_given_only(a["hangul"], b["hangul"]) or dup_given_only(b["hangul"], a["hangul"])):
+        r.append(4)
+    return r
+
+
+def dup_pair_key(x, y):
+    return f"{x}|{y}" if x < y else f"{y}|{x}"
+
+
+def duplicate_groups(people, distinct):
+    """모든 쌍을 견준다 — Swift 는 열쇠 묶음으로 후보만 견주지만 답은 같아야 한다."""
+    keys = [dup_keys(p) for p in people]
+    parent = list(range(len(people)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    links = []
+    ds = set(distinct)
+    for i in range(len(people)):
+        for j in range(i + 1, len(people)):
+            if people[i]["id"] == people[j]["id"] or dup_pair_key(people[i]["id"], people[j]["id"]) in ds:
+                continue
+            r = dup_reasons(keys[i], keys[j])
+            if not r:
+                continue
+            links.append((i, j, r))
+            a, b = root(i), root(j)
+            if a != b:
+                parent[max(a, b)] = min(a, b)
+    members = {}
+    for i in range(len(people)):
+        members.setdefault(root(i), []).append(i)
+    reasons = {}
+    for i, j, r in links:
+        reasons.setdefault(root(i), set()).update(r)
+    out = []
+    for key in sorted(members):
+        if len(members[key]) > 1:
+            out.append({"ids": [people[i]["id"] for i in members[key]],
+                        "reasons": [DUP_REASONS[x] for x in sorted(reasons.get(key, set()))]})
+    return out
+
+
 def on_this_day(items, today_str, limit=ON_THIS_DAY_LIMIT):
     """이날의 추억 (이슈 159) — Swift `OnThisDay.pick` 과 같다."""
     today = _dt.date.fromisoformat(today_str)
@@ -3118,6 +3296,11 @@ def build() -> dict:
                             for c in cases["recordSnippet"]]
     out["onThisDay"] = [{"name": c["name"], "items": c["items"], "today": c["today"], "expected": on_this_day(c["items"], c["today"])}
                         for c in cases["onThisDay"]]
+    out["duplicateGroups"] = [{"name": c["name"], "people": c["people"], "distinct": c.get("distinct", []),
+                               "expected": duplicate_groups(c["people"], c.get("distinct", []))}
+                              for c in cases["duplicateGroups"]]
+    out["romanize"] = [{"hangul": c["hangul"], "spelling": c["spelling"],
+                        "expected": c["spelling"] in dup_romanizations(c["hangul"])} for c in cases["romanize"]]
     out["phoneFormat"] = [{"text": t, "expected": phone_format(t)} for t in cases["phoneFormat"]]
     out["recencySort"] = [{"name": c["name"], "people": c["people"], "expected": sort_recency(c["people"])}
                           for c in cases["recencySort"]]
