@@ -236,8 +236,7 @@ enum Backup {
                     BackupFile.CommunityLabelItem(uuid: $0.uuid, name: $0.name, memberIDs: $0.memberIDs, updatedAt: $0.updatedAt)
                 }
                 return items.isEmpty ? nil : items
-            }(),
-            englishName: p.englishName)
+            }())
     }
 
     // MARK: - 값으로 옮기기 — 백업 · 삭제 실행취소(`DeletionUndo`)가 같은 길을 쓴다
@@ -265,7 +264,8 @@ enum Backup {
                     BackupFile.TalkItemItem(uuid: $0.uuid, text: $0.text, isDone: $0.isDone, doneAt: $0.doneAt, createdAt: $0.createdAt)
                 }
                 return items.isEmpty ? nil : items
-            }())
+            }(),
+            englishName: p.englishName)
     }
 
     /// 다음에 이야기할 것을 값에서 다시 붙인다 (11판) — 사람을 저장소에 넣은 **뒤에**.
