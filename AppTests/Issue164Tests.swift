@@ -1,3 +1,4 @@
+import Core
 import SwiftData
 import XCTest
 @testable import SlowConnection
