@@ -567,6 +567,41 @@ def dup_latin_name(name):
     return letters if len(letters) >= 3 else None
 
 
+def dup_is_latin_token(token):
+    letters = 0
+    for c in token:
+        if "a" <= c <= "z" or "A" <= c <= "Z":
+            letters += 1
+        elif c in "-.',":
+            continue
+        else:
+            return False
+    return letters > 0
+
+
+def card_english_name(lines, name):
+    """명함 줄에서 한글 이름의 영문 표기 (이슈 167 · D-93) — Swift `DuplicateFinder.englishName(in:for:)` 와 같은 셈."""
+    hangul = dup_hangul_name(name)
+    if not hangul:
+        return None
+    spellings = dup_romanizations(hangul)
+    if not spellings:
+        return None
+    for line in lines:
+        tokens = normalized(line).split()
+        for start in range(len(tokens)):
+            run = []
+            for token in tokens[start:start + 3]:
+                if not dup_is_latin_token(token):
+                    break
+                run.append(token)
+                joined = " ".join(run)
+                latin = dup_latin_name(joined)
+                if latin and latin in spellings:
+                    return joined.strip(",.")
+    return None
+
+
 def dup_keys(p):
     compact = "".join(c for c in p["name"] if not c.isspace())
     hangul = dup_hangul_name(p["name"])
@@ -574,7 +609,7 @@ def dup_keys(p):
     return {
         "nameKey": folded(compact),
         "hangul": hangul,
-        "latin": dup_latin_name(p["name"]),
+        "latin": dup_latin_name(p["name"]) or (dup_latin_name(p["englishName"]) if p.get("englishName") else None),
         "phones": {d for d in ("".join(c for c in x if c in "0123456789") for x in p.get("phones", [])) if len(d) >= 8},
         "emails": {e for e in (x.strip().lower() for x in p.get("emails", [])) if "@" in e},
         "org": org or None,
@@ -3140,7 +3175,7 @@ def best_match(term: tuple[str, bool], person: dict):
         if has(tag):
             return ("tag", f"태그 #{tag} 일치", None)
     if not tag_only:
-        for field, label in (("nickname", "별명"), ("organization", "소속"),
+        for field, label in (("englishName", "영문 이름"), ("nickname", "별명"), ("organization", "소속"),
                              ("role", "직무"), ("relationshipType", "관계 유형"),
                              ("metThrough", "알게 된 경로"), ("firstNote", "첫 인연 메모"),
                              ("keyNote", "기억할 것")):
@@ -3299,6 +3334,8 @@ def build() -> dict:
     out["duplicateGroups"] = [{"name": c["name"], "people": c["people"], "distinct": c.get("distinct", []),
                                "expected": duplicate_groups(c["people"], c.get("distinct", []))}
                               for c in cases["duplicateGroups"]]
+    out["cardEnglishName"] = [{"name": c["name"], "lines": c["lines"], "person": c["person"],
+                               "expected": card_english_name(c["lines"], c["person"])} for c in cases["cardEnglishName"]]
     out["romanize"] = [{"hangul": c["hangul"], "spelling": c["spelling"],
                         "expected": c["spelling"] in dup_romanizations(c["hangul"])} for c in cases["romanize"]]
     out["phoneFormat"] = [{"text": t, "expected": phone_format(t)} for t in cases["phoneFormat"]]

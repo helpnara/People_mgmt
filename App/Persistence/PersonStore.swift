@@ -8,6 +8,8 @@ import SwiftData
 /// 저장 실패 때 입력 내용을 그대로 쥐고 있어야 한다(FR-023).
 struct PersonDraft: Equatable {
     var name = ""
+    /// 영문 이름 (14판 · 이슈 167 · D-93).
+    var englishName = ""
     var nickname = ""
     var organization = ""
     var role = ""
@@ -51,6 +53,7 @@ struct PersonDraft: Equatable {
     init(person: Person) {
         name = person.name
         nickname = person.nickname ?? ""
+        englishName = person.englishName ?? ""
         organization = person.organization ?? ""
         role = person.role ?? ""
         relationshipType = person.relationshipType
@@ -255,6 +258,7 @@ struct PersonStore {
     private func fill(_ person: Person, from draft: PersonDraft) {
         person.name = String(TextNormalization.normalized(draft.name).prefix(Limits.name))
         person.nickname = clipped(draft.nickname, Limits.nickname)
+        person.englishName = clipped(draft.englishName, Limits.englishName)
         person.organization = clipped(draft.organization, Limits.organization)
         person.role = clipped(draft.role, Limits.role)
         person.relationshipType = clipped(draft.relationshipType ?? "", Limits.relationshipType)
@@ -477,6 +481,7 @@ struct PersonStore {
         func empty(_ value: String?) -> Bool { (value ?? "").isEmpty }
         var filled: [String] = []
         let checks: [(String, Bool)] = [
+            ("영문 이름", empty(kept.englishName) && !empty(removed.englishName)),
             ("별명", empty(kept.nickname) && !empty(removed.nickname)),
             ("소속", empty(kept.organization) && !empty(removed.organization)),
             ("직무", empty(kept.role) && !empty(removed.role)),
@@ -576,6 +581,7 @@ struct PersonStore {
             if (mine ?? "").isEmpty, let theirs, !theirs.isEmpty { mine = theirs }
         }
         let extras = Self.extraContacts(kept: kept, removed: removed)
+        fillEmpty(&kept.englishName, removed.englishName)
         fillEmpty(&kept.nickname, removed.nickname)
         fillEmpty(&kept.organization, removed.organization)
         fillEmpty(&kept.role, removed.role)
@@ -727,7 +733,8 @@ extension SearchablePerson {
                         note: record.note,
                         location: record.location,
                         tags: record.tags)
-                })
+                },
+            englishName: person.englishName)
     }
 }
 

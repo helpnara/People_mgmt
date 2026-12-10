@@ -4,6 +4,8 @@ import Foundation
 public enum Limits {
     public static let name = 100
     public static let nickname = 100
+    /// 영문 이름 (14판 · 이슈 167).
+    public static let englishName = 100
     public static let organization = 100
     public static let role = 100
     public static let relationshipType = 50

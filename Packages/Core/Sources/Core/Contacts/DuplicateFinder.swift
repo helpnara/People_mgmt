@@ -15,10 +15,13 @@ public enum DuplicateFinder {
         public let organization: String?
         public let phones: [String]
         public let emails: [String]
+        /// 영문 이름 칸 (14판 · 이슈 167 · D-93) — 이름이 한글이면 이 칸이 영문 견주기에 쓰인다.
+        public let englishName: String?
 
-        public init(id: UUID, name: String, organization: String?, phones: [String], emails: [String]) {
+        public init(id: UUID, name: String, organization: String?, phones: [String], emails: [String], englishName: String? = nil) {
             self.id = id
             self.name = name
+            self.englishName = englishName
             self.organization = organization
             self.phones = phones
             self.emails = emails
@@ -161,7 +164,7 @@ public enum DuplicateFinder {
             let compact = String(person.name.filter { !$0.isWhitespace })
             nameKey = TextNormalization.folded(compact)
             hangul = DuplicateFinder.hangulName(person.name)
-            latin = DuplicateFinder.latinName(person.name)
+            latin = DuplicateFinder.latinName(person.name) ?? person.englishName.flatMap(DuplicateFinder.latinName)
             phones = Set(person.phones.map { String($0.filter { $0.isASCII && $0.isNumber }) }.filter { $0.count >= 8 })
             emails = Set(person.emails.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { $0.contains("@") })
             let org = TextNormalization.folded(String((person.organization ?? "").filter { !$0.isWhitespace }))
@@ -188,6 +191,45 @@ public enum DuplicateFinder {
             }
         }
         return letters.count >= 3 ? letters : nil
+    }
+
+    // MARK: 명함의 영문 이름
+
+    /// 명함 줄에서 한글 이름 `name` 의 영문 표기를 찾는다 (이슈 167 · D-93) — `김하늘 Haneul Kim` · `Seo-jun Lee` · `JEONG MINSEO`.
+    /// 빈칸으로 가른 낱말 가운데 영문 낱말이 1 ~ 3개 이어진 토막을 보고, 글자만 남긴 소문자가 그 이름의 로마자 표기 하나와 같으면 그 토막.
+    /// 로마자 표기와 맞아야 하므로 회사 이름 · 직함 같은 영문은 걸리지 않는다. 이름이 한글이 아니면 nil.
+    public static func englishName(in lines: [String], for name: String) -> String? {
+        guard let hangul = hangulName(name) else { return nil }
+        let spellings = romanizations(of: hangul)
+        guard !spellings.isEmpty else { return nil }
+        for line in lines {
+            let tokens = TextNormalization.normalized(line).split(whereSeparator: { $0.isWhitespace }).map(String.init)
+            for start in tokens.indices {
+                var run: [String] = []
+                for token in tokens[start...].prefix(3) {
+                    guard isLatinToken(token) else { break }
+                    run.append(token)
+                    let joined = run.joined(separator: " ")
+                    if let latin = latinName(joined), spellings.contains(latin) {
+                        return joined.trimmingCharacters(in: CharacterSet(charactersIn: ",."))
+                    }
+                }
+            }
+        }
+        return nil
+    }
+
+    /// 영문 글자(대소문자) · 붙임표 · 마침표 · 작은따옴표 · 쉼표로만 된 낱말, 글자 하나 이상.
+    static func isLatinToken(_ token: String) -> Bool {
+        var letters = 0
+        for scalar in token.unicodeScalars {
+            switch scalar {
+            case "a"..."z", "A"..."Z": letters += 1
+            case "-", ".", "'", ",": continue
+            default: return false
+            }
+        }
+        return letters > 0
     }
 
     // MARK: 로마자 표기

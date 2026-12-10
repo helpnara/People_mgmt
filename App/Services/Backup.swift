@@ -54,6 +54,8 @@ struct BackupFile: Codable, Sendable {
         var keyNote: String?
         var isPinned: Bool?
         var talkItems: [TalkItemItem]?
+        /// 14판(빌드 101)부터 — 영문 이름(D-93). 옛 백업에는 없으니 옵셔널.
+        var englishName: String? = nil
     }
 
     /// 11판(빌드 61)부터 — 다음에 이야기할 것 한 줄(FR-063).
@@ -234,7 +236,8 @@ enum Backup {
                     BackupFile.CommunityLabelItem(uuid: $0.uuid, name: $0.name, memberIDs: $0.memberIDs, updatedAt: $0.updatedAt)
                 }
                 return items.isEmpty ? nil : items
-            }())
+            }(),
+            englishName: p.englishName)
     }
 
     // MARK: - 값으로 옮기기 — 백업 · 삭제 실행취소(`DeletionUndo`)가 같은 길을 쓴다
@@ -321,6 +324,7 @@ enum Backup {
         person.uuid = item.uuid
         person.name = item.name
         person.nickname = item.nickname
+        person.englishName = item.englishName.map { String($0.prefix(Limits.englishName)) }
         person.organization = item.organization
         person.role = item.role
         person.relationshipType = item.relationshipType

@@ -22,6 +22,8 @@ public struct CardSuggestion: Sendable, Equatable {
     public var contact: ContactFields = ContactFields()
     /// 정리한 모든 줄 (위에서 아래 순서). 제안이 틀렸을 때 사용자가 직접 고르는 재료다.
     public var lines: [String]
+    /// 한글 이름의 영문 표기가 함께 있으면 (이슈 167 · D-93) — `DuplicateFinder.englishName(in:for:)`.
+    public var englishName: String?
 
     public var hasSuggestion: Bool {
         name != nil || organization != nil || role != nil || !phones.isEmpty || !emails.isEmpty || !contact.isEmpty
@@ -458,6 +460,7 @@ public enum BusinessCardParser {
             suggestion.organization = org
         }
         suggestion.contact = ContactSorter.split(contactLines.joined(separator: "\n"))
+        suggestion.englishName = suggestion.name.flatMap { DuplicateFinder.englishName(in: suggestion.lines, for: $0) }
         return suggestion
     }
 

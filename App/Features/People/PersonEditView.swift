@@ -486,6 +486,11 @@ struct PersonEditView: View {
                     .font(.scaled(13))
                     .foregroundStyle(Color.muted)
             }
+            // 영문 이름 (14판 · 이슈 167 · D-93) — 명함 · 찾기 · 같은 사람 후보가 함께 본다.
+            TextField("영문 이름 (선택)", text: $draft.englishName)
+                .limited($draft.englishName, to: Limits.englishName)
+                .textInputAutocapitalization(.words)
+                .autocorrectionDisabled()
             // 별명 (FR-041) — 모델 · 검색 · 상세는 이미 받는다. 입력 칸만 없었다 (전수조사 이슈 23).
             TextField("별명 (선택)", text: $draft.nickname)
                 .limited($draft.nickname, to: Limits.nickname)

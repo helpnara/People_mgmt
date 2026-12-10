@@ -31,6 +31,7 @@ enum SampleData {
         context.insert(me)
 
         let haneul = Person(name: "김하늘")
+        haneul.englishName = "Haneul Kim"
         haneul.organization = "청림소프트"
         haneul.role = "팀장"
         haneul.relationshipType = "동료"

@@ -15,6 +15,9 @@ struct CardSuggestionView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var name: String?
+    /// 영문 이름 (이슈 167 · D-93) — 한글 이름의 영문 표기가 명함에 있으면.
+    @State private var englishName: String?
+    @State private var useEnglishName = false
     @State private var organization: String?
     @State private var role: String?
     /// 연락 수단 다섯 칸 (이슈 11). 명함의 `M.` · `T.` · `F.` · `E.` 로 갈라 온다.
@@ -40,6 +43,7 @@ struct CardSuggestionView: View {
         _draft = draft
         let current = draft.wrappedValue
         _name = State(initialValue: suggestion.name)
+        _englishName = State(initialValue: suggestion.englishName)
         _organization = State(initialValue: suggestion.organization)
         _role = State(initialValue: suggestion.role)
         var contact: [ContactFields.Kind: String] = [:]
@@ -50,6 +54,7 @@ struct CardSuggestionView: View {
         // 이미 적어 둔 칸은 덮지 않는 쪽이 기본이다.
         func empty(_ text: String) -> Bool { TextNormalization.normalized(text).isEmpty }
         _useName = State(initialValue: suggestion.name != nil && empty(current.name))
+        _useEnglishName = State(initialValue: suggestion.englishName != nil && empty(current.englishName))
         _useOrganization = State(initialValue: suggestion.organization != nil && empty(current.organization))
         _useRole = State(initialValue: suggestion.role != nil && empty(current.role))
         _useContact = State(initialValue: Set(contact.keys.filter { empty(Self.current(current, $0)) }))
@@ -60,6 +65,9 @@ struct CardSuggestionView: View {
             Form {
                 Section {
                     row("이름", value: name, isOn: $useName)
+                    if englishName != nil {
+                        row("영문 이름", value: englishName, isOn: $useEnglishName)
+                    }
                     row("소속", value: organization, isOn: $useOrganization)
                     row("직무", value: role, isOn: $useRole)
                 } header: {
@@ -86,6 +94,7 @@ struct CardSuggestionView: View {
                     ForEach(Array(suggestion.lines.enumerated()), id: \.offset) { _, line in
                         Menu {
                             Button("이름으로") { name = line; useName = true }
+                            Button("영문 이름으로") { englishName = line; useEnglishName = true }
                             Button("소속으로") { organization = line; useOrganization = true }
                             Button("직무로") { role = line; useRole = true }
                             Button("휴대전화로") { assign(line, to: .mobile) }
@@ -112,7 +121,7 @@ struct CardSuggestionView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("채우기", action: apply)
-                        .disabled(!(useName || useOrganization || useRole || !useContact.isEmpty))
+                        .disabled(!(useName || useEnglishName || useOrganization || useRole || !useContact.isEmpty))
                 }
             }
         }
@@ -160,6 +169,7 @@ struct CardSuggestionView: View {
 
     private func apply() {
         if useName, let name { draft.name = String(name.prefix(Limits.name)) }
+        if useEnglishName, let englishName { draft.englishName = String(englishName.prefix(Limits.englishName)) }
         if useOrganization, let organization { draft.organization = String(organization.prefix(Limits.organization)) }
         if useRole, let role { draft.role = String(role.prefix(Limits.role)) }
         var fields = ContactFields()

@@ -270,6 +270,10 @@ struct PersonDetailView: View {
                         .font(.scaled(26, weight: .bold))
                         .foregroundStyle(Color.ink)
                 }
+                // 영문 이름 (14판 · 이슈 167) — 이름 아래 작게.
+                if let english = person.englishName, !english.isEmpty {
+                    Text(english).font(.scaled(15)).foregroundStyle(Color.muted)
+                }
                 if let nickname = person.nickname, !nickname.isEmpty {
                     Text(nickname).font(.scaled(15)).foregroundStyle(Color.muted)
                 }

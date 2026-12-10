@@ -256,7 +256,8 @@
             "location": "국숫집",
             "tags": []
           }
-        ]
+        ],
+        "englishName": "Haneul Kim"
       },
       {
         "id": "22222222-2222-2222-2222-222222222222",
@@ -381,7 +382,8 @@
       "ㅊㄹ",
       "ㅇㄷㅇ 소개",
       "ㅎㄴ",
-      "디카페인"
+      "디카페인",
+      "haneul"
     ]
   },
   "josa": [
@@ -10425,6 +10427,34 @@
           ]
         }
       ]
+    },
+    {
+      "name": "영문 이름 칸",
+      "people": [
+        {
+          "id": "00000000-0000-0000-0000-000000000081",
+          "name": "김하늘",
+          "organization": "느린상회",
+          "phones": [],
+          "emails": [],
+          "englishName": "Haneul Kim"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000082",
+          "name": "Kim Haneul",
+          "organization": null,
+          "phones": [],
+          "emails": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000083",
+          "name": "오하린",
+          "organization": null,
+          "phones": [],
+          "emails": [],
+          "englishName": "Haneul Kim"
+        }
+      ]
     }
   ],
   "romanize": [
@@ -10471,6 +10501,73 @@
     {
       "hangul": "하늘",
       "spelling": "haneul"
+    }
+  ],
+  "cardEnglishName": [
+    {
+      "name": "한 줄에 한글 · 영문",
+      "person": "김하늘",
+      "lines": [
+        "김하늘 Haneul Kim",
+        "느린상회",
+        "010-5555-0101"
+      ]
+    },
+    {
+      "name": "다음 줄 · 붙임표 · 이름 먼저",
+      "person": "이서준",
+      "lines": [
+        "이서준",
+        "Seo-jun Lee",
+        "Senior Manager"
+      ]
+    },
+    {
+      "name": "성 먼저",
+      "person": "박도윤",
+      "lines": [
+        "박도윤 Park Doyun",
+        "느린연구소"
+      ]
+    },
+    {
+      "name": "모두 대문자 · 가름표",
+      "person": "정민서",
+      "lines": [
+        "정민서 / JEONG MINSEO / 대표"
+      ]
+    },
+    {
+      "name": "영문 회사만 — 없음",
+      "person": "최유나",
+      "lines": [
+        "최유나",
+        "Slow Trading Co.",
+        "Account Manager"
+      ]
+    },
+    {
+      "name": "이름이 영문 — 없음",
+      "person": "Haneul Kim",
+      "lines": [
+        "Haneul Kim",
+        "Slow Lab"
+      ]
+    },
+    {
+      "name": "다른 사람 영문 — 없음",
+      "person": "김하늘",
+      "lines": [
+        "김하늘",
+        "Doyun Park"
+      ]
+    },
+    {
+      "name": "쉼표 끝",
+      "person": "한가람",
+      "lines": [
+        "한가람 Garam Han, Ph.D."
+      ]
     }
   ]
 }

@@ -40,7 +40,8 @@ enum MergeCandidates {
             .sorted { $0.createdAt != $1.createdAt ? $0.createdAt < $1.createdAt : $0.uuid.uuidString < $1.uuid.uuidString }
             .map { person in
                 DuplicateFinder.Person(id: person.uuid, name: person.name, organization: person.organization,
-                                       phones: [person.mobilePhone].compactMap { $0 }, emails: [person.email].compactMap { $0 })
+                                       phones: [person.mobilePhone].compactMap { $0 }, emails: [person.email].compactMap { $0 },
+                                       englishName: person.englishName)
             }
     }
 
@@ -183,6 +184,7 @@ extension PersonStore {
         }
         let rows = [
             MergePreviewRow(label: "이름", value: kept.name, filled: false),
+            row("영문 이름") { text($0.englishName) },
             row("소속") { text($0.organization) }, row("직무") { text($0.role) },
             row("휴대전화") { text($0.mobilePhone) }, row("메일") { text($0.email) },
             row("처음 만난 날", month), row("생일", birthday),
