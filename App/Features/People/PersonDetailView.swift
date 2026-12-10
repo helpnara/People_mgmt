@@ -11,6 +11,8 @@ struct PersonDetailView: View {
     @State private var editing = false
     @State private var addingRecord = false
     @State private var confirmingDelete = false
+    /// 다른 사람과 합치기 (이슈 164 · D-91).
+    @State private var merging = false
     @State private var pendingRecordDelete: Record?
     /// 기록 삭제 확인 문구 — 밀어서 `삭제` 를 누를 때 만든다. 확인 창이 닫히는 동안 지운 기록을 다시 읽지 않게 (이슈 19).
     @State private var pendingRecordDeleteMessage = ""
@@ -119,6 +121,14 @@ struct PersonDetailView: View {
                     } label: {
                         Label("내보내기", systemImage: "square.and.arrow.up")
                     }
+                    if !person.isMe {
+                        // 같은 사람을 두 번 넣었을 때 (이슈 164 · D-91) — 이름이 달라도 합칠 수 있다.
+                        Button {
+                            merging = true
+                        } label: {
+                            Label("다른 사람과 합치기", systemImage: "arrow.triangle.merge")
+                        }
+                    }
                     Button(role: .destructive) {
                         confirmingDelete = true
                     } label: {
@@ -134,6 +144,19 @@ struct PersonDetailView: View {
         }
         .sheet(isPresented: $addingRecord) {
             RecordEditView(mode: .create(anchor: person)) { _ in }
+        }
+        .sheet(isPresented: $merging) {
+            NavigationStack {
+                MergeChooseView(people: [person]) { kept in
+                    // 이 사람이 다른 사람에게 합쳐졌으면 상세를 닫는다 — 지운 사람을 다시 그리지 않게.
+                    if kept !== person { dismiss() }
+                }
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("취소") { merging = false }
+                    }
+                }
+            }
         }
         .fullScreenCover(isPresented: $viewingCard) {
             if let card = person.businessCard { BusinessCardViewer(data: card) }
@@ -246,6 +269,10 @@ struct PersonDetailView: View {
                     Text(person.name)
                         .font(.scaled(26, weight: .bold))
                         .foregroundStyle(Color.ink)
+                }
+                // 영문 이름 (14판 · 이슈 167) — 이름 아래 작게.
+                if let english = person.englishName, !english.isEmpty {
+                    Text(english).font(.scaled(15)).foregroundStyle(Color.muted)
                 }
                 if let nickname = person.nickname, !nickname.isEmpty {
                     Text(nickname).font(.scaled(15)).foregroundStyle(Color.muted)

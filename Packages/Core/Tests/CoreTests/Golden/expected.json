@@ -468,6 +468,81 @@
       "year": 1990
     }
   ],
+  "cardEnglishName": [
+    {
+      "expected": "Haneul Kim",
+      "lines": [
+        "김하늘 Haneul Kim",
+        "느린상회",
+        "010-5555-0101"
+      ],
+      "name": "한 줄에 한글 · 영문",
+      "person": "김하늘"
+    },
+    {
+      "expected": "Seo-jun Lee",
+      "lines": [
+        "이서준",
+        "Seo-jun Lee",
+        "Senior Manager"
+      ],
+      "name": "다음 줄 · 붙임표 · 이름 먼저",
+      "person": "이서준"
+    },
+    {
+      "expected": "Park Doyun",
+      "lines": [
+        "박도윤 Park Doyun",
+        "느린연구소"
+      ],
+      "name": "성 먼저",
+      "person": "박도윤"
+    },
+    {
+      "expected": "JEONG MINSEO",
+      "lines": [
+        "정민서 / JEONG MINSEO / 대표"
+      ],
+      "name": "모두 대문자 · 가름표",
+      "person": "정민서"
+    },
+    {
+      "expected": null,
+      "lines": [
+        "최유나",
+        "Slow Trading Co.",
+        "Account Manager"
+      ],
+      "name": "영문 회사만 — 없음",
+      "person": "최유나"
+    },
+    {
+      "expected": null,
+      "lines": [
+        "Haneul Kim",
+        "Slow Lab"
+      ],
+      "name": "이름이 영문 — 없음",
+      "person": "Haneul Kim"
+    },
+    {
+      "expected": null,
+      "lines": [
+        "김하늘",
+        "Doyun Park"
+      ],
+      "name": "다른 사람 영문 — 없음",
+      "person": "김하늘"
+    },
+    {
+      "expected": "Garam Han",
+      "lines": [
+        "한가람 Garam Han, Ph.D."
+      ],
+      "name": "쉼표 끝",
+      "person": "한가람"
+    }
+  ],
   "cardMask": [
     {
       "expected": "○○○○○ 주식회사",
@@ -6022,6 +6097,547 @@
       "name": "메모가 공백뿐",
       "note": " \n \n",
       "title": ""
+    }
+  ],
+  "duplicateGroups": [
+    {
+      "distinct": [],
+      "expected": [
+        {
+          "ids": [
+            "00000000-0000-0000-0000-000000000001",
+            "00000000-0000-0000-0000-000000000003",
+            "00000000-0000-0000-0000-000000000004"
+          ],
+          "reasons": [
+            "같은 이름"
+          ]
+        }
+      ],
+      "name": "같은 이름 셋은 한 묶음",
+      "people": [
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "김하늘",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "나래",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000003",
+          "name": "김 하늘",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000004",
+          "name": "김하늘",
+          "organization": null,
+          "phones": []
+        }
+      ]
+    },
+    {
+      "distinct": [],
+      "expected": [
+        {
+          "ids": [
+            "00000000-0000-0000-0000-000000000001",
+            "00000000-0000-0000-0000-000000000002",
+            "00000000-0000-0000-0000-000000000003",
+            "00000000-0000-0000-0000-000000000004"
+          ],
+          "reasons": [
+            "한글 · 영문 이름"
+          ]
+        }
+      ],
+      "name": "한글 · 영문 이름 · 성 순서 · 붙임표 · 대문자",
+      "people": [
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "김하늘",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "Haneul Kim",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000003",
+          "name": "KIM HA-NEUL",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000004",
+          "name": "Gim Haneul",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000005",
+          "name": "Haneul Park",
+          "organization": null,
+          "phones": []
+        }
+      ]
+    },
+    {
+      "distinct": [],
+      "expected": [
+        {
+          "ids": [
+            "00000000-0000-0000-0000-000000000001",
+            "00000000-0000-0000-0000-000000000002"
+          ],
+          "reasons": [
+            "한글 · 영문 이름"
+          ]
+        },
+        {
+          "ids": [
+            "00000000-0000-0000-0000-000000000003",
+            "00000000-0000-0000-0000-000000000004"
+          ],
+          "reasons": [
+            "한글 · 영문 이름"
+          ]
+        },
+        {
+          "ids": [
+            "00000000-0000-0000-0000-000000000005",
+            "00000000-0000-0000-0000-000000000006"
+          ],
+          "reasons": [
+            "한글 · 영문 이름"
+          ]
+        },
+        {
+          "ids": [
+            "00000000-0000-0000-0000-000000000007",
+            "00000000-0000-0000-0000-000000000008"
+          ],
+          "reasons": [
+            "한글 · 영문 이름"
+          ]
+        }
+      ],
+      "name": "성 변형 · 이름 변형",
+      "people": [
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "이서준",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "Seojun Lee",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000003",
+          "name": "정은영",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000004",
+          "name": "Eunyoung Jung",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000005",
+          "name": "최현우",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000006",
+          "name": "Hyunwoo Choi",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000007",
+          "name": "박지성",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000008",
+          "name": "Jisung Park",
+          "organization": null,
+          "phones": []
+        }
+      ]
+    },
+    {
+      "distinct": [],
+      "expected": [
+        {
+          "ids": [
+            "00000000-0000-0000-0000-000000000001",
+            "00000000-0000-0000-0000-000000000002"
+          ],
+          "reasons": [
+            "한글 · 영문 이름"
+          ]
+        },
+        {
+          "ids": [
+            "00000000-0000-0000-0000-000000000003",
+            "00000000-0000-0000-0000-000000000004"
+          ],
+          "reasons": [
+            "한글 · 영문 이름"
+          ]
+        }
+      ],
+      "name": "두 글자 성 · 시는 shi 도",
+      "people": [
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "남궁민수",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "Minsoo Namkoong",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000003",
+          "name": "신시아",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000004",
+          "name": "Shia Shin",
+          "organization": null,
+          "phones": []
+        }
+      ]
+    },
+    {
+      "distinct": [],
+      "expected": [
+        {
+          "ids": [
+            "00000000-0000-0000-0000-000000000001",
+            "00000000-0000-0000-0000-000000000002"
+          ],
+          "reasons": [
+            "같은 번호"
+          ]
+        },
+        {
+          "ids": [
+            "00000000-0000-0000-0000-000000000003",
+            "00000000-0000-0000-0000-000000000004"
+          ],
+          "reasons": [
+            "같은 메일"
+          ]
+        }
+      ],
+      "name": "같은 휴대전화 · 같은 메일 · 짧은 번호는 잇지 않음",
+      "people": [
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "한빛",
+          "organization": null,
+          "phones": [
+            "010-5555-0101"
+          ]
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "빛나리",
+          "organization": null,
+          "phones": [
+            "01055550101"
+          ]
+        },
+        {
+          "emails": [
+            "daon@example.com"
+          ],
+          "id": "00000000-0000-0000-0000-000000000003",
+          "name": "다온",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [
+            " DAON@Example.com "
+          ],
+          "id": "00000000-0000-0000-0000-000000000004",
+          "name": "온새미",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000005",
+          "name": "가람",
+          "organization": null,
+          "phones": [
+            "555-0101"
+          ]
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000006",
+          "name": "마루",
+          "organization": null,
+          "phones": [
+            "5550101"
+          ]
+        }
+      ]
+    },
+    {
+      "distinct": [],
+      "expected": [
+        {
+          "ids": [
+            "00000000-0000-0000-0000-000000000001",
+            "00000000-0000-0000-0000-000000000002"
+          ],
+          "reasons": [
+            "성 빠진 이름 · 같은 소속"
+          ]
+        }
+      ],
+      "name": "성 빠진 이름은 같은 소속일 때만",
+      "people": [
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "하늘",
+          "organization": "느린상회",
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "김하늘",
+          "organization": "느린 상회",
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000003",
+          "name": "바다",
+          "organization": "빠른상회",
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000004",
+          "name": "이바다",
+          "organization": "느린상회",
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000005",
+          "name": "슬기",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000006",
+          "name": "박슬기",
+          "organization": null,
+          "phones": []
+        }
+      ]
+    },
+    {
+      "distinct": [
+        "00000000-0000-0000-0000-000000000001|00000000-0000-0000-0000-000000000002",
+        "00000000-0000-0000-0000-000000000003|00000000-0000-0000-0000-000000000004"
+      ],
+      "expected": [
+        {
+          "ids": [
+            "00000000-0000-0000-0000-000000000003",
+            "00000000-0000-0000-0000-000000000004",
+            "00000000-0000-0000-0000-000000000005"
+          ],
+          "reasons": [
+            "같은 이름"
+          ]
+        }
+      ],
+      "name": "다른 사람임 쌍은 잇지 않는다 · 셋째로 이어지면 한 묶음",
+      "people": [
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "김하늘",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "김하늘",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000003",
+          "name": "이나래",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000004",
+          "name": "이나래",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000005",
+          "name": "이 나래",
+          "organization": null,
+          "phones": []
+        }
+      ]
+    },
+    {
+      "distinct": [],
+      "expected": [
+        {
+          "ids": [
+            "00000000-0000-0000-0000-000000000001",
+            "00000000-0000-0000-0000-000000000002",
+            "00000000-0000-0000-0000-000000000003"
+          ],
+          "reasons": [
+            "한글 · 영문 이름",
+            "같은 번호",
+            "같은 메일"
+          ]
+        }
+      ],
+      "name": "근거가 여럿이면 모두",
+      "people": [
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "김하늘",
+          "organization": null,
+          "phones": [
+            "010-5555-0101"
+          ]
+        },
+        {
+          "emails": [
+            "sky@example.com"
+          ],
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "Haneul Kim",
+          "organization": null,
+          "phones": [
+            "010 5555 0101"
+          ]
+        },
+        {
+          "emails": [
+            "sky@example.com"
+          ],
+          "id": "00000000-0000-0000-0000-000000000003",
+          "name": "하늘이",
+          "organization": null,
+          "phones": []
+        }
+      ]
+    },
+    {
+      "distinct": [],
+      "expected": [
+        {
+          "ids": [
+            "00000000-0000-0000-0000-000000000081",
+            "00000000-0000-0000-0000-000000000082",
+            "00000000-0000-0000-0000-000000000083"
+          ],
+          "reasons": [
+            "한글 · 영문 이름"
+          ]
+        }
+      ],
+      "name": "영문 이름 칸",
+      "people": [
+        {
+          "emails": [],
+          "englishName": "Haneul Kim",
+          "id": "00000000-0000-0000-0000-000000000081",
+          "name": "김하늘",
+          "organization": "느린상회",
+          "phones": []
+        },
+        {
+          "emails": [],
+          "id": "00000000-0000-0000-0000-000000000082",
+          "name": "Kim Haneul",
+          "organization": null,
+          "phones": []
+        },
+        {
+          "emails": [],
+          "englishName": "Haneul Kim",
+          "id": "00000000-0000-0000-0000-000000000083",
+          "name": "오하린",
+          "organization": null,
+          "phones": []
+        }
+      ]
     }
   ],
   "dyadMetrics": [
@@ -12255,6 +12871,63 @@
       "upcoming": []
     }
   ],
+  "romanize": [
+    {
+      "expected": true,
+      "hangul": "김하늘",
+      "spelling": "haneulkim"
+    },
+    {
+      "expected": true,
+      "hangul": "이서준",
+      "spelling": "leeseojun"
+    },
+    {
+      "expected": true,
+      "hangul": "최현우",
+      "spelling": "choihyunwoo"
+    },
+    {
+      "expected": true,
+      "hangul": "정은영",
+      "spelling": "jungeunyoung"
+    },
+    {
+      "expected": true,
+      "hangul": "박지성",
+      "spelling": "parkjisung"
+    },
+    {
+      "expected": false,
+      "hangul": "김하늘",
+      "spelling": "haneulpark"
+    },
+    {
+      "expected": true,
+      "hangul": "남궁민수",
+      "spelling": "namkoongminsoo"
+    },
+    {
+      "expected": true,
+      "hangul": "신시아",
+      "spelling": "shinshia"
+    },
+    {
+      "expected": true,
+      "hangul": "강동원",
+      "spelling": "kangdongwon"
+    },
+    {
+      "expected": true,
+      "hangul": "백승훈",
+      "spelling": "paikseunghoon"
+    },
+    {
+      "expected": true,
+      "hangul": "하늘",
+      "spelling": "haneul"
+    }
+  ],
   "savedCommunityName": [
     {
       "expected": "독서모임",
@@ -12374,6 +13047,7 @@
   "search": {
     "people": [
       {
+        "englishName": "Haneul Kim",
         "firstNote": "입사 첫날 옆자리",
         "id": "11111111-1111-1111-1111-111111111111",
         "keyNote": "커피는 디카페인",
@@ -13010,6 +13684,17 @@
           }
         ],
         "query": "디카페인"
+      },
+      {
+        "expected": [
+          {
+            "evidence": "영문 이름 · Haneul Kim",
+            "kind": "person",
+            "personID": "11111111-1111-1111-1111-111111111111",
+            "recordID": null
+          }
+        ],
+        "query": "haneul"
       }
     ]
   },

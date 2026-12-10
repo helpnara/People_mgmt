@@ -6,6 +6,8 @@ public struct SearchablePerson: Sendable, Equatable {
     public var id: UUID
     public var name: String
     public var nickname: String?
+    /// 영문 이름 (14판 · 이슈 167 · D-93).
+    public var englishName: String?
     public var organization: String?
     public var role: String?
     public var relationshipType: String?
@@ -18,10 +20,12 @@ public struct SearchablePerson: Sendable, Equatable {
 
     public init(id: UUID, name: String, nickname: String? = nil, organization: String? = nil,
                 role: String? = nil, relationshipType: String? = nil, metThrough: String? = nil,
-                firstNote: String? = nil, keyNote: String? = nil, tags: [String] = [], records: [SearchableRecord] = []) {
+                firstNote: String? = nil, keyNote: String? = nil, tags: [String] = [], records: [SearchableRecord] = [],
+                englishName: String? = nil) {
         self.id = id
         self.name = name
         self.nickname = nickname
+        self.englishName = englishName
         self.organization = organization
         self.role = role
         self.relationshipType = relationshipType
@@ -134,6 +138,7 @@ public struct SearchIndex: Sendable {
         }
         entries = people.map { person in
             let candidates: [(String?, String)] = [
+                (person.englishName, "영문 이름"),
                 (person.nickname, "별명"),
                 (person.organization, "소속"),
                 (person.role, "직무"),

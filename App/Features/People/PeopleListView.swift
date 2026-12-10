@@ -63,6 +63,11 @@ struct PeopleListView: View {
     @State private var searchedText = ""
     /// 입력 상태 한 줄 (D-31). 따로 연 문맥에서 자료가 바뀔 때만 센다 — 본문에서 세지 않는다. 모두 준비되면 nil(이슈 112).
     @State private var readinessLine: String?
+    /// 홈 `확인할 것` (이슈 163 · D-91) — 아는 사이 후보 · 같은 이름 쌍. 자료가 바뀔 때와 홈에 돌아올 때 센다(본문에서 세지 않는다).
+    @State private var homeSuggestions: [AcquaintanceSuggestionRoute.Item] = []
+    @State private var newSuggestionCount = 0
+    @State private var mergeGroupCount = 0
+    private let syncMonitor = CloudSyncMonitor.shared
     /// 최근 기록 3건 (FR-028) — 오늘까지의 기록 가운데 날짜가 늦은 것부터. 자료가 바뀔 때만 읽는다.
     @State private var recentRecords: [Record] = []
     /// 예정된 만남 (D-62) — 다가오는 만남 · 결과를 적을 만남. 규칙은 `Core.PlannedMeetings`, 자료가 바뀔 때만 읽는다.
@@ -376,8 +381,11 @@ struct PeopleListView: View {
             // 반복 약속의 다음 회차 (1.1.9 · 이슈 94 · FR-069) — 때가 된 회차마다 하나. 만들면 저장 알림으로 다시 센다.
             _ = try? RecordStore(context: context).spawnDueRepeats()
             LaunchTiming.once("입력 상태 세기 시작 (자료 판 \(dataVersion))")
-            let input = await NetworkSnapshotBuilder.readiness(container: context.container, version: dataVersion)
+            let status = await NetworkSnapshotBuilder.homeStatus(container: context.container, version: dataVersion)
             guard !Task.isCancelled else { return }
+            let input = status.readiness
+            homeSuggestions = status.suggestions
+            refreshAttention()
             // 모두 준비되면 홈에서는 접는다 (1.1.11 · 이슈 112 · 2026-11-14 사용자) — 덜 된 칸이 다시 생기면(사람이 늘어 비율이
             // 내려가는 등) 다시 보인다. 내 인맥 → 입력 상태에서는 늘 본다.
             let readiness = InputReadiness.evaluate(input)
@@ -397,6 +405,8 @@ struct PeopleListView: View {
         }
         .task { await applyArgumentsOnce() }
         .onAppear { LaunchTiming.once("목록 화면 나타남 (사람 \(fetched.count)명 읽힘)") }
+        // 후보 화면 · 같은 이름 화면에서 돌아오면 다시 센다 — 본 후보 · 다른 사람임이 바뀌었을 수 있다.
+        .onAppear { refreshAttention() }
         .onChange(of: shortcuts.pending) { _, _ in handleShortcut() }
         .onAppear(perform: handleShortcut)
     }
@@ -569,6 +579,8 @@ struct PeopleListView: View {
                 }
             }
             if !isQuerying && !isRecordSearching {
+                // 확인할 것 (이슈 163 · D-91) — 있을 때만 홈 맨 위에. 누르면 그 화면으로 바로.
+                if hasAttention { attentionSection }
                 if !sharedDrafts.isEmpty { sharedDraftSection }
                 meSection
                 if !pinnedPeople.isEmpty && !isFiltering {
@@ -918,6 +930,89 @@ struct PeopleListView: View {
     }
 
     /// **공유로 받은 초안** (1.1.9 · 이슈 101 · FR-076) — 누르면 누구와의 기록인지 고르고 기록 추가로. 밀어서 버리기(확인).
+    // MARK: 확인할 것 (이슈 163 · D-91)
+
+    /// iCloud 와 주고받지 못했을 때의 설명 — 동기화를 켠 때만.
+    private var syncFailure: String? {
+        guard CloudSync.isActive else { return nil }
+        return syncMonitor.uploadError ?? syncMonitor.downloadError ?? syncMonitor.lastError
+    }
+
+    private var hasAttention: Bool {
+        newSuggestionCount > 0 || mergeGroupCount > 0 || syncFailure != nil
+    }
+
+    /// 새 후보 수 · 같은 사람 후보 묶음 수 · 구분 표시할 사람. 자료가 바뀔 때와 홈에 돌아올 때만.
+    /// 묶음 찾기는 이름을 로마자로 바꿔 보는 계산이라 본문 밖(떼어 낸 작업)에서 센다.
+    private func refreshAttention() {
+        let seen = SeenSuggestionPairs.load()
+        newSuggestionCount = homeSuggestions.filter { !seen.contains($0.id) }.count
+        let people = fetched.filter { !$0.isGone }
+        SameNameIndex.ids = MergeCandidates.sameNameIDs(in: people)
+        let inputs = MergeCandidates.inputs(people)
+        let distinct = DistinctPairs.load()
+        Task {
+            let groups = await MergeCandidates.groups(inputs, distinct: distinct)
+            mergeGroupCount = groups.count
+        }
+    }
+
+    private var attentionSection: some View {
+        Section {
+            if newSuggestionCount > 0 {
+                let route = AcquaintanceSuggestionRoute(items: homeSuggestions)
+                let label = attentionLabel("새 아는 사이 후보", detail: "모임 · 만남에서 새로 이어진 사람들",
+                                           count: "\(newSuggestionCount)쌍", systemImage: "person.2")
+                if isWide {
+                    Button {
+                        openSection(.network(.readiness))
+                        networkPath.append(route)
+                    } label: { label }
+                    .buttonStyle(.plain)
+                } else {
+                    NavigationLink(value: route) { label }
+                }
+            }
+            if mergeGroupCount > 0 {
+                NavigationLink {
+                    MergeCandidatesView()
+                } label: {
+                    attentionLabel("같은 사람 후보", detail: "같은 사람이면 합치고, 다른 사람이면 그대로",
+                                   count: "\(mergeGroupCount)묶음", systemImage: "person.crop.rectangle.stack")
+                }
+            }
+            if let failure = syncFailure {
+                let label = attentionLabel("iCloud 동기화 실패", detail: failure, count: nil, systemImage: "exclamationmark.icloud")
+                if isWide {
+                    Button { openSection(.settings) } label: { label }
+                        .buttonStyle(.plain)
+                } else {
+                    NavigationLink(value: SettingsRoute()) { label }
+                }
+            }
+        } header: {
+            Text("확인할 것")
+                .accessibilityIdentifier("attentionSection")
+        }
+    }
+
+    private func attentionLabel(_ title: String, detail: String, count: String?, systemImage: String) -> some View {
+        Label {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.scaled(15, weight: .semibold)).foregroundStyle(Color.ink)
+                    Text(detail).font(.scaled(13)).foregroundStyle(Color.muted).readableLineLimit(1)
+                }
+                Spacer(minLength: 8)
+                if let count {
+                    Text(count).font(.scaled(15)).monospacedDigit().foregroundStyle(Color.accent)
+                }
+            }
+        } icon: {
+            Image(systemName: systemImage).foregroundStyle(Color.accent)
+        }
+    }
+
     private var sharedDraftSection: some View {
         Section {
             ForEach(sharedDrafts) { draft in
@@ -1563,9 +1658,11 @@ struct PersonRow: View {
                 .foregroundStyle(Color.ink)
             // 마지막 기록일은 소속 줄 오른쪽에 — 이름 옆 위쪽에 떠 있으면 어긋나 보였다 (1.1.12 · 이슈 113).
             // 큰 글씨에서는 소속 아래로 (D-33).
-            if person.subtitle != nil || showsLastRecord {
+            // 소속이 빈 동명이인은 처음 만난 날 · 등록한 날로 가른다 (이슈 164 ③).
+            let subtitle = person.subtitle ?? SameNameIndex.fallback(for: person)
+            if subtitle != nil || showsLastRecord {
                 AdaptiveStack {
-                    if let subtitle = person.subtitle {
+                    if let subtitle {
                         Text(subtitle)
                             .font(.scaled(14))
                             .foregroundStyle(Color.muted)

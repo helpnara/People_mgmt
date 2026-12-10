@@ -162,6 +162,11 @@ final class GoldenTests: XCTestCase {
         struct OnThisDayItem: Decodable { let id: String; let date: String }
         struct OnThisDayPick: Decodable { let id: String; let yearsAgo: Int; let sameDay: Bool; let phrase: String }
         struct OnThisDayCase: Decodable { let name: String; let items: [OnThisDayItem]; let today: String; let expected: [OnThisDayPick] }
+        struct DupPerson: Decodable { let id: UUID; let name: String; let organization: String?; let phones: [String]; let emails: [String]; let englishName: String? }
+        struct CardEnglishNameCase: Decodable { let name: String; let lines: [String]; let person: String; let expected: String? }
+        struct DupGroup: Decodable { let ids: [UUID]; let reasons: [String] }
+        struct DuplicateCase: Decodable { let name: String; let people: [DupPerson]; let distinct: [String]; let expected: [DupGroup] }
+        struct RomanizeCase: Decodable { let hangul: String; let spelling: String; let expected: Bool }
         struct RecencyPerson: Decodable { let name: String; let createdAt: Double; let lastRecordAt: Double? }
         struct RecencyCase: Decodable { let name: String; let people: [RecencyPerson]; let expected: [String] }
         struct TimelineRecord: Decodable { let id: String; let occurredAt: Double; let createdAt: Double; let minute: Int? }
@@ -179,7 +184,7 @@ final class GoldenTests: XCTestCase {
         struct Person: Decodable {
             let id: UUID; let name: String; let nickname: String?; let organization: String?
             let role: String?; let relationshipType: String?; let metThrough: String?
-            let firstNote: String?; let keyNote: String?; let tags: [String]; let records: [Record]
+            let firstNote: String?; let keyNote: String?; let tags: [String]; let records: [Record]; let englishName: String?
         }
         struct Hit: Decodable { let personID: UUID; let kind: String; let evidence: String; let recordID: UUID? }
         struct Query: Decodable { let query: String; let expected: [Hit] }
@@ -301,6 +306,9 @@ final class GoldenTests: XCTestCase {
         let searchSnippet: [SnippetCase]
         let recordSnippet: [RecordSnippetCase]
         let onThisDay: [OnThisDayCase]
+        let duplicateGroups: [DuplicateCase]
+        let romanize: [RomanizeCase]
+        let cardEnglishName: [CardEnglishNameCase]
         let timelineSort: [TimelineCase]
         let validation: [ValidationCase]
         let recordSave: [RecordSaveCase]
@@ -448,6 +456,31 @@ final class GoldenTests: XCTestCase {
             XCTAssertEqual(got.map(\.yearsAgo), c.expected.map(\.yearsAgo), "\(c.name) — 몇 년 전")
             XCTAssertEqual(got.map(\.sameDay), c.expected.map(\.sameDay), "\(c.name) — 같은 날")
             XCTAssertEqual(got.map(\.phrase), c.expected.map(\.phrase), "\(c.name) — 문구")
+        }
+    }
+
+    /// 같은 사람 후보 (이슈 166 · D-92) — 파이썬 `duplicate_groups` 와 같은 묶음 · 근거.
+    func testDuplicateGroups() throws {
+        for c in try Self.loadGolden().duplicateGroups {
+            let people = c.people.map {
+                DuplicateFinder.Person(id: $0.id, name: $0.name, organization: $0.organization, phones: $0.phones, emails: $0.emails, englishName: $0.englishName)
+            }
+            let got = DuplicateFinder.groups(people, distinct: Set(c.distinct))
+            XCTAssertEqual(got.map(\.ids), c.expected.map(\.ids), "\(c.name) — 묶음")
+            XCTAssertEqual(got.map { $0.reasons.map(\.label) }, c.expected.map(\.reasons), "\(c.name) — 근거")
+        }
+    }
+
+    /// 명함의 영문 이름 (이슈 167 · D-93) — 파이썬 `card_english_name` 과 같게.
+    func testCardEnglishName() throws {
+        for c in try Self.loadGolden().cardEnglishName {
+            XCTAssertEqual(DuplicateFinder.englishName(in: c.lines, for: c.person), c.expected, c.name)
+        }
+    }
+
+    func testRomanize() throws {
+        for c in try Self.loadGolden().romanize {
+            XCTAssertEqual(DuplicateFinder.romanizations(of: c.hangul).contains(c.spelling), c.expected, "\(c.hangul) — \(c.spelling)")
         }
     }
 
@@ -1119,7 +1152,8 @@ final class GoldenTests: XCTestCase {
                 records: p.records.map {
                     SearchableRecord(id: $0.id, displayTitle: $0.displayTitle, title: $0.title,
                                      note: $0.note, location: $0.location, tags: $0.tags)
-                })
+                },
+                englishName: p.englishName)
         }
         for q in golden.search.queries {
             let hits = SearchMatcher.hits(SearchQuery(parsing: q.query), in: people)

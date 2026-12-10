@@ -52,6 +52,9 @@ struct RecordEditView: View {
     @State private var namingTemplate = false
     @State private var templateName = ""
     @State private var templateSaved = false
+    /// 저장 뒤 아는 사이 묻기 (이슈 162) — 창이 닫히면 이 창도 닫는다.
+    @State private var tiePrompt: TiePrompt?
+    @State private var savedRecord: Record?
 
     /// `seed` — 공유 시트로 받은 초안의 메모 · 사진 (1.1.9 · 이슈 101 · FR-076). 새 기록일 때만 쓴다.
     init(mode: Mode, seed: RecordSeed? = nil, onSaved: @escaping (Record) -> Void) {
@@ -128,6 +131,10 @@ struct RecordEditView: View {
                     Button("닫기", role: .cancel) {}
                 } message: {
                     Text("\(saveError ?? "") 기기 저장 공간이 부족하지 않은지 확인한 뒤 다시 시도해 주세요. 입력한 내용은 그대로 남아 있습니다.")
+                }
+                // 저장 뒤 아는 사이 묻기 (이슈 162) — 닫히면(넣기 · 이번엔 안 함 · 끌어내림) 기록 창도 닫는다.
+                .sheet(item: $tiePrompt, onDismiss: finishSaving) { prompt in
+                    TiePromptView(pairs: prompt.pairs) { tiePrompt = nil }
                 }
         }
         .interactiveDismissDisabled(hasChanges)
@@ -627,11 +634,39 @@ struct RecordEditView: View {
                 try store.apply(draft, to: existing)
                 record = existing
             }
-            dismiss()
-            onSaved(record)
+            if let prompt = makeTiePrompt(for: record) {
+                savedRecord = record
+                tiePrompt = prompt
+            } else {
+                dismiss()
+                onSaved(record)
+            }
         } catch {
             saveError = error.localizedDescription
         }
+    }
+
+    /// 아는 사이 묻기 창이 닫힌 뒤 — 기록 창을 닫고 저장을 알린다.
+    private func finishSaving() {
+        guard let record = savedRecord else { return }
+        savedRecord = nil
+        dismiss()
+        onSaved(record)
+    }
+
+    /// 물을 쌍 (이슈 162 · D-91) — 새 기록이면 모든 쌍, 고친 기록이면 **새로 더한 사람이 낀 쌍**만.
+    /// 이미 아는 사이 · 아는 사이 후보에서 `아니요` 한 쌍 · 나는 빼고, 인원은 가리지 않는다(2026-12-10 사용자). 설정에서 끌 수 있다.
+    private func makeTiePrompt(for record: Record) -> TiePrompt? {
+        guard TieQuestion.isOn, !DemoMode.shared.isActive else { return nil }
+        var newcomers: Set<UUID>?
+        if !isCreate {
+            let added = Set(draft.participants.map(\.uuid)).subtracting(original.participants.map(\.uuid))
+            guard !added.isEmpty else { return nil }
+            newcomers = added
+        }
+        let pairs = PersonStore.unacquaintedPairs(among: draft.participants, newcomers: newcomers,
+                                                  skip: Set(DeclinedPairs.load()))
+        return pairs.isEmpty ? nil : TiePrompt(record: record, pairs: pairs)
     }
 }
 

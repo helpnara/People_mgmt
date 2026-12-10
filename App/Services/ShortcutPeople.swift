@@ -43,8 +43,14 @@ enum ShortcutPeopleIndex {
         let context = ModelContext(container)
         let people = (try? context.fetch(FetchDescriptor<Person>(predicate: #Predicate<Person> { $0.isMe == false }))) ?? []
         let sorted = NameSort.sorted(people.filter { !$0.isGone }, name: \.name, createdAt: \.createdAt)
+        // 소속이 빈 동명이인은 처음 만난 날 · 등록한 날로 가른다 (이슈 164 ③).
+        var counts: [String: Int] = [:]
+        for person in sorted { counts[PersonStore.sameNameKey(person.name), default: 0] += 1 }
         return sorted.map { person in
-            ShortcutPerson(id: person.uuid, name: person.name, detail: person.organization)
+            let organization = TextNormalization.nilIfEmpty(person.organization ?? "")
+            let twin = (counts[PersonStore.sameNameKey(person.name)] ?? 0) > 1
+            return ShortcutPerson(id: person.uuid, name: person.name,
+                                  detail: organization ?? (twin ? SameNameIndex.line(firstMet: person.firstMetDate, createdAt: person.createdAt) : nil))
         }
     }
 

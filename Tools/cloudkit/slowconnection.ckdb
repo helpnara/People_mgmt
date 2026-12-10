@@ -62,6 +62,8 @@ DEFINE SCHEMA
         CD_name_ckAsset ASSET,
         CD_nickname STRING,
         CD_nickname_ckAsset ASSET,
+        CD_englishName STRING,
+        CD_englishName_ckAsset ASSET,
         CD_photoReference STRING,
         CD_photoReference_ckAsset ASSET,
         CD_organization STRING,

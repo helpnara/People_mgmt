@@ -298,6 +298,7 @@ struct CardBatchItem: Identifiable, Equatable {
         self.suggestion = suggestion
         guard let suggestion else { return }
         if let name = suggestion.name { draft.name = String(name.prefix(Limits.name)) }
+        if let english = suggestion.englishName { draft.englishName = String(english.prefix(Limits.englishName)) }
         if let organization = suggestion.organization { draft.organization = String(organization.prefix(Limits.organization)) }
         if let role = suggestion.role { draft.role = String(role.prefix(Limits.role)) }
         draft.fill(suggestion.contact)
