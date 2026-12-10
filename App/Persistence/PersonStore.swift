@@ -159,7 +159,7 @@ struct PersonStore {
 
     /// 같은 이름을 가르는 열쇠 — **모든 공백을 지우고** 대소문자 · 조합을 무시한다 (FR-021 · 전수조사 이슈 22).
     /// `홍 길동` 과 `홍길동` 은 같은 이름이다. 동명이인 안내는 이 열쇠 하나로만 견준다.
-    static func sameNameKey(_ name: String) -> String {
+    nonisolated static func sameNameKey(_ name: String) -> String {
         NameSort.key(String(name.filter { !$0.isWhitespace }))
     }
 
@@ -413,6 +413,242 @@ struct PersonStore {
         tie.first = a
         tie.second = b
         try commit()
+    }
+
+    /// 여러 쌍을 한 번에 잇는다 (이슈 162 — 기록 저장 뒤 *서로 아는 사이로 넣을까요?*). 이미 이어진 쌍 · 나 · 지운 사람은 건너뛴다.
+    /// 하나라도 저장에 실패하면 모두 버린다(`commit`). 이은 쌍의 수를 돌려준다.
+    @discardableResult
+    func link(pairs: [(Person, Person)]) throws -> Int {
+        var made = 0
+        var done = Set<String>()
+        for (a, b) in pairs {
+            guard a !== b, !a.isMe, !b.isMe, !a.isGone, !b.isGone else { continue }
+            guard done.insert(AcquaintanceSuggestions.pairKey(a.uuid, b.uuid)).inserted else { continue }
+            let already = (a.tiesAsFirst ?? []).contains { $0.second === b } || (a.tiesAsSecond ?? []).contains { $0.first === b }
+            guard !already else { continue }
+            let tie = Tie()
+            context.insert(tie)
+            tie.first = a
+            tie.second = b
+            made += 1
+        }
+        guard made > 0 else { return 0 }
+        try commit()
+        return made
+    }
+
+    /// 기록의 함께한 사람 가운데 **아직 서로 아는 사이가 아닌 쌍** (이슈 162). `newcomers` 가 있으면 그 사람이 낀 쌍만
+    /// (고친 기록에 사람이 더해졌을 때). `skip` 은 다시 묻지 않을 쌍 열쇠(후보 화면의 `아니요`). 이름 순.
+    static func unacquaintedPairs(among participants: [Person], newcomers: Set<UUID>? = nil,
+                                  skip: Set<String> = []) -> [(Person, Person)] {
+        var seen = Set<UUID>()
+        let people = NameSort.sorted(participants.filter { !$0.isGone && !$0.isMe && seen.insert($0.uuid).inserted },
+                                     name: \.name, createdAt: \.createdAt)
+        var pairs: [(Person, Person)] = []
+        for i in people.indices {
+            let known = Set(people[i].acquaintances.map(\.uuid))
+            for j in people.indices where j > i {
+                let a = people[i], b = people[j]
+                if let newcomers, !newcomers.contains(a.uuid) && !newcomers.contains(b.uuid) { continue }
+                guard !known.contains(b.uuid), !skip.contains(AcquaintanceSuggestions.pairKey(a.uuid, b.uuid)) else { continue }
+                pairs.append((a, b))
+            }
+        }
+        return pairs
+    }
+
+    // MARK: 합치기 (이슈 164 · D-91)
+
+    /// 합치기 확인 창에 보여 줄 것 — 옮겨 갈 기록 · 아는 사이 수와 채워질 칸 · 이어 붙일 칸 이름.
+    struct MergeSummary {
+        let records: Int
+        let ties: Int
+        let filled: [String]
+        let appended: [String]
+    }
+
+    /// `removed` 를 `kept` 에 합치면 무엇이 옮겨 가는가. **남길 사람 값이 먼저, 빈 칸만 채운다** (2026-12-10 사용자).
+    func mergeSummary(removing removed: Person, into kept: Person) -> MergeSummary {
+        let records = (removed.records ?? []).filter { record in
+            !record.isGone && !(record.participants ?? []).contains { $0 === kept }
+        }.count
+        let keptKnown = Set(kept.acquaintances.map(\.uuid))
+        let ties = removed.acquaintances.filter { $0 !== kept && !$0.isMe && !keptKnown.contains($0.uuid) }.count
+        func empty(_ value: String?) -> Bool { (value ?? "").isEmpty }
+        var filled: [String] = []
+        let checks: [(String, Bool)] = [
+            ("별명", empty(kept.nickname) && !empty(removed.nickname)),
+            ("소속", empty(kept.organization) && !empty(removed.organization)),
+            ("직무", empty(kept.role) && !empty(removed.role)),
+            ("관계 유형", empty(kept.relationshipType) && !empty(removed.relationshipType)),
+            ("알게 된 경로", empty(kept.metThrough) && !empty(removed.metThrough)),
+            ("처음 만난 날", kept.firstMetDate == nil && removed.firstMetDate != nil),
+            ("생일", kept.birthMonth == nil && removed.birthMonth != nil),
+            ("휴대전화", empty(kept.mobilePhone) && !empty(removed.mobilePhone)),
+            ("사무실 전화", empty(kept.officePhone) && !empty(removed.officePhone)),
+            ("팩스", empty(kept.faxNumber) && !empty(removed.faxNumber)),
+            ("메일", empty(kept.email) && !empty(removed.email)),
+            ("사진", kept.photo == nil && removed.photo != nil),
+            ("명함", kept.businessCard == nil && removed.businessCard != nil),
+        ]
+        for (label, yes) in checks where yes { filled.append(label) }
+        var appended: [String] = []
+        if Self.joinedNote(kept.keyNote, removed.keyNote) != kept.keyNote && !empty(kept.keyNote) { appended.append("기억할 것") }
+        if Self.joinedNote(kept.firstNote, removed.firstNote) != kept.firstNote && !empty(kept.firstNote) { appended.append("첫 인연 메모") }
+        if !Self.extraContacts(kept: kept, removed: removed).isEmpty || (!empty(kept.contactNote) && !empty(removed.contactNote)
+            && kept.contactNote != removed.contactNote) {
+            appended.append("기타 연락")
+        }
+        return MergeSummary(records: records, ties: ties, filled: filled, appended: appended)
+    }
+
+    /// 두 글을 잇는다 — 하나가 비었거나 같으면 그대로, 다르면 줄을 바꿔 붙인다.
+    static func joinedNote(_ mine: String?, _ theirs: String?) -> String? {
+        let a = TextNormalization.nilIfEmpty(mine ?? ""), b = TextNormalization.nilIfEmpty(theirs ?? "")
+        guard let b else { return a }
+        guard let a else { return b }
+        if a == b || a.contains(b) { return a }
+        return a + "\n" + b
+    }
+
+    /// 남길 사람에게 이미 다른 값이 있는 번호 · 메일 — `기타 연락` 에 한 줄씩 붙인다(잃지 않게).
+    static func extraContacts(kept: Person, removed: Person) -> [String] {
+        func digits(_ value: String?) -> String { (value ?? "").filter(\.isNumber) }
+        var lines: [String] = []
+        let phones: [(String, String?, String?)] = [
+            ("휴대전화", kept.mobilePhone, removed.mobilePhone),
+            ("사무실", kept.officePhone, removed.officePhone),
+            ("팩스", kept.faxNumber, removed.faxNumber),
+        ]
+        for (label, mine, theirs) in phones {
+            guard let theirs, !theirs.isEmpty, !(mine ?? "").isEmpty, digits(mine) != digits(theirs) else { continue }
+            lines.append("\(label) \(theirs)")
+        }
+        if let theirs = removed.email, !theirs.isEmpty, let mine = kept.email, !mine.isEmpty,
+           mine.lowercased() != theirs.lowercased() {
+            lines.append("메일 \(theirs)")
+        }
+        return lines
+    }
+
+    /// `removed` 를 `kept` 에 합치고 `removed` 를 지운다 (이슈 164 · D-91). **되돌릴 수 없다** — 화면이 확인을 받은 뒤 부른다.
+    ///
+    /// 기록 참여 · 아는 사이 · 소개 관계 · 기념일 · 다음에 이야기할 것은 옮긴다. 칸은 남길 사람 값이 먼저이고 빈 칸만 채운다.
+    /// 기억할 것 · 첫 인연 메모 · 기타 연락은 이어 붙이고, 이미 다른 번호 · 메일은 기타 연락에 한 줄로 남긴다. 태그는 합친다.
+    /// 틀(`RecordTemplate`)의 함께한 사람 · 고쳐 둔 모임 이름의 사람 열쇠도 바꾼다. 나는 합치지 않는다.
+    func merge(_ removed: Person, into kept: Person) throws {
+        guard removed !== kept, !removed.isMe, !kept.isMe, !removed.isGone, !kept.isGone else { return }
+        // 실패하면 되돌릴 것 — `rollback()` 은 이미 있던 객체의 바뀐 칸을 되돌리지 않는다 (빌드 12 교훈).
+        let before = PersonDraft(person: kept)
+        let keptState = (updatedAt: kept.updatedAt, createdAt: kept.createdAt, pinned: kept.isPinned,
+                         introducedBy: kept.introducedBy, cadence: kept.contactCadenceMonths)
+        let movedRecords = (removed.records ?? []).filter { !$0.isGone }
+        let recordState = movedRecords.map { ($0, $0.participants ?? []) }
+
+        // 기록 — 지울 사람을 빼고 남길 사람을 넣는다(이미 있으면 한 번).
+        for record in movedRecords {
+            var list = (record.participants ?? []).filter { $0 !== removed }
+            if !list.contains(where: { $0 === kept }) { list.append(kept) }
+            record.participants = list
+        }
+
+        // 아는 사이 — 겹치거나 서로 잇던 줄은 지우고, 나머지는 남길 사람으로 옮긴다.
+        var known = Set(kept.acquaintances.map(\.uuid))
+        for tie in (removed.tiesAsFirst ?? []) + (removed.tiesAsSecond ?? []) where !tie.isGone {
+            let other = tie.first === removed ? tie.second : tie.first
+            guard let other, !other.isGone, other !== kept, !other.isMe, known.insert(other.uuid).inserted else {
+                context.delete(tie)
+                continue
+            }
+            if tie.first === removed { tie.first = kept } else { tie.second = kept }
+        }
+
+        // 소개 — 지울 사람이 소개한 사람은 남길 사람이 소개한 것으로. 남길 사람의 소개자가 비면 지울 사람의 것을.
+        for child in removed.introduced ?? [] where !child.isGone {
+            child.introducedBy = child === kept ? nil : kept
+        }
+        if kept.introducedBy == nil, let theirs = removed.introducedBy, theirs !== kept, !theirs.isGone {
+            kept.introducedBy = theirs
+        }
+
+        // 칸 — 남길 사람 값이 먼저, 빈 칸만 채운다.
+        func fillEmpty(_ mine: inout String?, _ theirs: String?) {
+            if (mine ?? "").isEmpty, let theirs, !theirs.isEmpty { mine = theirs }
+        }
+        let extras = Self.extraContacts(kept: kept, removed: removed)
+        fillEmpty(&kept.nickname, removed.nickname)
+        fillEmpty(&kept.organization, removed.organization)
+        fillEmpty(&kept.role, removed.role)
+        fillEmpty(&kept.relationshipType, removed.relationshipType)
+        fillEmpty(&kept.metThrough, removed.metThrough)
+        fillEmpty(&kept.mobilePhone, removed.mobilePhone)
+        fillEmpty(&kept.officePhone, removed.officePhone)
+        fillEmpty(&kept.faxNumber, removed.faxNumber)
+        fillEmpty(&kept.email, removed.email)
+        if kept.firstMetDate == nil, let date = removed.firstMetDate {
+            kept.firstMetDate = date
+            kept.firstMetPrecision = removed.firstMetPrecision
+        }
+        if kept.birthMonth == nil, let month = removed.birthMonth, let day = removed.birthDay {
+            kept.birthMonth = month
+            kept.birthDay = day
+            kept.birthYear = removed.birthYear
+            kept.muteBirthdayReminder = removed.muteBirthdayReminder
+        }
+        if kept.photo == nil, let photo = removed.photo { kept.photo = photo }
+        if kept.businessCard == nil, let card = removed.businessCard { kept.businessCard = card }
+        if kept.contactCadenceMonths == nil { kept.contactCadenceMonths = removed.contactCadenceMonths }
+        kept.isPinned = kept.isPinned || removed.isPinned
+        kept.keyNote = Self.joinedNote(kept.keyNote, removed.keyNote).map { String($0.prefix(Limits.keyNote)) }
+        kept.firstNote = Self.joinedNote(kept.firstNote, removed.firstNote).map { String($0.prefix(Limits.firstNote)) }
+        var note = Self.joinedNote(kept.contactNote, removed.contactNote)
+        for line in extras { note = Self.joinedNote(note, line) }
+        kept.contactNote = note.map { String($0.prefix(Limits.contactNote)) }
+        kept.tags = TagNormalizer.normalizeList(kept.tags + removed.tags)
+        kept.createdAt = min(kept.createdAt, removed.createdAt)
+
+        // 기념일 · 다음에 이야기할 것 — 옮긴다. 같은 이름 · 같은 날의 기념일은 하나만.
+        var position = kept.sortedSpecialDays.count
+        let keptDays = Set(kept.sortedSpecialDays.map { "\($0.label)|\($0.month)|\($0.day)" })
+        for special in removed.sortedSpecialDays {
+            if keptDays.contains("\(special.label)|\(special.month)|\(special.day)") {
+                context.delete(special)
+            } else {
+                special.person = kept
+                special.position = position
+                position += 1
+            }
+        }
+        for item in removed.talkItems ?? [] where !item.isGone { item.person = kept }
+
+        // 사람 열쇠를 들고 있는 것 — 틀의 함께한 사람 · 고쳐 둔 모임 이름.
+        let oldKey = removed.uuid.uuidString, newKey = kept.uuid.uuidString
+        for template in (try? context.fetch(FetchDescriptor<RecordTemplate>())) ?? [] where template.participantIDs.contains(oldKey) {
+            var ids: [String] = []
+            for id in template.participantIDs.map({ $0 == oldKey ? newKey : $0 }) where !ids.contains(id) { ids.append(id) }
+            template.participantIDs = ids
+        }
+        for label in (try? context.fetch(FetchDescriptor<CommunityLabel>())) ?? [] where label.memberIDs.contains(oldKey) {
+            var ids: [String] = []
+            for id in label.memberIDs.map({ $0 == oldKey ? newKey : $0 }) where !ids.contains(id) { ids.append(id) }
+            label.memberIDs = ids
+        }
+
+        kept.updatedAt = Date()
+        context.delete(removed)
+        do {
+            try commit()
+        } catch {
+            // 지운 것 · 넣은 것은 `rollback()` 이 되돌렸다. 바꾼 칸 · 참여자는 여기서 되돌린다.
+            for (record, participants) in recordState where !record.isGone { record.participants = participants }
+            fill(kept, from: before)
+            kept.updatedAt = keptState.updatedAt
+            kept.createdAt = keptState.createdAt
+            kept.isPinned = keptState.pinned
+            kept.introducedBy = keptState.introducedBy
+            kept.contactCadenceMonths = keptState.cadence
+            throw error
+        }
     }
 
     private func clipped(_ text: String, _ limit: Int) -> String? {

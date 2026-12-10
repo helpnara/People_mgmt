@@ -140,17 +140,32 @@ enum NetworkSnapshotBuilder {
     /// 지금 도는 입력 상태 세기 — 같은 저장소 · 같은 자료 판이면 새로 세지 않고 이것을 기다린다.
     /// 목록 화면이 처음 뜰 때 두 번 불려 5초짜리(사람 5,000 · 기록 50,000)를 두 번 셌다 (기준 5 · 실행 80).
     /// 따로 연 문맥의 셈은 취소해도 끝까지 돌므로, 겹치지 않게 하는 것이 유일한 절약이다.
-    @MainActor private static var readinessInFlight: (key: ObjectIdentifier, version: Int, task: Task<ReadinessInput, Never>)?
+    @MainActor private static var readinessInFlight: (key: ObjectIdentifier, version: Int, task: Task<HomeStatus, Never>)?
+
+    /// 홈이 한 번에 받는 것 — 입력 상태와 아는 사이 후보 (이슈 163).
+    struct HomeStatus: Sendable {
+        let readiness: ReadinessInput
+        let suggestions: [AcquaintanceSuggestionRoute.Item]
+    }
 
     /// 목록 맨 위 한 줄 요약용 — 자리 잡기 · 모임 찾기를 건너뛴다 (D-31). `version` 은 부르는 쪽의 자료 판.
     @MainActor
     static func readiness(container: ModelContainer, version: Int, now: Date = Date()) async -> ReadinessInput {
+        await homeStatus(container: container, version: version, now: now).readiness
+    }
+
+    /// 목록 맨 위 — 입력 상태 한 줄과 `확인할 것` 의 아는 사이 후보 (이슈 163). 자리 잡기 · 모임 찾기를 건너뛴다.
+    @MainActor
+    static func homeStatus(container: ModelContainer, version: Int, now: Date = Date()) async -> HomeStatus {
         let key = ObjectIdentifier(container)
         if let running = readinessInFlight, running.key == key, running.version == version {
             return await running.task.value
         }
         let task = Task.detached(priority: .utility) {
-            LaunchTiming.measure("입력 상태 세기") { make(container: container, now: now, includesGraph: false).readiness }
+            LaunchTiming.measure("입력 상태 세기") {
+                let snapshot = make(container: container, now: now, includesGraph: false)
+                return HomeStatus(readiness: snapshot.readiness, suggestions: snapshot.suggestions)
+            }
         }
         readinessInFlight = (key, version, task)
         let value = await task.value
@@ -259,7 +274,11 @@ enum NetworkSnapshotBuilder {
                                        edges: edges, positions: [])
         snapshot.readiness = readiness
         snapshot.gaps = gaps
-        guard includesGraph else { return snapshot }
+        guard includesGraph else {
+            // 홈 `확인할 것` 의 아는 사이 후보 (이슈 163) — 후보만 센다. 자리 잡기 · 모임 찾기 · 시점은 건너뛴다.
+            snapshot.suggestions = suggestionItems(people: graphPeople, edges: edges, declined: DeclinedPairs.load())
+            return snapshot
+        }
 
         // **넷을 함께 센다 (D-47).** 아는 사이 후보 · 자리 잡기 · 모임 찾기 · 시점은 서로 기대지 않는다 — 차례로 세면 넷의 합이고
         // 함께 세면 가장 긴 것 하나다. 저장소 객체(`others`)는 여기 들어오기 전에 값으로 바꿔 둔다(문맥은 한 스레드에서만 쓴다).
@@ -300,14 +319,7 @@ enum NetworkSnapshotBuilder {
             let begun = Date()
             switch job {
             case 0:
-                parts.suggestions = AcquaintanceSuggestions.suggest(people: graphPeople, edges: edges, declined: declined)
-                    .map { suggestion in
-                        AcquaintanceSuggestionRoute.Item(a: suggestion.a, b: suggestion.b,
-                                                         aName: nameOf[suggestion.a] ?? "", bName: nameOf[suggestion.b] ?? "",
-                                                         evidence: AcquaintanceSuggestionRoute.evidence(
-                                                            together: suggestion.together,
-                                                            introducer: suggestion.introducer.flatMap { nameOf[$0] }))
-                    }
+                parts.suggestions = suggestionItems(people: graphPeople, edges: edges, declined: declined, nameOf: nameOf)
                 LaunchTiming.log("  인맥 · 아는 사이 후보 \(parts.suggestions.count)쌍", since: begun)
             case 1:
                 (parts.communities, parts.status) = findCommunities(people: people, strong: strong, index: indexOf,
@@ -339,6 +351,19 @@ enum NetworkSnapshotBuilder {
         result.timeline = timeline
         result.suggestions = parts.suggestions
         return result
+    }
+
+    /// 아는 사이 후보를 이름 · 근거까지 붙인 줄로 (빌드 16 · 이슈 163) — 인맥 화면과 홈 `확인할 것` 이 같은 셈을 쓴다.
+    static func suggestionItems(people: [GraphPerson], edges: [GraphEdge], declined: [String],
+                                            nameOf given: [UUID: String]? = nil) -> [AcquaintanceSuggestionRoute.Item] {
+        let nameOf = given ?? Dictionary(people.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        return AcquaintanceSuggestions.suggest(people: people, edges: edges, declined: declined).map { suggestion in
+            AcquaintanceSuggestionRoute.Item(a: suggestion.a, b: suggestion.b,
+                                             aName: nameOf[suggestion.a] ?? "", bName: nameOf[suggestion.b] ?? "",
+                                             evidence: AcquaintanceSuggestionRoute.evidence(
+                                                together: suggestion.together,
+                                                introducer: suggestion.introducer.flatMap { nameOf[$0] }))
+        }
     }
 
     /// 해 끝마다 지난 시점의 관계도를 센다 (D-32 · D-59 — 2026-10-28 사용자: 분기별로는 큰 의미가 없어 해마다로).

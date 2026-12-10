@@ -54,6 +54,9 @@ struct PersonEditView: View {
     @State private var candidates: [Person] = []
     @State private var nameIndex: [String: [Person]] = [:]
     @State private var duplicates: [Person] = []
+    /// 번호 · 메일이 같은 사람 (이슈 164 ④) — 이름이 달라도 같은 사람일 수 있다. 안내만 한다.
+    @State private var contactIndex: [String: [Person]] = [:]
+    @State private var contactTwins: [Person] = []
     /// 태그 칸에 치던 글자 — 저장할 때 태그로 넣는다 (이슈 19).
     @State private var pendingTag = ""
     /// 태그 자동완성 (FR-026) — 화면이 열릴 때 주 스레드 밖에서 한 번 만든다.
@@ -238,7 +241,9 @@ struct PersonEditView: View {
         .onChange(of: draft.name) { _, name in
             if !name.isEmpty { nameEverTyped = true }
             refreshDuplicates()
+            refreshContactTwins()
         }
+        .onChange(of: "\(draft.mobilePhone)|\(draft.officePhone)|\(draft.email)") { _, _ in refreshContactTwins() }
     }
 
     // MARK: - 구역
@@ -476,6 +481,11 @@ struct PersonEditView: View {
                     .font(.scaled(13))
                     .foregroundStyle(Color.muted)
             }
+            if !isMe && !contactTwins.isEmpty {
+                Label(contactTwinText, systemImage: "person.2")
+                    .font(.scaled(13))
+                    .foregroundStyle(Color.muted)
+            }
             // 별명 (FR-041) — 모델 · 검색 · 상세는 이미 받는다. 입력 칸만 없었다 (전수조사 이슈 23).
             TextField("별명 (선택)", text: $draft.nickname)
                 .limited($draft.nickname, to: Limits.nickname)
@@ -616,6 +626,16 @@ struct PersonEditView: View {
         }
     }
 
+    private var contactTwinText: String {
+        let shown = contactTwins.prefix(2).map { person -> String in
+            if let subtitle = person.subtitle { return "\(person.name) (\(subtitle))" }
+            return person.name
+        }
+        var text = "번호나 메일이 같은 사람이 있습니다: \(shown.joined(separator: ", "))"
+        if contactTwins.count > 2 { text += " 외" }
+        return text + ". 같은 사람일 수 있습니다."
+    }
+
     private var duplicateText: String {
         let shown = duplicates.prefix(2).map { person -> String in
             if let subtitle = person.subtitle { return "\(person.name) (\(subtitle))" }
@@ -694,7 +714,40 @@ struct PersonEditView: View {
         var index: [String: [Person]] = [:]
         for person in others { index[PersonStore.sameNameKey(person.name), default: []].append(person) }
         nameIndex = index
+        var contacts: [String: [Person]] = [:]
+        for person in others {
+            for key in Self.contactKeys(mobile: person.mobilePhone, office: person.officePhone, email: person.email) {
+                contacts[key, default: []].append(person)
+            }
+        }
+        contactIndex = contacts
         refreshDuplicates()
+        refreshContactTwins()
+    }
+
+    /// 번호는 숫자만(8자리 넘게 — 지역번호 없는 짧은 번호로 엮지 않게), 메일은 소문자로.
+    static func contactKeys(mobile: String?, office: String?, email: String?) -> [String] {
+        var keys: [String] = []
+        for phone in [mobile, office] {
+            let digits = (phone ?? "").filter(\.isNumber)
+            if digits.count >= 8 { keys.append("p:" + digits) }
+        }
+        let mail = (email ?? "").trimmingCharacters(in: .whitespaces).lowercased()
+        if mail.contains("@") { keys.append("e:" + mail) }
+        return keys
+    }
+
+    /// 번호 · 메일이 같은 사람 (이슈 164 ④). 같은 이름 안내에 이미 나온 사람은 뺀다.
+    private func refreshContactTwins() {
+        guard !isMe else { contactTwins = []; return }
+        var seen = Set(duplicates.map(\.uuid))
+        var found: [Person] = []
+        for key in Self.contactKeys(mobile: draft.mobilePhone, office: draft.officePhone, email: draft.email) {
+            for person in contactIndex[key] ?? [] where !person.isGone && seen.insert(person.uuid).inserted {
+                found.append(person)
+            }
+        }
+        contactTwins = found
     }
 
     /// 동명이인 (FR-021). 안내만 하고 막지 않는다. 이름이 바뀔 때만 사전에서 찾는다.

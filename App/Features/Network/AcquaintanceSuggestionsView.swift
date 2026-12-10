@@ -41,6 +41,25 @@ enum DeclinedPairs {
     }
 }
 
+/// 아는 사이 후보 화면에서 **본** 쌍 (이슈 163) — 홈 `확인할 것` 은 이것에 없는 쌍만 `새` 로 센다. 이 기기에만 둔다.
+enum SeenSuggestionPairs {
+    private static let key = "seenAcquaintancePairs"
+    /// 너무 쌓이지 않게 — 오래된 것부터 버린다.
+    private static let limit = 5_000
+
+    static func load() -> Set<String> {
+        Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
+    }
+
+    static func add(_ ids: [String]) {
+        var stored = UserDefaults.standard.stringArray(forKey: key) ?? []
+        let known = Set(stored)
+        stored.append(contentsOf: ids.filter { !known.contains($0) })
+        if stored.count > limit { stored.removeFirst(stored.count - limit) }
+        UserDefaults.standard.set(stored, forKey: key)
+    }
+}
+
 /// **아는 사이 후보** — 같은 기록에 함께 나온 사람 · 같은 사람이 소개한 사람끼리 "아는 사이로 이을까요?".
 ///
 /// 자동으로 잇지 않는다. `잇기` 를 누른 쌍만 잇고, `아니요` 한 쌍은 다시 묻지 않는다. 누가 더 가까운지 점수를 보이지 않는다.
@@ -65,6 +84,8 @@ struct AcquaintanceSuggestionsView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Color.ground)
+        // 본 쌍으로 적어 둔다 (이슈 163) — 홈 `확인할 것` 의 새 후보에서 빠진다.
+        .onAppear { SeenSuggestionPairs.add(route.items.map(\.id)) }
         .navigationTitle("아는 사이 후보")
         .navigationBarTitleDisplayMode(.inline)
         .alert("잇지 못했습니다", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {

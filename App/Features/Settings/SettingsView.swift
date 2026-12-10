@@ -49,6 +49,8 @@ struct SettingsView: View {
     @AppStorage(CloudSync.enabledKey) private var syncWanted = true
     /// 앱 잠금 (FR-029 · D-51 — 기본 꺼짐).
     @AppStorage(AppLock.enabledKey) private var lockEnabled = false
+    /// 기록 저장 뒤 아는 사이 묻기 (이슈 162 · D-91) — 기본 켬.
+    @AppStorage(TieQuestion.key) private var askTies = true
     /// 이 기기의 확인 방법 이름 — 화면을 열 때 한 번.
     @State private var lockMethod = AppLock.methodName()
     /// CI 스크린샷 — 태그 관리 · 상세 화면 칸 · 관계 유형 선택지를 연다 (`-openTags` · `-openDetailLayout` · `-openChoices`).
@@ -158,6 +160,15 @@ struct SettingsView: View {
                 Text("태그")
             } footer: {
                 Text("태그 이름을 바꾸거나 두 태그를 하나로 합칩니다. 사람과 기록에 붙은 태그가 함께 바뀝니다.")
+            }
+
+            // 기록 저장 뒤 아는 사이 묻기 (이슈 162 · D-91).
+            Section {
+                Toggle("저장할 때 아는 사이 묻기", isOn: $askTies)
+            } header: {
+                Text("기록")
+            } footer: {
+                FootnoteText("함께한 사람 가운데 아직 서로 아는 사이가 아닌 쌍이 있으면 기록을 저장한 뒤 넣을지 묻습니다. 꺼도 아는 사이 후보에서 넣을 수 있습니다.")
             }
 
             // 사람 상세의 칸 차례 · 보이기 (D-56).
