@@ -28,7 +28,7 @@
 | 심사 제출 주기 | **1주일에 한 번 정도** — 크리티컬한 것만 바로(`CLAUDE.md` §4-1) |
 | 스키마 | SwiftData **14판**(영문 이름 칸 · 1.1.20) · CloudKit Production 배포 끝(2026-12-10 사용자) |
 | 개발 도구 | Xcode 27.1 · iOS 27.1 SDK · Swift 6.4 · 최소 iOS 17 · GitHub 러너 `xcode-27` · GitHub 은 `gh api`(REST)로만 |
-| `main` | 1.1.18 제출 때 병합 `f23c06d0` (App Store 판과 같은 코드) |
+| `main` | 1.1.19 제출 때 병합 `0994f9e8` (App Store 판과 같은 코드) |
 | 열린 이슈 | **126** · **132** 🔵 — 둘 다 CI 쪽(스크린샷 `40-wipe-confirm` 에 확인 창이 없음 · 화면 이동 시험 하나가 아이폰에서 되풀이해 시간 초과). 앱 기능은 정상. 자세한 것은 `docs/08-feedback.md` 맨 위 표 |
 
 ---
