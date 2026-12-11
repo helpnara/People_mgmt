@@ -43,9 +43,12 @@ struct RootView: View {
                 guard StoreAccess.isReadable(phase) else { return }
                 let container = context.container
                 Task {
-                    await ReminderScheduler.refresh(container: container)
-                    // 날이 바뀌었을 수 있다 — 위젯의 `오늘` · `내일` 도 새로 (이슈 100).
-                    await WidgetBridge.refresh(container: container)
+                    // 도중에 뒤로 가도 저장소를 쥔 채 멈추지 않게 (이슈 172).
+                    await BackgroundGrace.run("refresh") {
+                        await ReminderScheduler.refresh(container: container)
+                        // 날이 바뀌었을 수 있다 — 위젯의 `오늘` · `내일` 도 새로 (이슈 100).
+                        await WidgetBridge.refresh(container: container)
+                    }
                 }
             }
     }

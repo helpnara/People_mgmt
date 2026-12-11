@@ -19,7 +19,11 @@ enum PersonPhoto {
 @MainActor
 final class PhotoThumbnails {
     static let shared = PhotoThumbnails()
-    private let cache = NSCache<NSString, UIImage>()
+    private let cache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 400  // 이슈 174 — 끝없이 쌓이지 않게(메모리가 모자라면 시스템도 비운다).
+        return cache
+    }()
     /// 사진이 없다고 알아 둔 열쇠 — 다시 읽지 않게.
     private var empty = Set<String>()
 
@@ -31,11 +35,34 @@ final class PhotoThumbnails {
     func load(_ key: String, data: Data?, pixel: CGFloat) -> UIImage? {
         if let image = cached(key) { return image }
         guard let data, let image = CardImaging.thumbnail(data, maxPixel: pixel).map({ UIImage(cgImage: $0) }) else {
-            empty.insert(key)
+            markEmpty(key)
             return nil
         }
         cache.setObject(image, forKey: key as NSString)
         return image
+    }
+
+    /// `load` 와 같지만 줄이는 일을 **주 스레드 밖**에서 (이슈 173) — 목록을 빨리 넘길 때 줄마다 멈추지 않게.
+    func loadAsync(_ key: String, data: Data?, pixel: CGFloat) async -> UIImage? {
+        if let image = cached(key) { return image }
+        guard let data else {
+            markEmpty(key)
+            return nil
+        }
+        let image = await Task.detached(priority: .userInitiated) {
+            CardImaging.thumbnail(data, maxPixel: pixel).map { UIImage(cgImage: $0) }
+        }.value
+        guard let image else {
+            markEmpty(key)
+            return nil
+        }
+        cache.setObject(image, forKey: key as NSString)
+        return image
+    }
+
+    private func markEmpty(_ key: String) {
+        if empty.count > 5_000 { empty.removeAll() }  // 이슈 174 — 고칠 때마다 새 열쇠라 쌓인다.
+        empty.insert(key)
     }
 }
 
@@ -65,7 +92,9 @@ struct PersonAvatar: View {
                         image = nil
                         return
                     }
-                    image = PhotoThumbnails.shared.load(key, data: person.photo, pixel: Font.scaledLength(size) * 3)
+                    let loaded = await PhotoThumbnails.shared.loadAsync(key, data: person.photo, pixel: Font.scaledLength(size) * 3)
+                    guard !Task.isCancelled else { return }
+                    image = loaded
                 }
         }
     }

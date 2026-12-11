@@ -127,7 +127,11 @@ struct RecordRowThumbnail: View {
                 image = nil
                 return
             }
-            image = RecordPhotos.thumbnail(of: first, pixel: Font.scaledLength(side) * 3)
+            // 줄이는 일은 주 스레드 밖에서 (이슈 173).
+            let key = "record-photo-\(first.uuid.uuidString)-\(Int(Font.scaledLength(side) * 3))"
+            let loaded = await PhotoThumbnails.shared.loadAsync(key, data: first.data, pixel: Font.scaledLength(side) * 3)
+            guard !Task.isCancelled else { return }
+            image = loaded
         }
     }
 }

@@ -43,7 +43,8 @@ struct TiePromptView: View {
                 Section {
                     ForEach(pairs.indices, id: \.self) { index in
                         Toggle(isOn: binding(index)) {
-                            Text("\(pairs[index].0.name) · \(pairs[index].1.name)")
+                            // 지운 사람은 읽지 않는다 (이슈 171) — 잇기(`link(pairs:)`)도 지운 쌍은 건너뛴다.
+                            Text(pairs[index].0.isGone || pairs[index].1.isGone ? "지워진 사람" : "\(pairs[index].0.name) · \(pairs[index].1.name)")
                                 .font(.scaled(16))
                                 .foregroundStyle(Color.ink)
                         }

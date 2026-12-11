@@ -10,7 +10,7 @@ enum DistinctPairs {
         Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
     }
 
-    /// 묶음의 모든 쌍을 `다른 사람임` 으로 (이슈 165 — `모두 다른 사람`).
+    /// 묶음의 모든 쌍을 `다른 사람임` 으로 (이슈 165 — `모두 다른 사람`). 너무 쌓이지 않게 오래된 것부터 버린다(이슈 174).
     static func add(all ids: [UUID]) {
         var stored = UserDefaults.standard.stringArray(forKey: key) ?? []
         var known = Set(stored)
@@ -20,8 +20,10 @@ enum DistinctPairs {
                 if known.insert(pair).inserted { stored.append(pair) }
             }
         }
-        UserDefaults.standard.set(stored, forKey: key)
+        PairMemory.save(stored, forKey: key)
     }
+
+    static var storageKey: String { key }
 }
 
 /// **같은 사람 후보** (이슈 165 · 166 · D-92) — 앱의 사람을 Core 의 `DuplicateFinder` 에 넘겨 묶음으로 받는다.
@@ -199,12 +201,6 @@ extension PersonStore {
         return MergePlan(records: recordIDs.count, ties: newTies.count, rows: rows, appended: appended)
     }
 
-    /// 여러 사람을 차례로 합친다. 하나가 실패하면 거기서 멈춘다(앞의 것은 합쳐진 채) — 화면이 알린다.
-    func merge(_ others: [Person], into kept: Person) throws {
-        for other in others where other !== kept && !other.isGone {
-            try merge(other, into: kept)
-        }
-    }
 }
 
 // MARK: - 1단계 · 남길 사람 고르기

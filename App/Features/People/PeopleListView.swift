@@ -43,7 +43,8 @@ struct PeopleListView: View {
     @State private var searchText = ""
     /// 목록 정렬 (FR-027). 기기 편의라 UserDefaults.
     @AppStorage("people.sort") private var sortOption: PeopleSortOption = .name
-    @State private var showingAdd = false
+    /// 사람 추가 창 — 명함 찍기로 열지를 창의 값으로 함께 (이슈 170 · `명함 찍기` 단축어가 그냥 추가로 열리던 것).
+    @State private var addSheet: AddPersonSheet?
     @State private var addingMe = false
     @State private var pendingDelete: Person?
     @State private var errorMessage: String?
@@ -117,12 +118,12 @@ struct PeopleListView: View {
     // 단축어 (빌드 16) — 사람 추가 · 기록 추가 · 명함 찍기.
     @ObservedObject private var shortcuts = ShortcutRequests.shared
     /// 사람 추가를 열자마자 명함 촬영을 띄운다.
-    @State private var scanOnAdd = false
-    @State private var pickingRecordPerson = false
+    /// 누구와의 기록인지 고르는 창 — 고를 사람 목록을 창의 값으로 (이슈 170).
+    @State private var recordPickSheet: RecordPickSheet?
     /// 고를 사람 — 고르기 창을 열 때 한 번 정렬한다 (본문에서 정렬하지 않는다).
-    @State private var recordCandidates: [Person] = []
     @State private var recordPick: Person?
-    @State private var recordAnchor: Person?
+    /// 기록 쓰기 창 — 공유 초안의 글 · 사진과 초안을 창의 값으로 (이슈 170).
+    @State private var recordAnchor: RecordStart?
     /// 나에서 보통 사람으로 바꾼 이름 (iCloud 동기화 · D-43) — 한 번 알린다.
     @State private var demotedMe: [String] = UserDefaults.standard.stringArray(forKey: PersonStore.demotedMeKey) ?? []
 
@@ -194,8 +195,8 @@ struct PeopleListView: View {
     /// 시트 — 사람 추가 · 명함 여러 장 · 기록 추가 · 다가오는 날 · 나.
     private func withSheets<Content: View>(_ content: Content) -> some View {
         content
-        .sheet(isPresented: $showingAdd, onDismiss: { scanOnAdd = false }) {
-            PersonEditView(mode: .create, startsScan: scanOnAdd) { person in
+        .sheet(item: $addSheet) { sheet in
+            PersonEditView(mode: .create, startsScan: sheet.scan) { person in
                 show(person)
             }
         }
@@ -204,21 +205,21 @@ struct PeopleListView: View {
             CardBatchView { _ in noteChange() }
         }
         // 단축어 기록 추가 — 누구와의 기록인지 고르고, 고르기 창이 닫힌 뒤 기록 쓰기를 띄운다.
-        .sheet(isPresented: $pickingRecordPerson, onDismiss: {
+        .sheet(item: $recordPickSheet, onDismiss: {
             if let person = recordPick {
                 recordPick = nil
-                recordAnchor = person
+                recordAnchor = RecordStart(person: person, seed: shareSeed, share: pendingShare)
             } else {
                 // 사람을 고르지 않고 닫았으면 초안은 그대로 남는다.
                 pendingShare = nil
                 shareSeed = nil
             }
-        }) {
+        }) { sheet in
             NavigationStack {
-                PersonPickerView(people: recordCandidates, selection: $recordPick, title: "누구와의 기록인가요")
+                PersonPickerView(people: sheet.people, selection: $recordPick, title: "누구와의 기록인가요")
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("취소") { pickingRecordPerson = false }
+                            Button("취소") { recordPickSheet = nil }
                         }
                     }
             }
@@ -226,14 +227,14 @@ struct PeopleListView: View {
         .sheet(item: $recordAnchor, onDismiss: {
             pendingShare = nil
             shareSeed = nil
-        }) { person in
-            RecordEditView(mode: .create(anchor: person), seed: shareSeed) { _ in
+        }) { start in
+            RecordEditView(mode: .create(anchor: start.person), seed: start.seed) { _ in
                 // 공유 초안으로 쓴 기록이면 저장한 뒤에 초안을 지운다 — 취소하면 남는다.
-                if let draft = pendingShare {
+                if let draft = start.share {
                     SharedDraftStore.remove(draft)
                     loadSharedDrafts()
                 }
-                show(person)
+                show(start.person)
             }
         }
         .modifier(SharedDraftDialogs(discarding: $discardingShare, scenePhase: scenePhase, onChange: loadSharedDrafts))
@@ -344,6 +345,11 @@ struct PeopleListView: View {
         }
         .onChange(of: fetched.count) { _, _ in handleShortcut() }
         .task(id: ListKey(version: dataVersion, sort: sortOption, count: fetched.count, type: filterType, tag: filterTag)) {
+            // 저장 · iCloud 받기가 잇따르면 한 번만 센다 (이슈 173) — 처음 그릴 때는 기다리지 않는다.
+            if !sortedPeople.isEmpty {
+                try? await Task.sleep(for: .milliseconds(200))
+                guard !Task.isCancelled else { return }
+            }
             sortedPeople = LaunchTiming.measure("목록 정렬 (\(fetched.count)명)") {
                 PersonStore.sorted(fetched, by: sortOption)
             }
@@ -368,8 +374,10 @@ struct PeopleListView: View {
                 try? await Task.sleep(for: PeopleSearch.debounce)
                 guard !Task.isCancelled else { return }
             }
-            findRecords()
+            await findRecords()
         }
+        // 자료가 바뀌면 센 마지막 기록일을 바로 비운다 — 다시 셀 때까지 줄이 직접 센다 (이슈 173).
+        .onChange(of: dataVersion) { _, _ in LastRecordIndex.shared.invalidate() }
         .task(id: dataVersion) {
             // 저장이 이어지면(하루 10명 입력) 마지막 저장 뒤 한 번만 센다.
             try? await Task.sleep(for: .seconds(1))
@@ -379,30 +387,7 @@ struct PeopleListView: View {
                 pendingChange = true
                 return
             }
-            // 반복 약속의 다음 회차 (1.1.9 · 이슈 94 · FR-069) — 때가 된 회차마다 하나. 만들면 저장 알림으로 다시 센다.
-            _ = try? RecordStore(context: context).spawnDueRepeats()
-            LaunchTiming.once("입력 상태 세기 시작 (자료 판 \(dataVersion))")
-            let status = await NetworkSnapshotBuilder.homeStatus(container: context.container, version: dataVersion)
-            guard !Task.isCancelled else { return }
-            let input = status.readiness
-            homeSuggestions = status.suggestions
-            refreshAttention()
-            // 모두 준비되면 홈에서는 접는다 (1.1.11 · 이슈 112 · 2026-11-14 사용자) — 덜 된 칸이 다시 생기면(사람이 늘어 비율이
-            // 내려가는 등) 다시 보인다. 내 인맥 → 입력 상태에서는 늘 본다.
-            let readiness = InputReadiness.evaluate(input)
-            readinessLine = input.people > 0 && readiness.contains(where: { $0.level != .ready })
-                ? InputReadiness.summary(readiness) : nil
-            // 알림도 다시 건다 (D-40) — 생일 · 처음 만난 날 · 기록이 바뀌었을 수 있다. 켠 알림이 없으면 바로 끝난다.
-            await ReminderScheduler.refresh(container: context.container)
-            // 홈 화면 위젯의 요약 (1.1.9 · 이슈 100) · 공유로 받은 초안 (이슈 101).
-            await WidgetBridge.refresh(container: context.container)
-            // 단축어가 고를 사람 목록 (1.1.18 · 이슈 155).
-            await ShortcutPeopleIndex.refresh(container: context.container)
-            loadSharedDrafts()
-            // 검색 색인도 미리 만들어 둔다 (이슈 8) — 첫 검색이 기다리지 않게.
-            if !fetched.isEmpty, indexVersion != dataVersion {
-                await rebuildIndex()
-            }
+            await BackgroundGrace.run("home") { await refreshAfterChange() }
         }
         .task { await applyArgumentsOnce() }
         .onAppear { LaunchTiming.once("목록 화면 나타남 (사람 \(fetched.count)명 읽힘)") }
@@ -416,7 +401,7 @@ struct PeopleListView: View {
     private var home: some View {
         Group {
             if fetched.isEmpty && meList.isEmpty && searchText.isEmpty {
-                EmptyPeopleView(onAdd: { showingAdd = true }, onDemo: { DemoMode.shared.start() })
+                EmptyPeopleView(onAdd: { addSheet = AddPersonSheet(scan: false) }, onDemo: { DemoMode.shared.start() })
             } else {
                 // 아래 찾기 칸 뒤로 목록 글자가 비치지 않게 — 시스템 가장자리 흐림 (1.1.12 · 이슈 113 → 114).
                 list.softBottomEdge()
@@ -480,7 +465,7 @@ struct PeopleListView: View {
                 // 사람 추가 · 명함 여러 장 등록 (1.1.9 · 이슈 103 · 2026-11-06 사용자) — 여러 장은 따로 메뉴로.
                 Menu {
                     Button {
-                        showingAdd = true
+                        addSheet = AddPersonSheet(scan: false)
                     } label: {
                         Label("사람 추가", systemImage: "person.badge.plus")
                     }
@@ -539,26 +524,23 @@ struct PeopleListView: View {
             path = NavigationPath()
             open(person, recordID: recordID)
         case .addPerson:
-            scanOnAdd = false
-            showingAdd = true
+            addSheet = AddPersonSheet(scan: false)
         case .scanCard:
-            scanOnAdd = true
-            showingAdd = true
+            addSheet = AddPersonSheet(scan: true)
         case .addRecordWith(let id):
             // `이 사람과 기록 남기기` 단축어 (1.1.18 · 이슈 155) — 그 사람이 함께한 사람으로 들어간 기록 추가. 지운 사람이면 아무것도.
             guard let person = fetched.first(where: { $0.uuid == id && !$0.isGone }) else { return }
             pendingShare = nil
             shareSeed = nil
-            recordAnchor = person
+            recordAnchor = RecordStart(person: person, seed: nil, share: nil)
         case .addRecord:
             // 사람이 없으면 기록을 붙일 곳이 없다 — 사람 추가부터.
             guard !fetched.isEmpty else {
-                showingAdd = true
+                addSheet = AddPersonSheet(scan: false)
                 return
             }
-            recordCandidates = PersonStore.sorted(fetched.filter { !$0.isGone }, by: .name)
             recordPick = nil
-            pickingRecordPerson = true
+            recordPickSheet = RecordPickSheet(people: PersonStore.sorted(fetched.filter { !$0.isGone }, by: .name))
         }
     }
 
@@ -808,6 +790,49 @@ struct PeopleListView: View {
             if let record = byID[pick.id] { leads[record.uuid] = pick.phrase }
         }
         onThisDayLeads = leads
+    }
+
+    /// 저장 · iCloud 받기 뒤 홈을 다시 센다 (`.task(id: dataVersion)`). 단계마다 **앱이 아직 앞에 있는지** 다시 본다 —
+    /// 처음에 한 번만 보면 도중에 뒤로 가도 저장소를 이어서 읽어 0xdead10cc 로 꺼질 수 있다 (이슈 172). 못 끝낸 것은 앞으로 나올 때 다시.
+    private func refreshAfterChange() async {
+        func stillHere() -> Bool {
+            guard !Task.isCancelled else { return false }
+            guard StoreAccess.isReadable(scenePhase) else {
+                pendingChange = true
+                return false
+            }
+            return true
+        }
+        // 반복 약속의 다음 회차 (1.1.9 · 이슈 94 · FR-069) — 때가 된 회차마다 하나. 만들면 저장 알림으로 다시 센다.
+        _ = try? RecordStore(context: context).spawnDueRepeats()
+        // 목록 줄의 마지막 기록일 — 줄마다 세지 않게 한 번에 (이슈 173).
+        await LastRecordIndex.shared.rebuild(container: context.container)
+        guard stillHere() else { return }
+        LaunchTiming.once("입력 상태 세기 시작 (자료 판 \(dataVersion))")
+        let status = await NetworkSnapshotBuilder.homeStatus(container: context.container, version: dataVersion)
+        guard stillHere() else { return }
+        let input = status.readiness
+        homeSuggestions = status.suggestions
+        refreshAttention()
+        // 모두 준비되면 홈에서는 접는다 (1.1.11 · 이슈 112 · 2026-11-14 사용자) — 덜 된 칸이 다시 생기면(사람이 늘어 비율이
+        // 내려가는 등) 다시 보인다. 내 인맥 → 입력 상태에서는 늘 본다.
+        let readiness = InputReadiness.evaluate(input)
+        readinessLine = input.people > 0 && readiness.contains(where: { $0.level != .ready })
+            ? InputReadiness.summary(readiness) : nil
+        // 알림도 다시 건다 (D-40) — 생일 · 처음 만난 날 · 기록이 바뀌었을 수 있다. 켠 알림이 없으면 바로 끝난다.
+        await ReminderScheduler.refresh(container: context.container)
+        guard stillHere() else { return }
+        // 홈 화면 위젯의 요약 (1.1.9 · 이슈 100) · 공유로 받은 초안 (이슈 101).
+        await WidgetBridge.refresh(container: context.container)
+        guard stillHere() else { return }
+        // 단축어가 고를 사람 목록 (1.1.18 · 이슈 155).
+        await ShortcutPeopleIndex.refresh(container: context.container)
+        guard stillHere() else { return }
+        loadSharedDrafts()
+        // 검색 색인도 미리 만들어 둔다 (이슈 8) — 첫 검색이 기다리지 않게.
+        if !fetched.isEmpty, indexVersion != dataVersion {
+            await rebuildIndex()
+        }
     }
 
     /// 올해 1월 1일 0시 · 내일 0시.
@@ -1068,7 +1093,7 @@ struct PeopleListView: View {
     /// 초안의 사진을 기록 사진 크기로 줄여 두고 사람을 고르게 한다. 사람이 없으면 사람 추가부터.
     private func startShare(_ draft: SharedDraft) {
         guard !fetched.isEmpty else {
-            showingAdd = true
+            addSheet = AddPersonSheet(scan: false)
             return
         }
         Task {
@@ -1078,9 +1103,8 @@ struct PeopleListView: View {
             }
             pendingShare = draft
             shareSeed = RecordSeed(note: draft.text, photos: photos)
-            recordCandidates = PersonStore.sorted(fetched.filter { !$0.isGone }, by: .name)
             recordPick = nil
-            pickingRecordPerson = true
+            recordPickSheet = RecordPickSheet(people: PersonStore.sorted(fetched.filter { !$0.isGone }, by: .name))
         }
     }
 
@@ -1156,7 +1180,9 @@ struct PeopleListView: View {
     }
 
     /// 칩 · 검색어로 기록을 찾는다 (FR-072) — 기간이 있으면 그 날들만 읽는다. 규칙은 `Core.RecordFinder` 하나다.
-    private func findRecords() {
+    /// 기록 찾기 (이슈 158 · 173) — 모든 기록을 견주는 일은 **주 스레드 밖**에서 따로 연 문맥으로 하고(칠 때마다 수만 건을 훑으면
+    /// 화면이 멈췄다), 보일 300건만 열쇠로 다시 읽는다. 규칙은 그대로 `Core.RecordFinder` · `TimelineSort`.
+    private func findRecords() async {
         showAllFound = false
         // 칩을 고르지 않아도 글자로 찾으면 기록 칸이 나온다 (이슈 158). `#` 은 태그만 찾기 표시라 기록 찾기에서는 뗀다.
         guard isRecordSearching || isQuerying, StoreAccess.isReadable(scenePhase) else {
@@ -1168,36 +1194,76 @@ struct PeopleListView: View {
         let calendar = Calendar.current
         let today = UpcomingDays.today(calendar: calendar)
         let range = searchPeriod.map { RecordFinder.range($0, today: today) }
-        var descriptor = FetchDescriptor<Record>()
         func start(of dayNumber: Int) -> Date? {
             let civil = CivilDate(dayNumber: dayNumber)
             return calendar.date(from: DateComponents(year: civil.year, month: civil.month, day: civil.day))
         }
-        if let range, let from = start(of: range.lowerBound), let to = start(of: range.upperBound + 1) {
+        let bounds: (from: Date, to: Date)? = {
+            guard let range, let from = start(of: range.lowerBound), let to = start(of: range.upperBound + 1) else { return nil }
+            return (from, to)
+        }()
+        let query = searchText.replacingOccurrences(of: "#", with: "")
+        let place = searchPlace
+        let container = context.container
+        let limit = Self.foundLimit
+        let result = await Task.detached(priority: .userInitiated) {
+            Self.matchRecords(container: container, bounds: bounds, range: range, place: place, query: query,
+                              calendar: calendar, limit: limit)
+        }.value
+        guard !Task.isCancelled else { return }
+        let ids = result.ids
+        let rows = (try? context.fetch(FetchDescriptor<Record>(predicate: #Predicate<Record> { ids.contains($0.uuid) }))) ?? []
+        var byID: [UUID: Record] = [:]
+        for record in rows where !record.isGone { byID[record.uuid] = record }
+        foundTotal = result.total
+        foundRecords = ids.compactMap { byID[$0] }
+        foundSnippets = result.snippets
+    }
+
+    private struct RecordMatches: Sendable {
+        let total: Int
+        let ids: [UUID]
+        let snippets: [UUID: String]
+    }
+
+    /// 따로 연 문맥에서 — 걸린 기록의 열쇠(시간 역순 · 앞 `limit` 건)와 걸린 글 조각.
+    nonisolated private static func matchRecords(container: ModelContainer, bounds: (from: Date, to: Date)?, range: ClosedRange<Int>?,
+                                                 place: String?, query: String, calendar: Calendar, limit: Int) -> RecordMatches {
+        let context = ModelContext(container)
+        var descriptor = FetchDescriptor<Record>()
+        if let bounds {
+            let from = bounds.from, to = bounds.to
             descriptor.predicate = #Predicate<Record> { $0.occurredAt >= from && $0.occurredAt < to }
         }
-        let query = searchText.replacingOccurrences(of: "#", with: "")
-        let matched = ((try? context.fetch(descriptor)) ?? []).filter { record in
-            guard !record.isGone else { return false }
+        struct Hit {
+            let id: UUID
+            let occurredAt: Date
+            let minute: Int?
+            let createdAt: Date
+            let item: RecordFinder.Item
+        }
+        var hits: [Hit] = []
+        for record in (try? context.fetch(descriptor)) ?? [] {
             let parts = calendar.dateComponents([.year, .month, .day], from: record.occurredAt)
             let day = CivilDate(year: parts.year ?? 2000, month: parts.month ?? 1, day: parts.day ?? 1).dayNumber
-            return RecordFinder.matches(RecordFinder.Item(day: day, location: record.location, title: record.title,
-                                                          note: record.note, tags: record.tags),
-                                        range: range, place: searchPlace, query: query)
-        }.sorted {
-            TimelineSort.areInIncreasingOrder((occurredAt: $0.occurredAt, minute: $0.occurredMinute, createdAt: $0.createdAt),
-                                              (occurredAt: $1.occurredAt, minute: $1.occurredMinute, createdAt: $1.createdAt))
+            let item = RecordFinder.Item(day: day, location: record.location, title: record.title, note: record.note, tags: record.tags)
+            guard RecordFinder.matches(item, range: range, place: place, query: query) else { continue }
+            hits.append(Hit(id: record.uuid, occurredAt: record.occurredAt, minute: record.occurredMinute,
+                            createdAt: record.createdAt, item: item))
         }
-        foundTotal = matched.count
-        foundRecords = Array(matched.prefix(Self.foundLimit))
+        hits.sort {
+            TimelineSort.areInIncreasingOrder((occurredAt: $0.occurredAt, minute: $0.minute, createdAt: $0.createdAt),
+                                              (occurredAt: $1.occurredAt, minute: $1.minute, createdAt: $1.createdAt))
+        }
+        let top = hits.prefix(limit)
         var snippets: [UUID: String] = [:]
         if !query.trimmingCharacters(in: .whitespaces).isEmpty {
-            for record in foundRecords {
-                let item = RecordFinder.Item(day: 0, location: record.location, title: record.title, note: record.note, tags: record.tags)
-                if let line = RecordFinder.snippet(item, query: query) { snippets[record.uuid] = line }
+            for hit in top {
+                let item = RecordFinder.Item(day: 0, location: hit.item.location, title: hit.item.title, note: hit.item.note, tags: hit.item.tags)
+                if let line = RecordFinder.snippet(item, query: query) { snippets[hit.id] = line }
             }
         }
-        foundSnippets = snippets
+        return RecordMatches(total: hits.count, ids: top.map(\.id), snippets: snippets)
     }
 
     /// **다가오는 날** (1.1.8 · 이슈 93 · FR-068) — 30일 안의 생일 · 기념일 다섯. 누르면 그 사람. 더 있으면 모두 보기(한 해).
@@ -1517,7 +1583,7 @@ struct PeopleListView: View {
             return
         }
         if arguments.measureSave { measureSaves() }
-        if arguments.addPerson { showingAdd = true }
+        if arguments.addPerson { addSheet = AddPersonSheet(scan: false) }
         if arguments.cardBatch { showingCardBatch = true }
         var opened: Person?
         if arguments.openMe {
@@ -1688,7 +1754,7 @@ struct PersonRow: View {
 
     /// 기록 날짜는 그날 정오로 저장하므로 **날 수**로 센다 — 시각으로 세면 오전에 오늘 기록이 `3시간 후` 가 된다 (이슈 7).
     private var lastRecordText: String {
-        guard let last = person.lastRecordAt else { return "기록 없음" }
+        guard let last = LastRecordIndex.shared.lastRecord(of: person) else { return "기록 없음" }
         return "마지막 기록 " + RelativeDay.phrase(from: last, to: Date(), calendar: .current)
     }
 }
@@ -1725,4 +1791,24 @@ struct YearRecordsSheet: Identifiable {
     let id = UUID()
     let year: Int
     let records: [Record]
+}
+
+/// 사람 추가 창 (이슈 170) — 명함 찍기로 열지.
+struct AddPersonSheet: Identifiable {
+    let id = UUID()
+    let scan: Bool
+}
+
+/// 누구와의 기록인지 고르는 창 (이슈 170) — 고를 사람.
+struct RecordPickSheet: Identifiable {
+    let id = UUID()
+    let people: [Person]
+}
+
+/// 기록 쓰기 창 (이슈 170) — 함께한 사람 · 공유 초안의 글과 사진 · 저장 뒤 지울 초안.
+struct RecordStart: Identifiable {
+    let id = UUID()
+    let person: Person
+    let seed: RecordSeed?
+    let share: SharedDraft?
 }

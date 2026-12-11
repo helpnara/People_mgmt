@@ -11,8 +11,6 @@ struct RecordDetailView: View {
     @State private var editing = false
     @State private var appliedArguments = false
     @State private var confirmingDelete = false
-    /// 삭제 확인 문구 — 단추를 누를 때 만든다 (이슈 19).
-    @State private var deleteMessage = ""
     @State private var errorMessage: String?
     @State private var errorTitle = "삭제하지 못했습니다"
     /// 예정이던 만남을 안 만났을 때 — 안 만남으로 남기기 · 다른 날로 다시 잡기 · 기록 지우기 (D-62 · 이슈 117).
@@ -176,7 +174,6 @@ struct RecordDetailView: View {
                         Label("편집", systemImage: "pencil")
                     }
                     Button(role: .destructive) {
-                        deleteMessage = record.deletionMessage(viewer: nil)
                         confirmingDelete = true
                     } label: {
                         Label("삭제", systemImage: "trash")
@@ -210,13 +207,13 @@ struct RecordDetailView: View {
             Button("삭제", role: .destructive) { deleteRecord() }
             Button("취소", role: .cancel) {}
         } message: {
-            Text(deleteMessage)
+            // 문구는 창이 뜰 때 기록에서 바로 만든다 (이슈 19 · 170 — 따로 둔 상태를 읽으면 빈 글이 뜰 수 있었다).
+            Text(record.isGone ? "" : record.deletionMessage(viewer: nil))
         }
         .confirmationDialog("안 만난 약속", isPresented: $confirmingNoShow, titleVisibility: .visible) {
             Button("안 만남으로 남기기") { setDidNotMeet(true) }
             Button("다른 날로 다시 잡기") { rescheduling = true }
             Button("기록 지우기", role: .destructive) {
-                deleteMessage = record.deletionMessage(viewer: nil)
                 // 이 창이 내려간 뒤에 삭제 확인을 띄운다 — 내려가는 중에 띄우면 묻힌다.
                 Task {
                     try? await Task.sleep(for: .milliseconds(500))

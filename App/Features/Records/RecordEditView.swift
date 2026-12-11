@@ -611,7 +611,7 @@ struct RecordEditView: View {
     }
 
     private var participantSummary: String {
-        let names = draft.participants.map(\.name)
+        let names = draft.participants.filter { !$0.isGone }.map(\.name)
         switch names.count {
         case 0: return "선택하세요"
         case 1: return names[0]

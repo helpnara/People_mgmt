@@ -484,20 +484,8 @@ struct PersonDetailView: View {
                 .font(.scaled(14))
                 .foregroundStyle(Color.muted)
                 .accessibilityHidden(true)
-            TextField("이 사람 기록에서 찾기 — 제목 · 메모 · 장소 · 태그", text: $timelineQuery)
-                .font(.scaled(15))
-                .submitLabel(.search)
-                .accessibilityIdentifier("timelineQuery")
-            if !timelineQuery.isEmpty {
-                Button {
-                    timelineQuery = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(Color.faint)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("찾기 지우기")
-            }
+            // 글자를 칠 때마다 상세 전체(타임라인 정렬 · 거르기)를 다시 그리지 않게 — 칸이 글자를 들고, 멈춘 뒤에 넘긴다 (이슈 173).
+            TimelineQueryField(query: $timelineQuery)
         }
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
@@ -632,5 +620,40 @@ struct KeyNoteBox: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel("기억할 것, \(text)")
         .accessibilityIdentifier("keyNoteBox")
+    }
+}
+
+/// 사람 상세의 `이 사람 기록에서 찾기` 칸 (이슈 160 · 173) — 친 글자는 이 칸이 들고 있다가 0.3초 멈추면 상세에 넘긴다.
+/// 상세가 글자마다 다시 그려지면 기록이 많은 사람에서 칠 때 버벅였다.
+private struct TimelineQueryField: View {
+    @Binding var query: String
+    @State private var text = ""
+
+    var body: some View {
+        HStack(spacing: 8) {
+            TextField("이 사람 기록에서 찾기 — 제목 · 메모 · 장소 · 태그", text: $text)
+                .font(.scaled(15))
+                .submitLabel(.search)
+                .onSubmit { query = text }
+                .accessibilityIdentifier("timelineQuery")
+            if !text.isEmpty {
+                Button {
+                    text = ""
+                    query = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(Color.faint)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("찾기 지우기")
+            }
+        }
+        .onAppear { text = query }
+        .task(id: text) {
+            guard text != query else { return }
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            query = text
+        }
     }
 }

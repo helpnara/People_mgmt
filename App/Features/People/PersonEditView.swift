@@ -113,9 +113,11 @@ struct PersonEditView: View {
     private var store: PersonStore { PersonStore(context: context) }
 
     private var acquaintanceSummary: String {
-        let names = draft.acquaintances.prefix(2).map(\.name)
-        if draft.acquaintances.isEmpty { return "고르지 않음" }
-        let rest = draft.acquaintances.count - names.count
+        // 지운 사람은 읽지 않는다 — 다른 기기에서 지웠을 수 있다 (이슈 171).
+        let live = draft.acquaintances.filter { !$0.isGone }
+        let names = live.prefix(2).map(\.name)
+        if live.isEmpty { return "고르지 않음" }
+        let rest = live.count - names.count
         return names.joined(separator: ", ") + (rest > 0 ? " 외 \(rest)명" : "")
     }
 
