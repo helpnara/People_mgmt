@@ -95,8 +95,9 @@ struct PeopleListView: View {
     @State private var openAfterDays: Person?
     /// 올해 기록 모두 보기 (1.1.19 · 이슈 156) — 건수는 자료가 바뀔 때 세고, 목록은 열 때 읽는다.
     @State private var yearRecordCount = 0
-    @State private var showingYearRecords = false
-    @State private var yearRecords: [Record] = []
+    /// 올해 모두 보기 창 (이슈 156 · 168) — 기록을 **창의 값으로** 함께 넘긴다. 따로 둔 상태 배열을 창이 읽으면
+    /// 본문이 그 배열을 읽지 않아 SwiftUI 가 바뀜을 따라가지 않고, 창에 빈 배열이 넘어갔다(1.1.20 · `올해 적은 기록이 아직 없습니다`).
+    @State private var yearSheet: YearRecordsSheet?
     @State private var openAfterYear: Record?
     /// 이날의 추억 (1.1.19 · 이슈 159) — 지난해들의 오늘(없으면 이번 주) 기록 최대 셋 · 날짜 앞말(`1년 전 오늘`).
     @State private var onThisDayRecords: [Record] = []
@@ -247,15 +248,15 @@ struct PeopleListView: View {
                 showingAllDays = false
             }
         }
-        .sheet(isPresented: $showingYearRecords, onDismiss: {
+        .sheet(item: $yearSheet, onDismiss: {
             if let record = openAfterYear {
                 openAfterYear = nil
                 openRecord(record)
             }
-        }) {
-            ThisYearRecordsView(year: Calendar.current.component(.year, from: Date()), records: yearRecords) { record in
+        }) { sheet in
+            ThisYearRecordsView(year: sheet.year, records: sheet.records) { record in
                 openAfterYear = record
-                showingYearRecords = false
+                yearSheet = nil
             }
         }
         .sheet(isPresented: $addingMe) {
@@ -622,8 +623,7 @@ struct PeopleListView: View {
                 if !recentRecords.isEmpty {
                     recordSection(recentRecords, title: "최근 기록", id: "recentSection", lead: nil,
                                   moreLabel: yearRecordCount > recentRecords.count ? "올해 모두 보기 · \(yearRecordCount)건" : nil) {
-                        loadYearRecords()
-                        showingYearRecords = true
+                        yearSheet = YearRecordsSheet(year: Calendar.current.component(.year, from: Date()), records: loadYearRecords())
                     }
                 }
                 Section {
@@ -820,17 +820,14 @@ struct PeopleListView: View {
     }
 
     /// 올해 기록 모두 (이슈 156) — 오늘까지 · 안 만난 약속 빼고 · 날짜가 늦은 것부터. 창을 열 때 한 번 읽는다.
-    private func loadYearRecords() {
-        guard StoreAccess.isReadable(scenePhase) else {
-            yearRecords = []
-            return
-        }
+    private func loadYearRecords() -> [Record] {
+        guard StoreAccess.isReadable(scenePhase) else { return [] }
         let bounds = Self.thisYearBounds()
         let from = bounds.from, to = bounds.to
         let descriptor = FetchDescriptor<Record>(
             predicate: #Predicate<Record> { $0.occurredAt >= from && $0.occurredAt < to && $0.didNotMeet == false }
         )
-        yearRecords = ((try? context.fetch(descriptor)) ?? []).filter { !$0.isGone }.sorted {
+        return ((try? context.fetch(descriptor)) ?? []).filter { !$0.isGone }.sorted {
             TimelineSort.areInIncreasingOrder((occurredAt: $0.occurredAt, minute: $0.occurredMinute, createdAt: $0.createdAt),
                                               (occurredAt: $1.occurredAt, minute: $1.occurredMinute, createdAt: $1.createdAt))
         }
@@ -1721,4 +1718,11 @@ private struct SharedDraftDialogs: ViewModifier {
                 if phase == .active { onChange() }
             }
     }
+}
+
+/// 올해 모두 보기 창에 넘길 값 (이슈 168) — 열 때 읽은 기록을 창과 함께 묶는다.
+struct YearRecordsSheet: Identifiable {
+    let id = UUID()
+    let year: Int
+    let records: [Record]
 }
