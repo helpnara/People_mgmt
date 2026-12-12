@@ -37,8 +37,10 @@ enum DeclinedPairs {
         let pair = AcquaintanceSuggestions.pairKey(a, b)
         guard !stored.contains(pair) else { return }
         stored.append(pair)
-        UserDefaults.standard.set(stored, forKey: key)
+        PairMemory.save(stored, forKey: key)
     }
+
+    static var storageKey: String { key }
 }
 
 /// 아는 사이 후보 화면에서 **본** 쌍 (이슈 163) — 홈 `확인할 것` 은 이것에 없는 쌍만 `새` 로 센다. 이 기기에만 둔다.
@@ -58,6 +60,8 @@ enum SeenSuggestionPairs {
         if stored.count > limit { stored.removeFirst(stored.count - limit) }
         UserDefaults.standard.set(stored, forKey: key)
     }
+
+    static var storageKey: String { key }
 }
 
 /// **아는 사이 후보** — 같은 기록에 함께 나온 사람 · 같은 사람이 소개한 사람끼리 "아는 사이로 이을까요?".

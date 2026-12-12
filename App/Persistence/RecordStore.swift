@@ -42,7 +42,7 @@ struct RecordDraft: Equatable {
 
     /// 제목 또는 메모 중 하나(D-4) · 참여자 1명 이상.
     var canSave: Bool {
-        RecordValidation.canSave(title: title, note: note) && !participants.isEmpty
+        RecordValidation.canSave(title: title, note: note) && participants.contains { !$0.isGone }
     }
 }
 
@@ -73,6 +73,8 @@ struct RecordStore {
     }
 
     func create(_ draft: RecordDraft) throws -> Record {
+        // 함께한 사람이 모두 지워졌으면 어디에도 안 보이는 기록이 된다 (이슈 171).
+        guard draft.participants.contains(where: { !$0.isGone }) else { throw AlreadyGone() }
         let record = Record(recordType: draft.recordType)
         context.insert(record)
         fill(record, from: draft)
@@ -82,6 +84,8 @@ struct RecordStore {
 
     /// 실패하면 옛 값을 되돌려 쓴다 — `PersonStore.apply` 와 같은 까닭 (`rollback()` 은 바뀐 칸을 되돌리지 않았다).
     func apply(_ draft: RecordDraft, to record: Record) throws {
+        guard !record.isGone else { throw AlreadyGone() }
+        guard draft.participants.contains(where: { !$0.isGone }) else { throw AlreadyGone() }
         let before = RecordDraft(record: record)
         let updatedAt = record.updatedAt
         fill(record, from: draft)

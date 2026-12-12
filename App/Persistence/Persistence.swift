@@ -111,3 +111,9 @@ enum SaveFailure {
         if isOn { throw Simulated() }
     }
 }
+
+/// 고치려던 사람 · 기록이 이미 지워졌을 때 (이슈 171) — 다른 기기(iCloud)에서 지웠거나 합쳤을 수 있다.
+/// 지운 객체에 쓰면 앱이 죽을 수 있어 저장하지 않고 이것을 던진다.
+struct AlreadyGone: LocalizedError {
+    var errorDescription: String? { "이미 지워진 항목입니다. 다른 기기에서 지웠거나 합쳤을 수 있습니다." }
+}

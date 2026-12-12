@@ -92,14 +92,14 @@ final class CloudSyncMonitor {
         if isExport {
             if succeeded {
                 lastUpload = finished
-                uploadError = nil
+                if uploadError != nil { uploadError = nil }
             } else {
                 uploadError = failure ?? "iCloud 에 올리지 못했습니다"
             }
         } else {
             if succeeded {
                 lastDownload = finished
-                downloadError = nil
+                if downloadError != nil { downloadError = nil }
             } else {
                 downloadError = failure ?? "iCloud 에서 받지 못했습니다"
             }
@@ -111,11 +111,12 @@ final class CloudSyncMonitor {
             isWorking = true
             return
         }
-        isWorking = false
+        if isWorking { isWorking = false }
         if succeeded {
             // 준비(setup)만 끝난 것은 주고받은 것이 아니다 — 실패만 지운다.
             if !isSetup { lastSuccess = finished }
-            lastError = nil
+            // 같은 값을 다시 넣어도 지켜보는 화면(홈 · 이슈 173)이 다시 그려진다 — 바뀔 때만.
+            if lastError != nil { lastError = nil }
         } else {
             lastError = failure ?? "iCloud 와 주고받지 못했습니다"
         }

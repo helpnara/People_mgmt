@@ -535,7 +535,7 @@ struct SettingsView: View {
         let container = context.container
         Task {
             do {
-                let done = try await DataWipe.wipe(container: container)
+                let done = try await BackgroundGrace.run("wipe") { try await DataWipe.wipe(container: container) }
                 // 지운 사람의 생일 · n주년 · 연락 주기 알림을 거둔다 — 사람이 없으니 다시 걸면 빈다.
                 await ReminderScheduler.refresh(container: container)
                 working = nil
@@ -702,7 +702,7 @@ struct SettingsView: View {
         let container = context.container
         Task {
             do {
-                let summary = try await Backup.restore(file, container: container)
+                let summary = try await BackgroundGrace.run("restore") { try await Backup.restore(file, container: container) }
                 working = nil
                 message = ("복원했습니다", "사람 \(summary.people)명 · 기록 \(summary.records)건 · 아는 사이 \(summary.ties)줄 · 명함 \(summary.cards)장 · 사람 사진 \(summary.photos)장 · 기록 사진 \(summary.recordPhotos)장을 되살렸습니다.")
             } catch {

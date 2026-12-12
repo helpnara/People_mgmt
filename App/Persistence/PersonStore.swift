@@ -242,6 +242,7 @@ struct PersonStore {
     /// 실패하면 옛 값을 되돌려 쓴다 — `rollback()` 은 새로 넣은 것은 버리지만 **이미 있던 사람의 바뀐 칸은
     /// 되돌리지 않았다** (빌드 12 CI · `AuditFixTests`). 그대로 두면 `버리기` 를 해도 바뀐 값이 남았다가 자동 저장에 실린다.
     func apply(_ draft: PersonDraft, to person: Person) throws {
+        guard !person.isGone else { throw AlreadyGone() }
         let before = PersonDraft(person: person)
         let updatedAt = person.updatedAt
         fill(person, from: draft)
@@ -542,13 +543,37 @@ struct PersonStore {
     /// 기억할 것 · 첫 인연 메모 · 기타 연락은 이어 붙이고, 이미 다른 번호 · 메일은 기타 연락에 한 줄로 남긴다. 태그는 합친다.
     /// 틀(`RecordTemplate`)의 함께한 사람 · 고쳐 둔 모임 이름의 사람 열쇠도 바꾼다. 나는 합치지 않는다.
     func merge(_ removed: Person, into kept: Person) throws {
-        guard removed !== kept, !removed.isMe, !kept.isMe, !removed.isGone, !kept.isGone else { return }
-        // 실패하면 되돌릴 것 — `rollback()` 은 이미 있던 객체의 바뀐 칸을 되돌리지 않는다 (빌드 12 교훈).
-        let before = PersonDraft(person: kept)
-        let keptState = (updatedAt: kept.updatedAt, createdAt: kept.createdAt, pinned: kept.isPinned,
-                         introducedBy: kept.introducedBy, cadence: kept.contactCadenceMonths)
+        try merge([removed], into: kept)
+    }
+
+    /// 여러 사람을 한 사람에게 — **한 번에 저장한다**(이슈 169). 실패하면 바꾼 것을 모두 되돌리고 던진다.
+    /// `rollback()` 은 지운 것 · 넣은 것만 되돌리고 이미 있던 객체의 바뀐 칸 · 관계는 그대로 둔다(빌드 12 교훈) —
+    /// 그래서 바꾸기 **전 값**을 하나하나 `undo` 에 적어 두고, 실패하면 거꾸로 되돌린다. `fill` 은 부르지 않는다 —
+    /// 부르면 `syncTies` · `syncSpecialDays` 가 옮겨 온 아는 사이 · 기념일을 지운다(1.1.20 까지의 결함).
+    func merge(_ others: [Person], into kept: Person) throws {
+        guard !kept.isMe, !kept.isGone else { return }
+        let removing = others.filter { $0 !== kept && !$0.isMe && !$0.isGone }
+        guard !removing.isEmpty else { return }
+        var undo: [() -> Void] = []
+        for removed in removing { stageMerge(removed, into: kept, undo: &undo) }
+        do {
+            try commit()
+        } catch {
+            for step in undo.reversed() { step() }
+            throw error
+        }
+        for removed in removing { PairMemory.replace(removed.uuid, with: kept.uuid) }
+    }
+
+    /// 합치기 한 사람 몫 — 저장하지 않는다. 바꾸는 값마다 되돌릴 일을 `undo` 에 적는다.
+    private func stageMerge(_ removed: Person, into kept: Person, undo: inout [() -> Void]) {
+        let snapshot = KeptSnapshot(kept)
+        undo.append { snapshot.restore(kept) }
         let movedRecords = (removed.records ?? []).filter { !$0.isGone }
-        let recordState = movedRecords.map { ($0, $0.participants ?? []) }
+        for record in movedRecords {
+            let participants = record.participants ?? []
+            undo.append { record.participants = participants }
+        }
 
         // 기록 — 지울 사람을 빼고 남길 사람을 넣는다(이미 있으면 한 번).
         for record in movedRecords {
@@ -565,11 +590,15 @@ struct PersonStore {
                 context.delete(tie)
                 continue
             }
+            let first = tie.first, second = tie.second
+            undo.append { tie.first = first; tie.second = second }
             if tie.first === removed { tie.first = kept } else { tie.second = kept }
         }
 
         // 소개 — 지울 사람이 소개한 사람은 남길 사람이 소개한 것으로. 남길 사람의 소개자가 비면 지울 사람의 것을.
         for child in removed.introduced ?? [] where !child.isGone {
+            let previous = child.introducedBy
+            undo.append { child.introducedBy = previous }
             child.introducedBy = child === kept ? nil : kept
         }
         if kept.introducedBy == nil, let theirs = removed.introducedBy, theirs !== kept, !theirs.isGone {
@@ -620,40 +649,79 @@ struct PersonStore {
             if keptDays.contains("\(special.label)|\(special.month)|\(special.day)") {
                 context.delete(special)
             } else {
+                let owner = special.person, oldPosition = special.position
+                undo.append { special.person = owner; special.position = oldPosition }
                 special.person = kept
                 special.position = position
                 position += 1
             }
         }
-        for item in removed.talkItems ?? [] where !item.isGone { item.person = kept }
+        for item in removed.talkItems ?? [] where !item.isGone {
+            let owner = item.person
+            undo.append { item.person = owner }
+            item.person = kept
+        }
 
         // 사람 열쇠를 들고 있는 것 — 틀의 함께한 사람 · 고쳐 둔 모임 이름.
         let oldKey = removed.uuid.uuidString, newKey = kept.uuid.uuidString
         for template in (try? context.fetch(FetchDescriptor<RecordTemplate>())) ?? [] where template.participantIDs.contains(oldKey) {
             var ids: [String] = []
             for id in template.participantIDs.map({ $0 == oldKey ? newKey : $0 }) where !ids.contains(id) { ids.append(id) }
+            let previous = template.participantIDs
+            undo.append { template.participantIDs = previous }
             template.participantIDs = ids
         }
         for label in (try? context.fetch(FetchDescriptor<CommunityLabel>())) ?? [] where label.memberIDs.contains(oldKey) {
             var ids: [String] = []
             for id in label.memberIDs.map({ $0 == oldKey ? newKey : $0 }) where !ids.contains(id) { ids.append(id) }
+            let previous = label.memberIDs
+            undo.append { label.memberIDs = previous }
             label.memberIDs = ids
         }
 
         kept.updatedAt = Date()
         context.delete(removed)
-        do {
-            try commit()
-        } catch {
-            // 지운 것 · 넣은 것은 `rollback()` 이 되돌렸다. 바꾼 칸 · 참여자는 여기서 되돌린다.
-            for (record, participants) in recordState where !record.isGone { record.participants = participants }
-            fill(kept, from: before)
-            kept.updatedAt = keptState.updatedAt
-            kept.createdAt = keptState.createdAt
-            kept.isPinned = keptState.pinned
-            kept.introducedBy = keptState.introducedBy
-            kept.contactCadenceMonths = keptState.cadence
-            throw error
+    }
+
+    /// 합치기에서 남길 사람의 칸 — 실패하면 이 값으로 그대로 되돌린다(이슈 169).
+    private struct KeptSnapshot {
+        let englishName, nickname, organization, role, relationshipType, metThrough: String?
+        let mobilePhone, officePhone, faxNumber, email, keyNote, firstNote, contactNote: String?
+        let firstMetDate: Date?
+        let firstMetPrecision: Int
+        let birthMonth, birthDay, birthYear, cadence: Int?
+        let muteBirthday: Bool
+        let photo, businessCard: Data?
+        let pinned: Bool
+        let tags: [String]
+        let createdAt, updatedAt: Date
+        let introducedBy: Person?
+
+        init(_ p: Person) {
+            englishName = p.englishName; nickname = p.nickname; organization = p.organization; role = p.role
+            relationshipType = p.relationshipType; metThrough = p.metThrough
+            mobilePhone = p.mobilePhone; officePhone = p.officePhone; faxNumber = p.faxNumber; email = p.email
+            keyNote = p.keyNote; firstNote = p.firstNote; contactNote = p.contactNote
+            firstMetDate = p.firstMetDate; firstMetPrecision = p.firstMetPrecision
+            birthMonth = p.birthMonth; birthDay = p.birthDay; birthYear = p.birthYear; cadence = p.contactCadenceMonths
+            muteBirthday = p.muteBirthdayReminder
+            photo = p.photo; businessCard = p.businessCard
+            pinned = p.isPinned; tags = p.tags; createdAt = p.createdAt; updatedAt = p.updatedAt
+            introducedBy = p.introducedBy
+        }
+
+        func restore(_ p: Person) {
+            p.englishName = englishName; p.nickname = nickname; p.organization = organization; p.role = role
+            p.relationshipType = relationshipType; p.metThrough = metThrough
+            p.mobilePhone = mobilePhone; p.officePhone = officePhone; p.faxNumber = faxNumber; p.email = email
+            p.keyNote = keyNote; p.firstNote = firstNote; p.contactNote = contactNote
+            p.firstMetDate = firstMetDate; p.firstMetPrecision = firstMetPrecision
+            p.birthMonth = birthMonth; p.birthDay = birthDay; p.birthYear = birthYear; p.contactCadenceMonths = cadence
+            p.muteBirthdayReminder = muteBirthday
+            if p.photo != photo { p.photo = photo }
+            if p.businessCard != businessCard { p.businessCard = businessCard }
+            p.isPinned = pinned; p.tags = tags; p.createdAt = createdAt; p.updatedAt = updatedAt
+            p.introducedBy = introducedBy
         }
     }
 

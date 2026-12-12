@@ -37,6 +37,8 @@ final class DeletionUndo {
 
     /// 사람을 지운다(`PersonStore.delete` — 단독 기록은 함께, 공동 기록에서는 빠지기만). 실패하면 던지고 알림을 띄우지 않는다.
     func delete(_ person: Person, in context: ModelContext) throws {
+        // 확인 창이 떠 있는 사이 다른 기기에서 지웠거나 합쳤으면 — 이미 없다 (이슈 171).
+        guard !person.isGone else { return }
         let name = person.name
         let records = person.records ?? []
         let sole = records.filter { ($0.participants ?? []).count <= 1 }.map { Backup.item(of: $0) }
@@ -51,6 +53,7 @@ final class DeletionUndo {
 
     /// 기록을 지운다(`RecordStore.delete` — 참여자는 남는다).
     func delete(_ record: Record, in context: ModelContext) throws {
+        guard !record.isGone else { return }
         let title = record.displayTitle
         let value = Snapshot.record(Backup.item(of: record))
         try RecordStore(context: context).delete(record)

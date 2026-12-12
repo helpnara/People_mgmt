@@ -13,6 +13,9 @@ enum BackgroundGrace {
     private static var task: UIBackgroundTaskIdentifier = .invalid
     /// 늦게 깬 대기가 새로 받은 시간을 놓지 않게 하는 번호.
     private static var generation = 0
+    /// 저장소를 쓰고 있는 긴 일(`run`) 수 — 20초가 지나도 이것이 남아 있으면 끝날 때 놓는다 (이슈 172).
+    private static var activeWork = 0
+    private static var endWhenIdle = false
 
     static func begin(saving context: ModelContext) {
         end()
@@ -31,11 +34,43 @@ enum BackgroundGrace {
         }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(20))
-            if generation == mine { end() }
+            guard generation == mine else { return }
+            // 아직 저장소를 쓰는 일이 있으면 그 일이 끝날 때 놓는다 — 잠금을 쥔 채 멈추면 0xdead10cc (이슈 172).
+            if activeWork > 0 { endWhenIdle = true } else { end() }
         }
     }
 
+    /// 시스템이 시간을 다 쓰라고 할 때 놓을 표 (메인 액터 객체라 닫힘에 넘길 수 있다).
+    @MainActor
+    private final class Ticket {
+        var id: UIBackgroundTaskIdentifier = .invalid
+        func finish() {
+            guard id != .invalid else { return }
+            UIApplication.shared.endBackgroundTask(id)
+            id = .invalid
+        }
+    }
+
+    /// **저장소를 오래 쓰는 일**(되살리기 · 지우기 · 내보내기 · 홈 새로 고침)을 앱이 뒤로 가도 끝낼 시간을 받아 돌린다 (이슈 172).
+    static func run<T>(_ name: String, _ work: () async throws -> T) async rethrows -> T {
+        let ticket = Ticket()
+        ticket.id = UIApplication.shared.beginBackgroundTask(withName: "SlowConnection." + name) {
+            MainActor.assumeIsolated { ticket.finish() }
+        }
+        activeWork += 1
+        defer {
+            activeWork -= 1
+            ticket.finish()
+            if activeWork == 0, endWhenIdle {
+                endWhenIdle = false
+                end()
+            }
+        }
+        return try await work()
+    }
+
     static func end() {
+        endWhenIdle = false
         guard task != .invalid else { return }
         UIApplication.shared.endBackgroundTask(task)
         task = .invalid
