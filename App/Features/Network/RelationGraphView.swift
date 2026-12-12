@@ -32,6 +32,8 @@ struct RelationGraphView: View {
     @State private var scale: CGFloat = 1
     @State private var lastScale: CGFloat = 1
     @State private var offset: CGSize = .zero
+    /// 끌거나 키우는 중 (이슈 174) — 그동안은 이름표 자리 찾기를 30개로 줄여 프레임마다의 셈을 가볍게. 손을 떼면 다시 150개.
+    @State private var isMoving = false
     @State private var lastOffset: CGSize = .zero
     @State private var highlight: String?
     @State private var highlightKey: String?
@@ -151,15 +153,25 @@ struct RelationGraphView: View {
                 .contentShape(Rectangle())
                 .gesture(
                     MagnifyGesture()
-                        .onChanged { value in scale = min(max(lastScale * value.magnification, 0.6), 8) }
-                        .onEnded { _ in lastScale = scale }
+                        .onChanged { value in
+                            if !isMoving { isMoving = true }
+                            scale = min(max(lastScale * value.magnification, 0.6), 8)
+                        }
+                        .onEnded { _ in
+                            lastScale = scale
+                            isMoving = false
+                        }
                         .simultaneously(with:
                             DragGesture(minimumDistance: 4)
                                 .onChanged { value in
+                                    if !isMoving { isMoving = true }
                                     offset = CGSize(width: lastOffset.width + value.translation.width,
                                                     height: lastOffset.height + value.translation.height)
                                 }
-                                .onEnded { _ in lastOffset = offset }
+                                .onEnded { _ in
+                                    lastOffset = offset
+                                    isMoving = false
+                                }
                         )
                 )
                 .onTapGesture(count: 2) {
@@ -934,7 +946,7 @@ struct RelationGraphView: View {
         // 사람 수와 상관없이 늘 쓴다 (이슈 73) — 전에는 40명을 넘으면 2.5배 넘게 키울 때만 썼다(이름표 자리 찾기 · 이슈 30 전의 문턱).
         // 겹치는 이름은 자리 찾기가 비우고, 키울수록 더 나온다. 비운 수는 관계도 아래 한 줄로 알린다 — 그리는 중에 상태를 바꾸지 않고 다음 차례에.
         let omitted = drawNames(in: &context, size: size, visible: visible, radius: radius, reserved: reserved, highlighting: highlighting)
-        if omitted != omittedNames {
+        if !isMoving, omitted != omittedNames {
             Task { @MainActor in omittedNames = omitted }
         }
     }
@@ -950,7 +962,7 @@ struct RelationGraphView: View {
         let wanted = visible.filter { !highlighting || matches($0.index) || $0.index == selected }
         let named = wanted
             .sorted { (group($0.index), order($0.index)) < (group($1.index), order($1.index)) }
-            .prefix(150)
+            .prefix(isMoving ? 30 : 150)
         var texts: [GraphicsContext.ResolvedText] = []
         var requests: [LabelPlacement.Request] = []
         for item in named {

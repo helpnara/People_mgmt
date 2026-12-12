@@ -321,6 +321,34 @@ struct SettingsView: View {
             openChoicesOnLaunch = arguments.openChoices
             openCardTestOnLaunch = arguments.openCardTest
         }
+        // 모든 자료 지우기의 확인 창 둘은 화면 전체에 단다 (이슈 126) — 맨 아래 줄에 달면, 그 줄이 아직 그려지지 않았을 때
+        // (목록은 보이는 줄만 만든다) 창이 뜨지 않았다. CI 스크린샷 `40-wipe-confirm` 이 여섯 판 내내 설정 화면만 찍힌 까닭.
+        .confirmationDialog("모든 자료를 지울까요?",
+                            isPresented: Binding(get: { wipeCounts != nil }, set: { if !$0 { wipeCounts = nil } }),
+                            titleVisibility: .visible, presenting: wipeCounts) { _ in
+            Button("먼저 백업 파일 만들기") {
+                wipeCounts = nil
+                makeBackup()
+            }
+            Button("백업 없이 다음으로") {
+                wipeCounts = nil
+                // 첫 창이 내려간 뒤에 둘째 창을 띄운다 — 내려가는 중에 띄우면 묻힌다.
+                Task {
+                    try? await Task.sleep(for: .milliseconds(500))
+                    confirmingWipeText = true
+                }
+            }
+            Button("취소", role: .cancel) { wipeCounts = nil }
+        } message: { counts in
+            Text(wipeMessage(counts))
+        }
+        .alert("정말 모두 지울까요?", isPresented: $confirmingWipeText) {
+            TextField("삭제", text: $wipeText)
+            Button("모두 지우기", role: .destructive) { wipeIfConfirmed() }
+            Button("취소", role: .cancel) { wipeText = "" }
+        } message: {
+            Text("되돌릴 수 없습니다. 확인하려면 칸에 삭제 라고 적으세요.")
+        }
         .task {
             // CI 스크린샷 — 모든 자료 지우기의 첫 확인 창 (`-confirmWipe`).
             guard LaunchArguments.current.confirmWipe else { return }
@@ -476,32 +504,6 @@ struct SettingsView: View {
                     .foregroundStyle(Color.danger)
             }
             .disabled(working != nil)
-            .confirmationDialog("모든 자료를 지울까요?",
-                                isPresented: Binding(get: { wipeCounts != nil }, set: { if !$0 { wipeCounts = nil } }),
-                                titleVisibility: .visible, presenting: wipeCounts) { _ in
-                Button("먼저 백업 파일 만들기") {
-                    wipeCounts = nil
-                    makeBackup()
-                }
-                Button("백업 없이 다음으로") {
-                    wipeCounts = nil
-                    // 첫 창이 내려간 뒤에 둘째 창을 띄운다 — 내려가는 중에 띄우면 묻힌다.
-                    Task {
-                        try? await Task.sleep(for: .milliseconds(500))
-                        confirmingWipeText = true
-                    }
-                }
-                Button("취소", role: .cancel) { wipeCounts = nil }
-            } message: { counts in
-                Text(wipeMessage(counts))
-            }
-            .alert("정말 모두 지울까요?", isPresented: $confirmingWipeText) {
-                TextField("삭제", text: $wipeText)
-                Button("모두 지우기", role: .destructive) { wipeIfConfirmed() }
-                Button("취소", role: .cancel) { wipeText = "" }
-            } message: {
-                Text("되돌릴 수 없습니다. 확인하려면 칸에 삭제 라고 적으세요.")
-            }
         } header: {
             Text("자료 지우기")
         } footer: {

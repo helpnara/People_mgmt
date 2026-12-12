@@ -1609,7 +1609,7 @@ struct PeopleListView: View {
 
 /// 목록의 한 줄 — 지운 사람이면 높이 없는 빈 줄. 줄마다 언제나 한 칸이라 목록이 보이는 줄만 그린다 (기준 5).
 /// 지운 객체는 그려지는 줄에서만 거른다(CLAUDE.md) — 거르는 자리는 그대로이고, `ForEach` 바로 안의 `if` 만 이 칸 안으로 옮겼다.
-private struct LiveRow<Content: View>: View {
+struct LiveRow<Content: View>: View {
     let isGone: Bool
     @ViewBuilder let content: () -> Content
 
