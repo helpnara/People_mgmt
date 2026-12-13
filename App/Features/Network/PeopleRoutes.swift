@@ -100,23 +100,24 @@ struct PeopleRouteView: View {
     var body: some View {
         List {
             Section {
+                // 줄마다 꼭 하나의 뷰 (`LiveRow` · 이슈 174) — `if` 로 비우면 목록이 모든 줄을 미리 만든다(5,000줄에 2초 넘게).
                 ForEach(people) { person in
-                    if person.isGone {
-                        EmptyView()
-                    } else if let fill = route.fill {
-                        // 채울 것 목록 — 누르면 바로 편집.
-                        Button {
-                            editing = person
-                        } label: {
-                            row(person, trailing: fill.isFilled(person) ? "채웠습니다" : fill.action,
-                                done: fill.isFilled(person))
+                    LiveRow(isGone: person.isGone) {
+                        if let fill = route.fill {
+                            // 채울 것 목록 — 누르면 바로 편집. 채웠는지는 한 번만 센다(관계를 읽는 셈이다).
+                            let done = fill.isFilled(person)
+                            Button {
+                                editing = person
+                            } label: {
+                                row(person, trailing: done ? "채웠습니다" : fill.action, done: done)
+                            }
+                            .buttonStyle(.plain)
+                        } else {
+                            NavigationLink(value: person) {
+                                row(person, trailing: detailText(person), done: false)
+                            }
+                            .accessibilityIdentifier("peopleRouteRow")
                         }
-                        .buttonStyle(.plain)
-                    } else {
-                        NavigationLink(value: person) {
-                            row(person, trailing: detailText(person), done: false)
-                        }
-                        .accessibilityIdentifier("peopleRouteRow")
                     }
                 }
             } header: {
@@ -218,7 +219,7 @@ struct EvidenceRouteView: View {
             Section {
                 if let viewer = viewers.first {
                     ForEach(ordered) { record in
-                        if !record.isGone {
+                        LiveRow(isGone: record.isGone) {
                             NavigationLink(value: record) {
                                 TimelineRow(record: record, viewer: viewer)
                             }
@@ -258,7 +259,7 @@ struct RecordFillRouteView: View {
         List {
             Section {
                 ForEach(ordered) { record in
-                    if !record.isGone {
+                    LiveRow(isGone: record.isGone) {
                         Button {
                             editing = record
                         } label: {
