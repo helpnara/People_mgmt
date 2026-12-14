@@ -37,6 +37,8 @@ struct RecordEditView: View {
     @State private var removedParticipants: [Person] = []
     /// CI 스크린샷 — 함께한 사람 고르기를 바로 연다 (`-pickParticipants` · 이슈 49).
     @State private var pickingParticipants = LaunchArguments.current.pickParticipants
+    /// 함께한 사람과의 지난 기록 장소 — 최근 것부터 (이슈 177 · FR-083). 함께한 사람이 바뀔 때만 다시 센다(본문에서 관계를 훑지 않는다).
+    @State private var companionLocations: [String?] = []
     /// 지난 기록의 장소 — 눌러야 들어간다 (빌드 16). 저절로 채우면 틀린 장소가 저장되기 쉽다.
     private let lastLocation = RecordMemory.lastLocation
     // 기록 사진 (9판 · FR-058). 사진첩 창은 양식(Form) 줄 안이 아니라 바깥 수식어가 띄운다 (사람 수정과 같은 길 · 이슈 10).
@@ -140,6 +142,7 @@ struct RecordEditView: View {
         .interactiveDismissDisabled(hasChanges)
         // 열린 동안 뿌리 화면의 뼈대를 바꾸지 않는다 — 바뀌면 이 창이 내려가 적던 것이 사라진다 (이슈 77).
         .holdsLayout()
+        .task(id: draft.participants.map(\.uuid)) { loadCompanionLocations() }
         .task(id: everyone.count) {
             candidates = PersonStore.sorted(everyone.filter { !$0.isGone }, by: .name)
             loadRecentPeople()
@@ -350,7 +353,27 @@ struct RecordEditView: View {
         Section("장소") {
             TextField("장소", text: $draft.location)
                 .limited($draft.location, to: Limits.location)
-            if isCreate, draft.location.isEmpty, let lastLocation {
+            // 함께 갔던 곳 (이슈 177 · 2026-12-14 사용자) — 고른 사람과의 지난 기록 장소, 최근 다섯. 누르면 장소 칸에 들어간다.
+            let together = PlaceCatalog.recent(companionLocations, excluding: draft.location)
+            if !together.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("함께 갔던 곳 — 누르면 넣습니다")
+                        .font(.scaled(12))
+                        .foregroundStyle(Color.muted)
+                    WrapLayout(spacing: 8) {
+                        ForEach(together, id: \.self) { place in
+                            Button {
+                                draft.location = place
+                            } label: {
+                                Chip(text: "+ \(place)", selected: false)
+                                    .tapTarget()
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("\(place) 넣기")
+                        }
+                    }
+                }
+            } else if isCreate, draft.location.isEmpty, let lastLocation {
                 Button {
                     draft.location = lastLocation
                 } label: {
@@ -589,6 +612,25 @@ struct RecordEditView: View {
                 }
             }
         }
+    }
+
+    /// 함께한 사람(나 빼고)의 지난 기록 장소 — 최근 기록부터, 고치는 기록 · 안 만난 약속은 빼고 (이슈 177).
+    private func loadCompanionLocations() {
+        let editing = editingRecord
+        // 지난 기록만 — 앞날짜 약속은 아직 간 곳이 아니다.
+        let calendar = Calendar.current
+        let endOfToday = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: Date())) ?? Date()
+        var seen = Set<UUID>()
+        var rows: [(occurredAt: Date, createdAt: Date, location: String?)] = []
+        for person in draft.participants where !person.isGone && !person.isMe {
+            for record in person.records ?? [] where !record.isGone && !record.didNotMeet && record !== editing
+                && record.occurredAt < endOfToday {
+                guard seen.insert(record.uuid).inserted else { continue }
+                rows.append((record.occurredAt, record.createdAt, record.location))
+            }
+        }
+        rows.sort { $0.occurredAt != $1.occurredAt ? $0.occurredAt > $1.occurredAt : $0.createdAt > $1.createdAt }
+        companionLocations = rows.prefix(300).map(\.location)
     }
 
     /// 오늘까지의 최근 기록 40건에서 사람을 모은다 — 본문이 아니라 화면을 열 때 한 번 (CLAUDE.md).

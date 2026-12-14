@@ -10171,6 +10171,53 @@
       "name": "비어 있음"
     }
   ],
+  "placeRecent": [
+    {
+      "current": null,
+      "expected": [
+        "성수동 카페",
+        "판교 본사",
+        "Seoul Forest",
+        "강남역",
+        "을지로 국숫집"
+      ],
+      "locations": [
+        "성수동 카페",
+        "판교 본사",
+        "성수동  카페",
+        null,
+        "",
+        "Seoul Forest",
+        "seoul forest",
+        "강남역",
+        "을지로 국숫집",
+        "광화문",
+        "서촌"
+      ],
+      "name": "최근 것부터 · 같은 장소 하나 · 빈 것 버림"
+    },
+    {
+      "current": "판교 본사",
+      "expected": [
+        "성수동 카페"
+      ],
+      "locations": [
+        "판교 본사",
+        "성수동 카페",
+        "판교  본사"
+      ],
+      "name": "지금 적힌 장소는 뺀다"
+    },
+    {
+      "current": null,
+      "expected": [],
+      "locations": [
+        null,
+        "  "
+      ],
+      "name": "없으면 빈 목록"
+    }
+  ],
   "plannedMeetings": [
     {
       "dayReminders": [

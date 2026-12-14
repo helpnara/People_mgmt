@@ -250,6 +250,7 @@ final class GoldenTests: XCTestCase {
         struct FinderQuery: Decodable { let period: String?; let place: String?; let query: String; let expected: [String] }
         struct FinderCase: Decodable { let name: String; let today: String; let items: [FinderItem]; let ranges: [FinderRange]; let queries: [FinderQuery] }
         struct PlaceCase: Decodable { let name: String; let locations: [String?]; let limit: Int; let expected: [String] }
+        struct PlaceRecentCase: Decodable { let name: String; let locations: [String?]; let current: String?; let expected: [String] }
         struct SavedLabelRaw: Decodable { let name: String; let members: [String] }
         struct SavedNameCase: Decodable { let name: String; let members: [String]; let labels: [SavedLabelRaw]; let expected: String? }
         struct ExportCase: Decodable { let name: String; let person: ExportPerson; let expected: String }
@@ -262,6 +263,7 @@ final class GoldenTests: XCTestCase {
         let appLink: [LinkCase]
         let recordFinder: [FinderCase]
         let placeCatalog: [PlaceCase]
+        let placeRecent: [PlaceRecentCase]
         let savedCommunityName: [SavedNameCase]
         let tags: [TagCase]
         let tagSplit: [SplitCase]
@@ -707,6 +709,14 @@ final class GoldenTests: XCTestCase {
             XCTAssertEqual(PlaceCatalog.top(c.locations, limit: c.limit), c.expected, c.name)
         }
         XCTAssertEqual(PlaceCatalog.limit, 6, "정답표의 기본 한도와 같다")
+    }
+
+    /// 함께 갔던 장소 (이슈 177 · FR-083) — 파이썬 `place_recent` 와 같게.
+    func testPlaceRecent() throws {
+        for c in try Self.loadGolden().placeRecent {
+            XCTAssertEqual(PlaceCatalog.recent(c.locations, excluding: c.current), c.expected, c.name)
+        }
+        XCTAssertEqual(PlaceCatalog.recentLimit, 5)
     }
 
     /// 고쳐 둔 모임 이름 (1.1.9 · FR-071).
