@@ -311,8 +311,7 @@ struct PersonEditView: View {
                 PrecisionPicker(selection: $draft.firstMetPrecision)
                 ApproxDateField("날짜", date: $draft.firstMetDate, precision: draft.firstMetPrecision)
             }
-            TextField("어떤 계기로 알게 되었나요?", text: $draft.firstNote, axis: .vertical)
-                .lineLimit(3...8)
+            NoteEditor(placeholder: "어떤 계기로 알게 되었나요?", text: $draft.firstNote, minLines: 3)
                 .limited($draft.firstNote, to: Limits.firstNote)
         }
     }
@@ -424,8 +423,7 @@ struct PersonEditView: View {
             contactField("팩스", text: $draft.faxNumber, prompt: "02-000-0000", limit: Limits.phone, keyboard: .phonePad)
             contactField("이메일", text: $draft.email, prompt: "name@example.com", limit: Limits.email, keyboard: .emailAddress)
             LabeledContent {
-                TextField("다른 번호 · 메모", text: $draft.contactNote, axis: .vertical)
-                    .lineLimit(1...4)
+                NoteEditor(placeholder: "다른 번호 · 메모", text: $draft.contactNote, minLines: 1)
                     .limited($draft.contactNote, to: Limits.contactNote)
             } label: {
                 Text("기타").font(.scaled(15)).foregroundStyle(Color.muted)
@@ -506,10 +504,8 @@ struct PersonEditView: View {
     /// **기억할 것** (11판 · 이슈 87 · FR-062) — 만나기 전에 꼭 볼 짧은 글. 사람 상세 맨 위 · 만나기 전에 칸에 보인다.
     private var keyNoteSection: some View {
         Section {
-            TextField("좋아하는 것 · 가족 이름 · 피하는 음식처럼", text: $draft.keyNote, axis: .vertical)
-                .lineLimit(2...6)
+            NoteEditor(placeholder: "좋아하는 것 · 가족 이름 · 피하는 음식처럼", text: $draft.keyNote, minLines: 2, identifier: "keyNoteField")
                 .limited($draft.keyNote, to: Limits.keyNote)
-                .accessibilityIdentifier("keyNoteField")
         } header: {
             Text("기억할 것")
         } footer: {

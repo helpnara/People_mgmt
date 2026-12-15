@@ -114,4 +114,24 @@ public enum PlaceCatalog {
         .prefix(limit)
         .compactMap { shown[$0] }
     }
+
+    /// **함께 갔던 장소** (이슈 177 · FR-083) — 기록 쓰기에서 고른 사람과의 지난 기록 장소를 **최근 것부터** 겹치지 않게 `limit` 개.
+    /// 같은 장소는 `top` 과 같은 규칙(빈칸 정리 · 대소문자 · 발음 구별 기호 무시)으로 하나만, 이름은 처음(가장 최근) 모양.
+    /// `excluding` 은 지금 칸에 적힌 장소 — 같은 것은 빼고 센다. 부르는 쪽은 최근 기록부터 넘긴다. 파이썬 `place_recent` 와 같다.
+    public static let recentLimit = 5
+
+    public static func recent(_ locations: [String?], excluding current: String? = nil, limit: Int = recentLimit) -> [String] {
+        let skip = TextNormalization.folded(TextNormalization.collapsedSpaces(TextNormalization.normalized(current ?? "")))
+        var seen = Set<String>()
+        var result: [String] = []
+        for raw in locations {
+            let clean = TextNormalization.collapsedSpaces(TextNormalization.normalized(raw ?? ""))
+            guard !clean.isEmpty else { continue }
+            let key = TextNormalization.folded(clean)
+            guard key != skip, seen.insert(key).inserted else { continue }
+            result.append(clean)
+            if result.count == limit { break }
+        }
+        return result
+    }
 }

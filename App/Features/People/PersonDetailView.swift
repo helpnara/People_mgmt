@@ -331,7 +331,7 @@ struct PersonDetailView: View {
                         .font(.scaled(14, weight: .medium))
                         .foregroundStyle(Color.muted)
                     if let note = person.firstNote, !note.isEmpty {
-                        Text(note)
+                        Text(LinkedText.attributed(note))
                             .font(.scaled(16))
                             .foregroundStyle(Color.bodyText)
                     }
@@ -607,7 +607,7 @@ struct KeyNoteBox: View {
 
     var body: some View {
         Label {
-            Text(text)
+            Text(LinkedText.attributed(text))
                 .font(.scaled(15))
                 .foregroundStyle(Color.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)

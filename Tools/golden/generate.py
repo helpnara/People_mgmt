@@ -432,6 +432,24 @@ def place_catalog(locations, limit=6):
     return [shown[k] for k in ranked[:limit]]
 
 
+def place_recent(locations, current=None, limit=5):
+    """함께 갔던 장소 (이슈 177) — Swift `PlaceCatalog.recent` 와 같은 셈."""
+    skip = folded(collapsed_spaces(normalized(current or "")))
+    seen, result = set(), []
+    for raw in locations:
+        clean = collapsed_spaces(normalized(raw or ""))
+        if not clean:
+            continue
+        key = folded(clean)
+        if key == skip or key in seen:
+            continue
+        seen.add(key)
+        result.append(clean)
+        if len(result) == limit:
+            break
+    return result
+
+
 def saved_community_name(members, labels):
     mine = set(members)
     if not mine:
@@ -3288,6 +3306,8 @@ def build() -> dict:
                                                                         q.get("place"), q.get("query", ""))]}
                                         for q in c["queries"]]}
                            for c in cases["recordFinder"]]
+    out["placeRecent"] = [{"name": c["name"], "locations": c["locations"], "current": c.get("current"),
+                           "expected": place_recent(c["locations"], c.get("current"))} for c in cases["placeRecent"]]
     out["placeCatalog"] = [{"name": c["name"], "locations": c["locations"], "limit": c.get("limit", 6),
                             "expected": place_catalog(c["locations"], c.get("limit", 6))} for c in cases["placeCatalog"]]
     out["savedCommunityName"] = [{"name": c["name"], "members": c["members"], "labels": c["labels"],
