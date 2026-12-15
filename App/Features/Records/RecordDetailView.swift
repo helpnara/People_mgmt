@@ -131,7 +131,8 @@ struct RecordDetailView: View {
             }
             if let note = record.note, !note.isEmpty {
                 Section("메모") {
-                    Text(note)
+                    // 웹 주소는 누르면 브라우저로 (이슈 179).
+                    Text(LinkedText.attributed(note))
                         .font(.scaled(16))
                         .foregroundStyle(Color.bodyText)
                         .textSelection(.enabled)

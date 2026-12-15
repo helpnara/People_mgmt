@@ -312,7 +312,7 @@ struct PersonEditView: View {
                 ApproxDateField("날짜", date: $draft.firstMetDate, precision: draft.firstMetPrecision)
             }
             TextField("어떤 계기로 알게 되었나요?", text: $draft.firstNote, axis: .vertical)
-                .lineLimit(3...8)
+                .lineLimit(3...)
                 .limited($draft.firstNote, to: Limits.firstNote)
         }
     }
@@ -425,7 +425,7 @@ struct PersonEditView: View {
             contactField("이메일", text: $draft.email, prompt: "name@example.com", limit: Limits.email, keyboard: .emailAddress)
             LabeledContent {
                 TextField("다른 번호 · 메모", text: $draft.contactNote, axis: .vertical)
-                    .lineLimit(1...4)
+                    .lineLimit(1...)
                     .limited($draft.contactNote, to: Limits.contactNote)
             } label: {
                 Text("기타").font(.scaled(15)).foregroundStyle(Color.muted)
@@ -507,7 +507,7 @@ struct PersonEditView: View {
     private var keyNoteSection: some View {
         Section {
             TextField("좋아하는 것 · 가족 이름 · 피하는 음식처럼", text: $draft.keyNote, axis: .vertical)
-                .lineLimit(2...6)
+                .lineLimit(2...)
                 .limited($draft.keyNote, to: Limits.keyNote)
                 .accessibilityIdentifier("keyNoteField")
         } header: {

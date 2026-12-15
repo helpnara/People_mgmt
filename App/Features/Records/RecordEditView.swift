@@ -339,8 +339,10 @@ struct RecordEditView: View {
                 .focused($titleFocused)
                 .font(.scaled(17, weight: .semibold))
                 .limited($draft.title, to: Limits.recordTitle)
+            // 줄 수 위 한도를 두지 않는다 (이슈 178) — `4...12` 일 때 12줄을 넘긴 메모를 고치면 칸이 자라지 않고 안에서 굴러야 하는데,
+            // 아이패드에서 커서 자리로 굴러가지 않아 치거나 줄을 바꿔도 보이지 않았다(입력이 안 되는 것처럼). 칸이 글만큼 자라고 화면이 굴러간다.
             TextField("함께한 일이나 나눈 이야기", text: $draft.note, axis: .vertical)
-                .lineLimit(4...12)
+                .lineLimit(4...)
                 .limited($draft.note, to: Limits.recordNote)
         } header: {
             Text("내용")
