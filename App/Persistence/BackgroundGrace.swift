@@ -17,7 +17,16 @@ enum BackgroundGrace {
     private static var activeWork = 0
     private static var endWhenIdle = false
 
-    static func begin(saving context: ModelContext) {
+    /// **앱이 뒤에서 켜졌을 때** (이슈 180 · 2026-12-17 실기기 크래시 · 빌드 110) — 시스템(`dasd`)이 iCloud 동기화를 위해 앱을 뒤에서
+    /// 깨우면 장면이 `.background` 로 바뀌는 순간이 없어 `begin` 이 불리지 않았다. 켜진 지 2초 만에 iCloud 내보내기가 저장소에 쓰던 중
+    /// 멈춤에 들어가 `0xdead10cc` 로 꺼졌다. 앱이 앞에 있지 않은 채 켜지면 처음부터 시간을 받아 둔다 — 앞으로 나오면 `end()`.
+    static func beginIfLaunchedInBackground() {
+        guard UIApplication.shared.applicationState == .background else { return }
+        // 20초에 놓지 않는다 — 뒤에서 켜진 앱의 일은 iCloud 받기 · 내보내기라 길 수 있다. 시스템이 시간을 다 쓰라 하면 그때 놓는다.
+        begin(saving: nil, ceiling: false)
+    }
+
+    static func begin(saving context: ModelContext?, ceiling: Bool = true) {
         end()
         generation += 1
         let mine = generation
@@ -25,13 +34,14 @@ enum BackgroundGrace {
             // 시스템이 주는 시간이 다 되면 바로 놓는다 — 놓지 않으면 그것으로도 앱이 꺼진다.
             MainActor.assumeIsolated { end() }
         }
-        if context.hasChanges {
+        if let context, context.hasChanges {
             do {
                 try context.save()
             } catch {
                 print("⚠️ 뒤로 갈 때 저장 실패: \(error)")
             }
         }
+        guard ceiling else { return }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(20))
             guard generation == mine else { return }
@@ -74,5 +84,14 @@ enum BackgroundGrace {
         guard task != .invalid else { return }
         UIApplication.shared.endBackgroundTask(task)
         task = .invalid
+    }
+}
+
+/// 앱이 뜰 때 한 번 — 뒤에서 켜졌는지 본다 (이슈 180). SwiftUI 의 장면 단계는 뒤에서 켜졌을 때 바뀌지 않아 여기서 본다.
+final class SlowConnectionAppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        MainActor.assumeIsolated { BackgroundGrace.beginIfLaunchedInBackground() }
+        return true
     }
 }

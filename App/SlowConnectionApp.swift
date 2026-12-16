@@ -3,6 +3,8 @@ import SwiftUI
 
 @main
 struct SlowConnectionApp: App {
+    /// 뒤에서 켜졌을 때 저장소를 쥔 채 멈추지 않게 (이슈 180 · 0xdead10cc).
+    @UIApplicationDelegateAdaptor(SlowConnectionAppDelegate.self) private var appDelegate
     private let opened: Persistence.Opened
     private let arguments = LaunchArguments.current
 
