@@ -23,6 +23,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 K = dt.timezone(dt.timedelta(hours=9))
 NOW = dt.datetime.now(K)
+NOTES = {}
+EN = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 APPS = {"부자": ("느린 부자", "#C8962E", "#FBF3E2"), "여백": ("느린 여백", "#4F8A3A", "#EEF5E9"), "인연": ("느린 인연", "#8B4C8C", "#F5ECF5")}
 # 블로그만 — 여러 앱에 걸친 글(허브 · 느린 기술 노트 · 디자인 · 결산). 쇼츠 숫자 · 범례에는 넣지 않는다 (12-06 · slow-series-blog README 가 원본).
 BLOG_ONLY = {"시리즈": ("느린 시리즈", "#46505A", "#EDF0F2")}
@@ -59,18 +61,20 @@ def load():
         day = dt.datetime.strptime(b["at"][:10], "%Y-%m-%d").replace(hour=23, minute=59, tzinfo=K)
         items.append(dict(at=day, app=b["app"], title=b["title"], status=b["status"], views=None, pin="달림",
                           kind="blog", where=b.get("where", "네이버 블로그")))
-    pins = {(s["at"][5:], s["app"]): s.get("pin", "게시 뒤") for s in sched}
+    pins = {(s["at"], s["app"]): s.get("pin", "게시 뒤") for s in sched}
     for i in items:
-        i["pin"] = pins.get((i["at"].strftime("%m-%d %H:%M"), i["app"]), "달림")
-    seen = {(i["at"].strftime("%m-%d %H:%M"), i["app"]) for i in items}
+        i["pin"] = pins.get((i["at"].strftime("%Y-%m-%d %H:%M"), i["app"]), "달림")
+    seen = {(i["at"].strftime("%Y-%m-%d %H:%M"), i["app"]) for i in items}
     for s in sched:
         at = dt.datetime.strptime(s["at"], "%Y-%m-%d %H:%M").replace(tzinfo=K)
-        if (at.strftime("%m-%d %H:%M"), s["app"]) in seen:
+        if (at.strftime("%Y-%m-%d %H:%M"), s["app"]) in seen:
             continue
         status = s["status"]
         if status == "예약" and at <= NOW:
             status = "공개"
         items.append(dict(at=at, app=s["app"], title=s["title"], status=status, views=None, pin=s.get("pin", "게시 뒤")))
+    global NOTES
+    NOTES = json.loads((HERE / "schedule.json").read_text(encoding="utf-8")).get("_방향", {})
     return sorted(items, key=lambda i: i["at"]), data["collectedAt"]
 
 
@@ -150,16 +154,23 @@ def month_page(year, month, items, collected):
             cells.append(f'<td class="{" ".join(cls)}"><div class="in"><div class="dn">{d}{"<em>오늘</em>" if today else ""}</div>{"".join(ents)}</div></td>')
         rows.append("<tr>" + "".join(cells) + "</tr>")
     head = "".join(f'<th class="{c}">{n}</th>' for n, c in zip("일월화수목금토", ["sun", "", "", "", "", "", "sat"]))
+    tiles = "".join(f'<div class="tile" style="--c:{c};--s:{soft}"><span>{n}</span><b>{counts[a]}</b></div>' for a, (n, c, soft) in APPS.items())
+    note = NOTES.get(f"{year}-{month:02d}")
+    strip = ""
+    if note:
+        strip = '<div class="dir"><span class="dh">이달의 방향</span>' + "".join(
+            f'<div class="dc" style="--c:{APPS[a][1]}"><b>{APPS[a][0]}</b>{html.escape(note[a])}</div>' for a in APPS if a in note) + "</div>"
     return f'''<section class="page">
   <header>
-    <div class="t"><span class="ch">느린 나눔 · 홍보 달력 (쇼츠 · 블로그)</span><h1>{year}년 {month}월</h1></div>
+    <div class="t"><div class="mn">{month}</div><div class="my"><span class="yr">{year}</span><span class="en">{EN[month]}</span><span class="ch">느린 나눔 · 홍보 달력</span></div></div>
     <div class="sum">
-      <div class="legend">{legend}</div>
-      <div class="meta">공개 <b>{st["공개"]}</b> · 예약 <b>{st["예약"]}</b> · 올릴 것 <b>{st["올릴 것"]}</b> · 만들 것 <b>{st["만들 것"]}</b>{" · 후보 <b>" + str(st["후보"]) + "</b>" if st["후보"] else ""} · 공개분 조회수 합 <b>{views:,}</b>{' · <span class="due">고정 댓글 남음 <b>' + str(pin_left) + '</b></span>' if pin_left else ''}{blog_meta}</div>
+      <div class="tiles">{tiles}</div>
+      <div class="meta">공개 <b>{st["공개"]}</b> · 예약 <b>{st["예약"]}</b>{" · 올릴 것 <b>" + str(st["올릴 것"]) + "</b>" if st["올릴 것"] else ""}{" · 만들 것 <b>" + str(st["만들 것"]) + "</b>" if st["만들 것"] else ""}{" · 후보 <b>" + str(st["후보"]) + "</b>" if st["후보"] else ""}{" · 공개분 조회수 합 <b>" + format(views, ",") + "</b>" if views else ""}{' · <span class="due">고정 댓글 남음 <b>' + str(pin_left) + '</b></span>' if pin_left else ''}{blog_meta}</div>
     </div>
   </header>
-  <table class="cal rows{len(weeks)}"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table>
-  <footer>조회수는 {collected[:16].replace("T", " ")} 수집 기준 · 시각은 한국 시간 · 공개 · 집계 전 = 수집 뒤 공개되어 다음 수집에 들어감{" · 후보 = 브레인스토밍 주제, 12-12 (토) 시험 판정(여백 · 인연 돈 · 시간 다리) 뒤 바뀔 수 있음" if st["후보"] else ""} · 만든 날 {NOW:%Y-%m-%d %H:%M}</footer>
+  <table class="cal rows{len(weeks)}{' withdir' if strip else ''}"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table>
+  {strip}
+  <footer><span>조회수 {collected[:16].replace("T", " ")} 수집 기준 · 한국 시간 · 공개 · 집계 전 = 다음 수집에 들어감{" · 후보 = 만들 때 바뀔 수 있는 주제" if st["후보"] else ""}</span><span>만든 날 {NOW:%Y-%m-%d %H:%M}</span></footer>
 </section>'''
 
 
@@ -167,45 +178,59 @@ CSS = """
 @font-face{font-family:K;font-weight:500;src:url('fonts/NotoSansKR-500.ttf')}
 @font-face{font-family:K;font-weight:700;src:url('fonts/NotoSansKR-700.ttf')}
 @font-face{font-family:K;font-weight:900;src:url('fonts/NotoSansKR-900.ttf')}
+@font-face{font-family:S;font-weight:500;src:url('fonts/NotoSerifKR-500.ttf')}
+@font-face{font-family:S;font-weight:700;src:url('fonts/NotoSerifKR-700.ttf')}
+@font-face{font-family:S;font-weight:900;src:url('fonts/NotoSerifKR-900.ttf')}
+/* 2027 판 (2026-12-19 사용자 — 27년에 맞게 개편): 종이 바탕 · 먹 글씨 · 명조 숫자 — 세 앱의 11월 디자인 정리(종이 · 먹 · 명조 제목)와 같은 말 */
 @page{size:A4 landscape;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:K,sans-serif;color:#24211E;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.page{width:297mm;height:210mm;padding:9mm 10mm 7mm;display:flex;flex-direction:column;page-break-after:always;background:#FBF9F5}
-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:4mm}
-.t .ch{display:block;font-size:8.5pt;font-weight:700;letter-spacing:2.5pt;color:#8A8276}
-.t h1{font-size:22pt;font-weight:900;letter-spacing:-.5pt;margin-top:.5mm}
-.sum{text-align:right}
-.legend{display:flex;gap:5mm;justify-content:flex-end;font-size:8.5pt;font-weight:500;color:#4A4640}
-.lg{display:flex;align-items:center;gap:1.6mm}.lg i{width:3mm;height:3mm;border-radius:1mm;display:inline-block}.lg b{font-weight:900;color:#24211E}
-.meta{margin-top:1.6mm;font-size:8pt;color:#6B655C}.meta b{color:#24211E;font-weight:700}
-table.cal{flex:1;width:100%;border-collapse:separate;border-spacing:1.2mm;table-layout:fixed;margin:-1.2mm}
-.cal.rows4 tbody tr{height:40mm}.cal.rows5 tbody tr{height:32.5mm}.cal.rows6 tbody tr{height:27mm}
-/* 칸 높이를 고정한다 — 붐비는 주가 늘어나 맨 아래 주가 쪽 밖으로 밀렸다 (11-30 · 블로그를 더하며) */
-.cal.rows4 td .in{height:37.5mm;overflow:hidden}.cal.rows5 td .in{height:30mm;overflow:hidden}.cal.rows6 td .in{height:24.5mm;overflow:hidden}
-th{font-size:8pt;font-weight:700;color:#6B655C;text-align:left;padding:0 1.5mm 1mm;height:5mm}
-th.sun,td.sun .dn{color:#C0533F} th.sat,td.sat .dn{color:#3F6FA8}
-td{vertical-align:top;background:#fff;border-radius:2.2mm;padding:1.4mm 1.4mm 1mm;border:.25mm solid #ECE6DB;overflow:hidden}
+body{font-family:K,sans-serif;color:#23201C;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:297mm;height:210mm;padding:8mm 10mm 6mm;display:flex;flex-direction:column;page-break-after:always;background:#F6F2EA}
+header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:3.2mm;padding-bottom:2.6mm;border-bottom:.3mm solid #23201C}
+.t{display:flex;align-items:flex-end;gap:3.2mm}
+.mn{font-family:S,serif;font-weight:900;font-size:46pt;line-height:.82;letter-spacing:-1.5pt}
+.my{display:flex;flex-direction:column;gap:.4mm;padding-bottom:.6mm}
+.yr{font-family:S,serif;font-weight:700;font-size:13pt;letter-spacing:.5pt}
+.en{font-size:7pt;font-weight:700;letter-spacing:2.6pt;text-transform:uppercase;color:#8C8477}
+.ch{font-size:7pt;font-weight:500;color:#8C8477}
+.sum{display:flex;flex-direction:column;align-items:flex-end;gap:1.6mm}
+.tiles{display:flex;gap:2mm}
+.tile{min-width:27mm;background:#fff;border:.2mm solid #E4DCCD;border-top:1mm solid var(--c);border-radius:1.6mm;padding:1mm 2.2mm 1.1mm;display:flex;align-items:baseline;justify-content:space-between;gap:3mm}
+.tile span{font-size:7pt;font-weight:700;color:var(--c)}.tile b{font-family:S,serif;font-weight:900;font-size:14pt;line-height:1}
+.meta{font-size:7.4pt;color:#6E675D}.meta b{color:#23201C;font-weight:700}
+table.cal{flex:1;width:100%;border-collapse:separate;border-spacing:1.3mm;table-layout:fixed;margin:-1.3mm}
+.cal.rows4 tbody tr{height:39mm}.cal.rows5 tbody tr{height:31.5mm}.cal.rows6 tbody tr{height:26mm}
+.cal.rows4 td .in{height:36.5mm;overflow:hidden}.cal.rows5 td .in{height:29mm;overflow:hidden}.cal.rows6 td .in{height:23.5mm;overflow:hidden}
+.cal.withdir.rows4 tbody tr{height:35mm}.cal.withdir.rows5 tbody tr{height:28mm}.cal.withdir.rows6 tbody tr{height:23.2mm}
+.cal.withdir.rows4 td .in{height:32.5mm}.cal.withdir.rows5 td .in{height:25.5mm}.cal.withdir.rows6 td .in{height:20.8mm}
+th{font-size:7pt;font-weight:700;letter-spacing:1pt;color:#8C8477;text-align:left;padding:0 1.6mm .6mm;height:4.5mm}
+th.sun,td.sun .dn{color:#B4513C} th.sat,td.sat .dn{color:#3D6896}
+td{vertical-align:top;background:#fff;border-radius:2.6mm;padding:1.3mm 1.4mm 1mm;border:.2mm solid #E7E0D3;overflow:hidden}
 td.empty{background:transparent;border:none}
-td.today{border:.5mm solid #24211E}
-.dn{font-size:9pt;font-weight:900;color:#4A4640;margin-bottom:.8mm;display:flex;align-items:center;gap:1.5mm}
-.dn em{font-style:normal;font-size:6.5pt;font-weight:700;background:#24211E;color:#fff;border-radius:1mm;padding:.2mm 1.2mm}
-.e{border-left:1mm solid var(--c);background:var(--s);border-radius:1mm;padding:.6mm 1.2mm .7mm 1.4mm;margin-bottom:.8mm}
-.e.만들것{background:#fff;border:.25mm dashed var(--c);border-left:1mm solid var(--c)}
-.e.올릴것{background:#fff;border:.25mm solid var(--c);border-left:1mm solid var(--c)}
-.e.blog{background:#fff;border:.25mm solid var(--c);border-left:1mm double var(--c);border-radius:1mm 2.5mm 2.5mm 1mm}
+td.today{border:.55mm solid #23201C}
+.dn{font-family:S,serif;font-size:10.5pt;font-weight:900;color:#3C3832;margin-bottom:.7mm;display:flex;align-items:center;gap:1.5mm;line-height:1}
+.dn em{font-family:K,sans-serif;font-style:normal;font-size:6pt;font-weight:700;background:#23201C;color:#fff;border-radius:1mm;padding:.3mm 1.2mm}
+.e{border-left:.9mm solid var(--c);background:var(--s);border-radius:1.3mm;padding:.6mm 1.2mm .7mm 1.4mm;margin-bottom:.7mm}
+.e.만들것{background:#fff;border:.2mm dashed var(--c);border-left:.9mm solid var(--c)}
+.e.올릴것{background:#fff;border:.2mm solid var(--c);border-left:.9mm solid var(--c)}
+.e.blog{background:#fff;border:.2mm solid var(--c);border-left:.9mm double var(--c);border-radius:1.3mm 2.6mm 2.6mm 1.3mm}
 .e.blog .l1 b{font-weight:900;color:var(--c);letter-spacing:.3pt}
 .e.blog.쓸것{border-style:dashed}
 .l1 .bt{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500;color:#3A3631}
-td.packed .e{padding:.4mm 1.2mm .5mm 1.4mm;margin-bottom:.6mm}
-.e.후보{background:#fff;border:.25mm dashed #C9C2B6;border-left:1mm solid var(--c);opacity:.92}
-.l1{display:flex;align-items:center;gap:1.2mm;font-size:7pt;line-height:1.25}
-.pin{font-size:6pt;font-weight:500;color:#8A8276;margin-top:.3mm}.pin.due,.due{color:#C0533F;font-weight:700}
+td.packed .e{padding:.4mm 1.2mm .5mm 1.4mm;margin-bottom:.5mm}
+.e.후보{background:#FDFCF9;border:.2mm dashed #CFC6B6;border-left:.9mm solid var(--c)}
+.l1{display:flex;align-items:center;gap:1.2mm;font-size:6.8pt;line-height:1.25}
+.pin{font-size:5.8pt;font-weight:500;color:#8C8477;margin-top:.3mm}.pin.due,.due{color:#B4513C;font-weight:700}
 .l1 b{font-weight:900}.l1 .ap{font-weight:700;color:var(--c)}
-.st{margin-left:auto;font-size:6pt;font-weight:700;border-radius:.8mm;padding:.1mm 1mm;white-space:nowrap}
-.st.pub{background:#24211E;color:#fff}.st.res{background:#fff;color:#24211E;border:.25mm solid #24211E}.st.todo{background:#fff;color:#C0533F;border:.25mm solid #C0533F}.st.up{background:#C0533F;color:#fff}.st.cand{background:#fff;color:#8A8276;border:.25mm dashed #8A8276}
-.l2{font-size:6.6pt;font-weight:500;color:#3A3631;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;margin-top:.2mm}
-footer{margin-top:2.5mm;font-size:6.8pt;color:#8A8276}
+.st{margin-left:auto;font-size:5.8pt;font-weight:700;border-radius:.8mm;padding:.1mm 1mm;white-space:nowrap}
+.st.pub{background:#23201C;color:#fff}.st.res{background:#fff;color:#23201C;border:.2mm solid #23201C}.st.todo{background:#fff;color:#B4513C;border:.2mm solid #B4513C}.st.up{background:#B4513C;color:#fff}.st.cand{background:#fff;color:#8C8477;border:.2mm dashed #8C8477}
+.l2{font-size:6.5pt;font-weight:500;color:#3A3631;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;margin-top:.2mm}
 td.dense .l2{display:block;white-space:nowrap;text-overflow:ellipsis}
+.dir{display:grid;grid-template-columns:18mm 1fr 1fr 1fr;gap:2mm;margin-top:2.4mm;background:#fff;border:.2mm solid #E4DCCD;border-radius:2.4mm;padding:1.8mm 2.4mm}
+.dh{font-family:S,serif;font-weight:900;font-size:8.5pt;align-self:center}
+.dc{font-size:6.6pt;line-height:1.4;color:#3A3631;border-left:.7mm solid var(--c);padding-left:1.8mm;word-break:keep-all}
+.dc b{display:block;font-size:6.8pt;font-weight:900;color:var(--c);margin-bottom:.2mm}
+footer{margin-top:2mm;font-size:6.4pt;color:#8C8477;display:flex;justify-content:space-between}
 """
 
 
