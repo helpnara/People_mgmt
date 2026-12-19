@@ -1,0 +1,197 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>새해 인사 — 느린 인연 (2027 틀)</title>
+<!-- 2027 틀 인연 첫 편 (1-03 칸 · 12-19). 말은 코드로 확인: 사람 목록 줄 오른쪽 '마지막 기록 n개월 전'(PeopleListView lastRecordText · RelativeDay — 30일 넘으면 n개월 · 365일 넘으면 n년 · 같은 날 오늘) ·
+     사람 화면 아래 '기록 추가'(PersonDetailView) · 기록 추가 화면 '기록 유형' 칩(연락 = contact · Presets) · '내용' 의 '제목' · 메모 자리 글 '함께한 일이나 나눈 이야기'(RecordEditView).
+     목록 줄 차례(오늘이 맨 위)는 정렬 '최근 기록순' 일 때 — 영상은 그 차례로 그렸다. 사람 · 소속 · 메모는 지어낸 견본. -->
+<style>
+@font-face{font-family:K;font-weight:500;src:url(fonts/NotoSansKR-500.ttf)}@font-face{font-family:K;font-weight:700;src:url(fonts/NotoSansKR-700.ttf)}@font-face{font-family:K;font-weight:900;src:url(fonts/NotoSansKR-900.ttf)}
+@font-face{font-family:S;font-weight:500;src:url(fonts/NotoSerifKR-500.ttf)}@font-face{font-family:S;font-weight:700;src:url(fonts/NotoSerifKR-700.ttf)}@font-face{font-family:S;font-weight:900;src:url(fonts/NotoSerifKR-900.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--c:#8B4C8C;--s:#F5ECF5;--ink:#23201C;--paper:#F5F1E8;--mute:#6E675D;--faint:#8C8477;--line:#E4DCCD}
+body{width:1080px;height:1920px;overflow:hidden;font-family:K;color:var(--ink);background:var(--paper)}
+.sc{position:absolute;inset:0;opacity:0;overflow:hidden;background:var(--paper)}
+.bar{position:absolute;top:0;left:0;right:0;height:16px;background:var(--c);z-index:5}
+.kick{position:absolute;top:92px;left:84px;right:84px;display:flex;justify-content:space-between;align-items:center;font-size:36px;font-weight:700;color:var(--c)}
+.kick i{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--c);margin-right:16px;vertical-align:middle}
+.kick span:last-child{font-family:S;font-weight:700;color:var(--faint)}
+/* 첫 장면 */
+#s0{background:var(--s)}
+.big{position:absolute;left:84px;right:84px;top:300px;font-family:S;font-weight:900;font-size:260px;line-height:1;letter-spacing:-8px;color:var(--c);white-space:nowrap}
+.q{position:absolute;left:84px;right:84px;top:620px;font-weight:900;font-size:80px;line-height:1.3;letter-spacing:-1.5px;word-break:keep-all}
+.rule{position:absolute;left:84px;width:120px;top:1000px;height:8px;background:var(--ink)}
+.hint{position:absolute;left:84px;right:84px;top:1050px;font-size:42px;font-weight:500;color:var(--mute);line-height:1.5;word-break:keep-all}
+.card{position:absolute;left:84px;right:84px;bottom:170px;background:#fff;border-radius:40px;border:3px solid var(--line);padding:54px 60px}
+.card h4{font-family:S;font-weight:900;font-size:50px;margin-bottom:26px}
+.task{font-size:44px;line-height:1.9;color:#3A3631;display:flex;align-items:center;gap:22px}
+.box{width:46px;height:46px;border:4px solid var(--c);border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.box.on{background:var(--c)}.box.on::after{content:"";width:12px;height:22px;border:solid #fff;border-width:0 6px 6px 0;transform:rotate(45deg) translate(-2px,-3px)}
+.lk{color:var(--c);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px}
+.more{font-size:36px;color:var(--faint);margin-top:12px}
+/* 셈 */
+.calc{position:absolute;left:84px;right:84px;top:330px}
+.calc .row{display:flex;align-items:baseline;gap:26px;font-size:60px;font-weight:700;margin-bottom:46px;opacity:0}
+.calc .row b{font-family:S;font-weight:900;font-size:130px;color:var(--c);letter-spacing:-3px}
+.calc .row small{font-size:44px;color:var(--mute);font-weight:500}
+.calc .res{margin-top:70px;padding-top:50px;border-top:8px solid var(--ink);font-weight:900;font-size:76px;line-height:1.35;opacity:0;word-break:keep-all}
+.calc .res em{font-style:normal;color:var(--c)}
+.calc .fine{font-size:34px;color:var(--faint);margin-top:30px;opacity:0}
+/* 앱 화면 장면 */
+.tcap{position:absolute;left:84px;right:84px;top:150px;font-family:S;font-weight:900;font-size:70px;line-height:1.3;word-break:keep-all}
+.tcap em{font-style:normal;color:var(--c)}
+.phone{position:absolute;left:150px;width:780px;top:430px;height:1240px;border-radius:72px;border:16px solid var(--ink);overflow:hidden;background:#FAF7F0}
+.st{height:92px;display:flex;justify-content:space-between;align-items:center;padding:0 48px;font-size:30px;font-weight:700}
+.nav{height:96px;display:flex;align-items:center;justify-content:space-between;padding:0 36px;border-bottom:2px solid #ECE6DB}
+.nav .seg{display:flex;background:#EFE9DE;border-radius:22px;padding:6px}
+.nav .seg span{font-size:30px;font-weight:700;padding:10px 30px;border-radius:18px;color:var(--mute)}
+.nav .seg span.on{background:#fff;color:var(--ink)}
+.nav .dots{font-size:44px;font-weight:900;color:var(--c);letter-spacing:2px}
+.doc{padding:40px 52px}
+.doc h3{font-family:S;font-weight:900;font-size:62px;margin-bottom:30px}
+.doc .task{font-size:40px;line-height:1.95}
+.doc p{font-size:40px;line-height:1.7;color:#3A3631;word-break:keep-all}
+.src{font-size:36px;line-height:1.95;color:#3A3631;font-family:K}
+.src .m{color:var(--ink)}
+.pop{position:absolute;left:90px;right:90px;top:520px;background:#fff;border-radius:26px;box-shadow:0 18px 50px rgba(0,0,0,.18);border:2px solid #E7E0D3;padding:18px 0;opacity:0}
+.pop div{font-size:36px;padding:16px 34px}.pop div.on{background:var(--s);color:var(--c);font-weight:700}
+.step{position:absolute;left:84px;bottom:110px;display:flex;align-items:center;gap:22px;font-size:42px;font-weight:700}
+.step b{width:74px;height:74px;border-radius:50%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-family:S;font-size:42px;flex:none}
+.tap{position:absolute;width:110px;height:110px;border-radius:50%;background:rgba(139,76,140,.28);border:5px solid var(--c);opacity:0}
+.quote{margin-top:30px;border-left:10px solid var(--c);padding:10px 0 10px 34px;font-family:S;font-weight:700;font-size:44px;line-height:1.6}
+/* 노트 정보 시트 */
+.sheet{position:absolute;left:0;right:0;bottom:0;height:900px;background:#F3EEE5;border-radius:44px 44px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.12);padding:34px 40px}
+.sheet .grab{width:110px;height:12px;border-radius:6px;background:#CFC6B6;margin:0 auto 26px}
+.sheet h5{text-align:center;font-size:38px;font-weight:700;margin-bottom:30px}
+.sheet .hd{font-size:28px;font-weight:700;color:var(--faint);margin:26px 20px 12px}
+.sheet .grp{background:#fff;border-radius:24px}
+.sheet .r{display:flex;justify-content:space-between;font-size:38px;padding:26px 30px;border-bottom:2px solid #F0EBE2}
+.sheet .r:last-child{border:none}.sheet .r b{font-weight:700}
+.hl{position:absolute;border:7px solid var(--c);border-radius:26px;opacity:0}
+/* 메시지 */
+#s5{background:var(--ink)}
+.msg{position:absolute;left:84px;right:84px;top:600px;text-align:left}
+.msg div{font-family:S;font-weight:900;font-size:84px;line-height:1.3;color:var(--paper);opacity:0;letter-spacing:-1.5px}
+.msg div em{font-style:normal;color:#E3B6E3}
+.msg p{font-size:46px;color:#B9B1A4;margin-top:70px;opacity:0;line-height:1.5}
+/* 끝 장면 */
+#s6{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#s6 img{width:280px;height:280px;border-radius:64px;box-shadow:0 20px 50px rgba(0,0,0,.15)}
+#s6 .nm{font-family:S;font-weight:900;font-size:128px;margin-top:56px;letter-spacing:-2px}
+#s6 .ms{font-size:44px;color:var(--mute);margin-top:24px;line-height:1.5}
+#s6 .pill{margin-top:80px;background:var(--ink);color:#fff;font-size:46px;font-weight:700;border-radius:999px;padding:30px 64px}
+#s6 .pill i{font-style:normal;color:#E3B6E3}
+#s6 .fine{font-size:32px;color:var(--faint);margin-top:28px}
+.series{position:absolute;bottom:120px;left:0;right:0;display:flex;justify-content:center;gap:44px;font-size:32px;font-weight:700;color:#A79F92}
+.series span::before{content:"";display:inline-block;width:18px;height:18px;border-radius:50%;background:currentColor;margin-right:12px;vertical-align:middle}
+.series .on{color:var(--ink)}
+.foot{position:absolute;bottom:56px;left:84px;right:84px;font-size:26px;color:var(--faint);text-align:center}
+
+#s0{background:#22201D}#s0 .q{color:#F5F1E8}#s0 .hint{color:#B9B1A4}#s0 .rule{background:#F5F1E8}#s0 .big{color:#C58BC6}#s0 .kick{color:#C58BC6}#s0 .kick i{background:#C58BC6}
+.pcard{position:absolute;left:84px;right:84px;bottom:170px;background:#2E2B27;border-radius:40px;border:3px solid #3A3631;padding:56px 60px;display:flex;gap:44px;align-items:center}
+.av{width:170px;height:170px;border-radius:50%;background:#3A2E3A;border:6px solid #C58BC6;display:flex;align-items:center;justify-content:center;font-family:S;font-weight:900;font-size:80px;color:#C58BC6;flex:none}
+.pn{font-size:60px;font-weight:900;color:#F5F1E8}.pm{font-size:38px;color:#B9B1A4;margin-top:12px;line-height:1.45}.pm b{color:#E3B6E3}
+.chat{position:absolute;left:84px;right:84px;top:330px}
+.bub{display:inline-block;background:#fff;border:3px solid var(--line);border-radius:40px 40px 40px 12px;padding:30px 40px;font-size:46px;margin-bottom:34px;opacity:0}
+.bub small{display:block;font-size:30px;color:var(--faint);margin-bottom:6px}
+.ios{background:#F2F1F6}
+.lt{font-size:72px;font-weight:900;padding:20px 40px 10px}
+.row2{margin:0 26px 18px;background:#fff;border-radius:30px;padding:28px 30px;display:flex;align-items:center;gap:26px}
+.row2 .a{width:96px;height:96px;border-radius:50%;background:#EDE6EE;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;color:#8B4C8C;flex:none}
+.row2 .nm{font-size:40px;font-weight:700}.row2 .sub{font-size:28px;color:#8C8477;margin-top:4px}
+.row2 .lr{margin-left:auto;font-size:28px;color:#8C8477;white-space:nowrap}
+.row2.hi{outline:7px solid var(--c);outline-offset:-2px}
+.row2.hi .lr{color:var(--c);font-weight:700}
+.form{padding:10px 26px}
+.fh{font-size:26px;color:#8C8477;margin:22px 14px 10px}
+.fg{background:#fff;border-radius:26px;padding:24px 26px}
+.chips{display:flex;flex-wrap:wrap;gap:14px}
+.chip{font-size:30px;padding:14px 26px;border-radius:999px;background:#F1ECF1;color:#5E4A5F}
+.chip.on{background:var(--c);color:#fff;font-weight:700}
+.fl{font-size:36px;padding:14px 4px}.fl.t{font-weight:700;border-bottom:2px solid #F0EBE2}.fl.m{color:#3A3631;line-height:1.5}
+.navt{height:96px;display:flex;align-items:center;justify-content:space-between;padding:0 36px;font-size:34px;font-weight:700}
+.navt span:last-child{color:var(--c)}
+</style></head><body>
+<section class="sc" id="s0"><div class="bar"></div>
+  <div class="kick"><span><i></i>느린 인연</span><span>2027</span></div>
+  <div class="big">11개월</div>
+  <div class="q" style="font-size:72px">새해 인사,<br>작년에 연락 못 한 그 사람부터</div>
+  <div class="rule"></div>
+  <div class="hint">마지막으로 연락한 게 언제였는지 기억나세요?</div>
+  <div class="pcard"><div class="av">지</div><div><div class="pn">한지우</div><div class="pm">마지막 기록 <b>11개월 전</b><br>대학 동기 · 2016년부터</div></div></div>
+</section>
+<section class="sc" id="s1"><div class="bar"></div>
+  <div class="kick"><span><i></i>느린 인연</span><span>2027</span></div>
+  <div class="chat">
+    <div class="bub" id="b1"><small>동기 단톡방 · 1월 1일</small>새해 복 많이 받으세요 🙏</div><br>
+    <div class="bub" id="b2"><small>회사 단톡방 · 1월 1일</small>새해 복 많이 받으세요 🙏</div><br>
+    <div class="bub" id="b3"><small>가족 단톡방 · 1월 1일</small>새해 복 많이 받으세요 🙏</div>
+  </div>
+  <div class="calc" style="top:1150px"><div class="res" id="r4" style="margin-top:0">단톡방 인사는 한 번에 끝나는데,<br><em>한 사람에게 하는 인사</em>는 미뤄져요</div></div>
+</section>
+<section class="sc" id="s2"><div class="bar"></div>
+  <div class="tcap" id="c2">사람 목록 줄마다<br><em>마지막 기록</em></div>
+  <div class="phone ios"><div class="st"><span>9:41</span><span>●●●</span></div>
+    <div class="lt">느린 인연</div>
+    <div class="row2"><div class="a">서</div><div><div class="nm">서지안</div><div class="sub">회사 · 팀장</div></div><div class="lr">마지막 기록 2주 전</div></div>
+    <div class="row2"><div class="a">박</div><div><div class="nm">박도현</div><div class="sub">동네 · 이웃</div></div><div class="lr">마지막 기록 3개월 전</div></div>
+    <div class="row2" id="hl"><div class="a">한</div><div><div class="nm">한지우</div><div class="sub">대학 동기</div></div><div class="lr" id="lr">마지막 기록 11개월 전</div></div>
+    <div class="row2"><div class="a">최</div><div><div class="nm">최유나</div><div class="sub">첫 회사 · 동기</div></div><div class="lr">마지막 기록 1년 전</div></div>
+  </div>
+  <div class="step" id="st2"><b>1</b>오래된 줄에서 한 사람</div>
+</section>
+<section class="sc" id="s3"><div class="bar"></div>
+  <div class="tcap" id="c3">인사를 보냈으면<br>기록 한 줄 — 유형 <em>연락</em></div>
+  <div class="phone ios"><div class="st"><span>9:41</span><span>●●●</span></div>
+    <div class="navt"><span style="color:#8C8477">취소</span><span style="color:#23201C">기록 추가</span><span>저장</span></div>
+    <div class="form">
+      <div class="fh">기록 유형</div><div class="fg"><div class="chips"><span class="chip">대화</span><span class="chip">식사</span><span class="chip">친목</span><span class="chip" id="ck">연락</span><span class="chip">도움 주고받음</span></div></div>
+      <div class="fh">내용</div><div class="fg"><div class="fl t" id="ft"></div><div class="fl m" id="fm"></div></div>
+    </div>
+  </div>
+  <div class="step" id="st3"><b>2</b>한지우 → 기록 추가</div>
+</section>
+<section class="sc" id="s4"><div class="bar"></div>
+  <div class="tcap" id="c4">그 사람 줄이<br><em>오늘</em>로</div>
+  <div class="phone ios"><div class="st"><span>9:41</span><span>●●●</span></div>
+    <div class="lt">느린 인연</div>
+    <div class="row2 hi"><div class="a">한</div><div><div class="nm">한지우</div><div class="sub">대학 동기</div></div><div class="lr">마지막 기록 오늘</div></div>
+    <div class="row2"><div class="a">서</div><div><div class="nm">서지안</div><div class="sub">회사 · 팀장</div></div><div class="lr">마지막 기록 2주 전</div></div>
+    <div class="row2"><div class="a">박</div><div><div class="nm">박도현</div><div class="sub">동네 · 이웃</div></div><div class="lr">마지막 기록 3개월 전</div></div>
+    <div class="row2"><div class="a">최</div><div><div class="nm">최유나</div><div class="sub">첫 회사 · 동기</div></div><div class="lr">마지막 기록 1년 전</div></div>
+  </div>
+  <div class="step" id="st4"><b>3</b>다음은 1년 전 그 사람</div>
+</section>
+<section class="sc" id="s5">
+  <div class="msg"><div id="m1">단톡방에 한 번,</div><div id="m2"><em>그 사람에게 한 번 더</em></div><p id="m3">작년에 못 한 인사, 오늘 한 사람부터</p></div>
+</section>
+<section class="sc" id="s6"><div class="bar"></div>
+  <img src="icon.png" alt=""><div class="nm">느린 인연</div><div class="ms">이 사람을 어떻게 알게 됐고<br>어떤 시간을 함께했는지</div>
+  <div class="pill">App Store 에서 <i>느린 인연</i></div><div class="fine">무료 · iPhone · iPad · 가입 없음</div>
+  <div class="series"><span>느린 부자</span><span>느린 여백</span><span class="on">느린 인연</span></div>
+  <div class="foot">영상 속 사람과 기록은 모두 지어낸 견본입니다</div>
+</section><script>
+const $ = id => document.getElementById(id);
+const clamp = (x,a=0,b=1) => Math.min(b, Math.max(a, x));
+const seg = (t,a,b) => clamp((t-a)/(b-a));
+const out = x => 1-Math.pow(1-x,3);
+const SC = { s0:[0,4.6], s1:[4.6,9.8], s2:[9.8,15.0], s3:[15.0,21.4], s4:[21.4,25.6], s5:[25.6,29.4], s6:[29.4,33.4] };
+const DURATION = 33.4;
+function rise(el,t,a,d=0.7,dy=60){ const p=out(seg(t,a,a+d)); el.style.opacity=p; el.style.transform=`translateY(${(1-p)*dy}px)`; }
+const typed=(str,t,a,cps)=>{const arr=[...str];return arr.slice(0,Math.floor(clamp((t-a)*cps,0,arr.length))).join('');};
+function render(t){
+  for (const [k,[a,b]] of Object.entries(SC)) {
+    const fin = k==='s0' ? 1 : seg(t,a,a+0.35), fo = k==='s6' ? 1 : 1-seg(t,b-0.3,b);
+    $(k).style.opacity = (t>=a-0.001 && t<b+0.001) ? Math.min(fin,fo) : 0;
+  }
+  let s=SC.s1[0]; rise($('b1'),t,s+0.2,0.5,30); rise($('b2'),t,s+0.7,0.5,30); rise($('b3'),t,s+1.2,0.5,30); rise($('r4'),t,s+2.3,0.7,40);
+  s=SC.s2[0]; rise($('c2'),t,s+0.1); rise($('st2'),t,s+0.5,0.6,30);
+  $('hl').className = t>s+1.8 ? 'row2 hi' : 'row2';
+  s=SC.s3[0]; rise($('c3'),t,s+0.1); rise($('st3'),t,s+0.5,0.6,30);
+  $('ck').className = t>s+1.4 ? 'chip on' : 'chip';
+  $('ft').textContent = typed('새해 인사',t,s+2.0,6) || '제목';
+  $('ft').style.color = t>s+2.0 ? '#23201C' : '#B7AE9F';
+  $('fm').textContent = typed('잘 지내지? 올해 봄엔 밥 한번 — 3월 첫 주 어때',t,s+3.0,12) || '함께한 일이나 나눈 이야기';
+  $('fm').style.color = t>s+3.0 ? '#3A3631' : '#B7AE9F';
+  s=SC.s4[0]; rise($('c4'),t,s+0.1); rise($('st4'),t,s+0.8,0.6,30);
+  s=SC.s5[0]; rise($('m1'),t,s+0.2,0.6,30); rise($('m2'),t,s+0.9,0.6,30); rise($('m3'),t,s+1.9,0.6,20);
+}
+render(0);
+</script></body></html>
