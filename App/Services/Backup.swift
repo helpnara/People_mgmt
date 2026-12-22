@@ -56,6 +56,20 @@ struct BackupFile: Codable, Sendable {
         var talkItems: [TalkItemItem]?
         /// 14판(빌드 101)부터 — 영문 이름(D-93). 옛 백업에는 없으니 옵셔널.
         var englishName: String? = nil
+        /// 15판(빌드 112)부터 — 소속 이력(D-98). 옛 백업에는 없으니 옵셔널.
+        var careers: [CareerItem]? = nil
+    }
+
+    /// 15판부터 — 소속 이력 한 줄(D-98).
+    struct CareerItem: Codable, Sendable {
+        var uuid: UUID
+        var organization: String?
+        var role: String?
+        var changedAt: Date?
+        var changedPrecision: Int
+        var reason: String?
+        var note: String?
+        var createdAt: Date
     }
 
     /// 11판(빌드 61)부터 — 다음에 이야기할 것 한 줄(FR-063).
@@ -265,11 +279,26 @@ enum Backup {
                 }
                 return items.isEmpty ? nil : items
             }(),
-            englishName: p.englishName)
+            englishName: p.englishName,
+            careers: {
+                let items = (p.careerEntries ?? []).filter { !$0.isGone }.map {
+                    BackupFile.CareerItem(uuid: $0.uuid, organization: $0.organization, role: $0.role, changedAt: $0.changedAt,
+                                          changedPrecision: $0.changedPrecision, reason: $0.reason, note: $0.note, createdAt: $0.createdAt)
+                }
+                return items.isEmpty ? nil : items
+            }())
     }
 
-    /// 다음에 이야기할 것을 값에서 다시 붙인다 (11판) — 사람을 저장소에 넣은 **뒤에**.
+    /// 다음에 이야기할 것 · 소속 이력을 값에서 다시 붙인다 (11판 · 15판) — 사람을 저장소에 넣은 **뒤에**.
     static func attachTalkItems(to person: Person, from item: BackupFile.PersonItem, in context: ModelContext) {
+        for career in item.careers ?? [] {
+            let entry = CareerEntry(organization: career.organization, role: career.role, changedAt: career.changedAt,
+                                    changedPrecision: career.changedPrecision, reason: career.reason, note: career.note)
+            context.insert(entry)
+            entry.uuid = career.uuid
+            entry.createdAt = career.createdAt
+            entry.person = person
+        }
         for talk in item.talkItems ?? [] where !talk.text.isEmpty {
             let entry = TalkItem(text: String(talk.text.prefix(Limits.talkItem)))
             context.insert(entry)

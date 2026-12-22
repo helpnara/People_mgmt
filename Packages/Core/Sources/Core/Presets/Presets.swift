@@ -71,3 +71,24 @@ public struct RecordType: Equatable, Hashable, Sendable, Identifiable {
         all.first { $0.key == key } ?? all.last!
     }
 }
+
+/// **소속이 바뀐 사유** (15판 · 이슈 182 · D-98 · 2026-12-22 사용자 — *까닭을 사유로*). 키는 영문 고정값으로 저장하고 라벨은 화면에서 쓴다.
+/// 모르는 키는 `기타` 로 보인다.
+public struct CareerReason: Equatable, Hashable, Sendable, Identifiable {
+    public let key: String
+    public let label: String
+    public var id: String { key }
+
+    public static let all: [CareerReason] = [
+        CareerReason(key: "jobChange", label: "이직"),
+        CareerReason(key: "transfer", label: "인사이동"),
+        CareerReason(key: "reorg", label: "조직개편"),
+        CareerReason(key: "promotion", label: "승진"),
+        CareerReason(key: "other", label: "기타"),
+    ]
+
+    public static func label(for key: String?) -> String? {
+        guard let key, !key.isEmpty else { return nil }
+        return all.first { $0.key == key }?.label ?? "기타"
+    }
+}

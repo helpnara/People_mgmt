@@ -56,6 +56,8 @@ struct PersonDetailView: View {
             // 다음에 이야기할 것 (11판 · 이슈 88 · FR-063) — 맨 위 칸 바로 아래에 늘 둔다(만나기 전에 보는 칸이라 숨기지 않는다).
             if !person.isMe {
                 TalkItemsSection(person: person, removing: $removingTalk, onError: { saveError = $0 })
+                // 소속 이력 (15판 · 이슈 182) — 이력이 있을 때만.
+                CareerHistorySection(person: person)
             }
             // 그 아래 칸은 설정의 상세 화면 칸에서 고른 차례 · 보이기대로 (D-56 · 이 기기에만).
             ForEach(DetailLayout(stored: layoutStored).visible) { section in
@@ -422,22 +424,13 @@ struct PersonDetailView: View {
                     .font(.scaled(15))
                     .foregroundStyle(Color.muted)
             }
-            ForEach(timeline) { record in
-                NavigationLink(value: record) {
-                    TimelineRow(record: record, viewer: person)
-                }
-                // 기준 5 — 타임라인 줄이 실제로 그려진 때.
-                .onAppear { LaunchTiming.end("상세 타임라인") { "상세 타임라인 첫 줄 그려짐" } }
-                // 화면 이동 시험(UI)이 이 줄을 찾는다 (이슈 50).
-                .accessibilityIdentifier("timelineRow")
-                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                    Button {
-                        pendingRecordDeleteMessage = record.deletionMessage(viewer: person)
-                        pendingRecordDelete = record
-                    } label: {
-                        Label("삭제", systemImage: "trash")
-                    }
-                    .tint(Color.danger)
+            // 소속이 바뀐 때도 같은 줄에 (이슈 182) — 거르는 중에는 기록만. 만남이 아니라 만남 수에는 들지 않는다.
+            ForEach(TimelineItem.merge(timeline, careers: filtering ? [] : person.sortedCareerEntries)) { item in
+                switch item {
+                case .record(let record):
+                    recordRow(record)
+                case .career(let entry):
+                    CareerMarkerRow(entry: entry)
                 }
             }
             if person.hasFirstEncounter {
@@ -464,6 +457,26 @@ struct PersonDetailView: View {
             }
         } header: {
             Text(all.isEmpty ? "타임라인" : (filtering ? "타임라인 · 기록 \(timeline.count) / \(all.count)건" : "타임라인 · 기록 \(all.count)건"))
+        }
+    }
+
+    @ViewBuilder
+    private func recordRow(_ record: Record) -> some View {
+        NavigationLink(value: record) {
+            TimelineRow(record: record, viewer: person)
+        }
+        // 기준 5 — 타임라인 줄이 실제로 그려진 때.
+        .onAppear { LaunchTiming.end("상세 타임라인") { "상세 타임라인 첫 줄 그려짐" } }
+        // 화면 이동 시험(UI)이 이 줄을 찾는다 (이슈 50).
+        .accessibilityIdentifier("timelineRow")
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            Button {
+                pendingRecordDeleteMessage = record.deletionMessage(viewer: person)
+                pendingRecordDelete = record
+            } label: {
+                Label("삭제", systemImage: "trash")
+            }
+            .tint(Color.danger)
         }
     }
 

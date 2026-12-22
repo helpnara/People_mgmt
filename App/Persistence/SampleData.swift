@@ -111,6 +111,15 @@ enum SampleData {
         let wedding = SpecialDay(label: "결혼기념일", month: 10, day: 12, year: 2018, remind: true, position: 0)
         context.insert(wedding)
         wedding.person = haneul
+        // 소속 이력 (15판 · 이슈 182) — 지어낸 견본. 지금은 청림소프트 팀장, 전에는 다른 회사 · 같은 회사의 다른 팀.
+        for (org, role, years, reason) in [("숲길연구소", "선임", 4, "jobChange"), ("청림소프트", "책임", 2, "promotion")] {
+            let at = calendar.date(byAdding: .year, value: -years, to: Date()).map {
+                ApproximateDate.noon(of: $0, precision: .month, calendar: calendar)
+            }
+            let entry = CareerEntry(organization: org, role: role, changedAt: at, changedPrecision: 1, reason: reason, note: nil)
+            context.insert(entry)
+            entry.person = haneul
+        }
         // 기억할 것 · 고정 · 다음에 이야기할 것 (11판 · D-78) — 지어낸 견본.
         haneul.keyNote = "커피는 디카페인. 첫째 하준이는 내년 봄에 초등학교 입학."
         haneul.isPinned = true

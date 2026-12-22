@@ -1,5 +1,34 @@
 DEFINE SCHEMA
 
+    RECORD TYPE CD_CareerEntry (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        CD_entityName   STRING,
+        CD_moveReceipt  BYTES,
+        CD_moveReceipt_ckAsset ASSET,
+        CD_uuid STRING,
+        CD_uuid_ckAsset ASSET,
+        CD_organization STRING,
+        CD_organization_ckAsset ASSET,
+        CD_role STRING,
+        CD_role_ckAsset ASSET,
+        CD_changedAt TIMESTAMP,
+        CD_changedPrecision INT64,
+        CD_reason STRING,
+        CD_reason_ckAsset ASSET,
+        CD_note STRING,
+        CD_note_ckAsset ASSET,
+        CD_createdAt TIMESTAMP,
+        CD_person STRING,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_creator",
+        GRANT READ TO "_creator"
+    );
+
     RECORD TYPE CD_ChoiceList (
         "___createTime" TIMESTAMP,
         "___createdBy"  REFERENCE,
