@@ -63,14 +63,14 @@ final class Issue117Tests: XCTestCase {
         XCTAssertNotNil(friend.lastRecordAt)
     }
 
-    /// 안 만난 까닭 (이슈 181) — 적으면 메모 맨 앞에 한 줄 · 비우면 메모는 그대로.
+    /// 만나지 못한 이유 (이슈 181) — 적으면 메모 맨 앞에 한 줄 · 비우면 메모는 그대로.
     func testNotMetReasonGoesToTheTopOfTheNote() throws {
         let context = try makeContainer().mainContext
         let friend = try person("약속 견본", in: context)
         let record = try plannedPast(for: friend, in: context)
         let before = record.note
         try RecordStore(context: context).setDidNotMeet(record, true, reason: "  ")
-        XCTAssertEqual(record.note, before, "빈 까닭은 메모를 바꾸지 않는다")
+        XCTAssertEqual(record.note, before, "빈 이유는 메모를 바꾸지 않는다")
         try RecordStore(context: context).setDidNotMeet(record, false)
         try RecordStore(context: context).setDidNotMeet(record, true, reason: "비가 와서 미룸")
         XCTAssertTrue(record.note?.hasPrefix(RecordStore.notMetReasonPrefix + "비가 와서 미룸") ?? false)

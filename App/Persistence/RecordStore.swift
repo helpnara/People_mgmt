@@ -118,7 +118,7 @@ struct RecordStore {
         guard !record.isGone else { throw AlreadyGone() }
         let before = record.didNotMeet, updatedAt = record.updatedAt, note = record.note
         record.didNotMeet = value
-        // 안 만난 까닭 (이슈 181 · 2026-12-22 사용자) — 적었으면 메모 맨 앞에 한 줄로. 메모라서 찾기 · 내보내기에도 그대로 실린다.
+        // 만나지 못한 이유 (이슈 181 · 2026-12-22 사용자) — 적었으면 메모 맨 앞에 한 줄로. 메모라서 찾기 · 내보내기에도 그대로 실린다.
         if value, let reason = TextNormalization.nilIfEmpty(reason ?? "") {
             let line = Self.notMetReasonPrefix + reason
             let joined = TextNormalization.nilIfEmpty(record.note ?? "").map { line + "\n" + $0 } ?? line
@@ -135,8 +135,8 @@ struct RecordStore {
         }
     }
 
-    /// 안 만난 까닭 줄의 머리 (이슈 181).
-    static let notMetReasonPrefix = "안 만난 까닭: "
+    /// 만나지 못한 이유 줄의 머리 (이슈 181 · 2026-12-22 사용자 — *만나지 못한 이유* 로).
+    static let notMetReasonPrefix = "만나지 못한 이유: "
 
     /// **다른 날로 다시 잡는다** (이슈 117) — 원래 기록은 안 만난 약속으로 남기고, 같은 사람 · 유형 · 제목 · 메모 · 장소 · 태그로
     /// 새 약속을 고른 날(· 시각)에 만든다. 사진은 그날의 것이라 옮기지 않고, 반복은 원래 회차가 이어 가므로 새 약속에는 두지 않는다.
