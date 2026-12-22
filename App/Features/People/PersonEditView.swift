@@ -28,6 +28,8 @@ struct PersonEditView: View {
     @State private var original: PersonDraft
     @State private var confirmingDiscard = false
     @State private var saveError: String?
+    /// 소속 · 직무를 바꿔 저장할 때 예전 소속을 이력으로 남길지 묻는 창 (15판 · 이슈 182).
+    @State private var careerPrompt: CareerPromptItem?
     @FocusState private var nameFocused: Bool
 
     // 명함
@@ -209,6 +211,11 @@ struct PersonEditView: View {
                 Button("닫기", role: .cancel) {}
             } message: {
                 Text("\(saveError ?? "") 기기 저장 공간이 부족하지 않은지 확인한 뒤 다시 시도해 주세요. 입력한 내용은 그대로 남아 있습니다.")
+            }
+            .sheet(item: $careerPrompt) { item in
+                CareerPromptView(career: item.career, newTitle: item.newTitle) { career in
+                    commitSave(career: career)
+                }
             }
             .sheet(item: $cardReading) { reading in
                 CardSuggestionView(suggestion: reading.suggestion, draft: $draft)
@@ -767,6 +774,21 @@ struct PersonEditView: View {
 
     private func save() {
         flushPendingTag()
+        // 소속 · 직무를 바꿨으면 예전 것을 이력으로 남길지 먼저 묻는다 (이슈 182) — 예전 값이 비었으면 묻지 않는다(처음 적는 것).
+        if case .edit(let existing) = mode, !existing.isGone {
+            let oldOrg = TextNormalization.normalized(existing.organization ?? ""), oldRole = TextNormalization.normalized(existing.role ?? "")
+            let newOrg = TextNormalization.normalized(draft.organization), newRole = TextNormalization.normalized(draft.role)
+            if !(oldOrg.isEmpty && oldRole.isEmpty), oldOrg != newOrg || oldRole != newRole {
+                let shown = [newOrg, newRole].filter { !$0.isEmpty }.joined(separator: " · ")
+                careerPrompt = CareerPromptItem(career: CareerDraft(organization: oldOrg, role: oldRole),
+                                                newTitle: shown.isEmpty ? "소속 없음" : shown)
+                return
+            }
+        }
+        commitSave(career: nil)
+    }
+
+    private func commitSave(career: CareerDraft?) {
         do {
             let person: Person
             switch mode {
@@ -775,7 +797,7 @@ struct PersonEditView: View {
             case .createMe:
                 person = try store.create(draft, isMe: true)
             case .edit(let existing):
-                try store.apply(draft, to: existing)
+                try store.apply(draft, to: existing, career: career)
                 person = existing
             }
             dismiss()
@@ -945,4 +967,11 @@ private struct SpecialDayRemoval: ViewModifier {
             Text("\(item.shownLabel) \(item.month)월 \(item.day)일 — 저장해야 실제로 지워집니다. 취소하고 버리면 그대로 남습니다.")
         }
     }
+}
+
+/// 예전 소속을 묻는 창에 넘길 값 (이슈 182 · 창의 값으로 — D-94).
+struct CareerPromptItem: Identifiable {
+    let id = UUID()
+    let career: CareerDraft
+    let newTitle: String
 }

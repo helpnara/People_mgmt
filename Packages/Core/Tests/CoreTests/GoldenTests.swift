@@ -184,7 +184,7 @@ final class GoldenTests: XCTestCase {
         struct Person: Decodable {
             let id: UUID; let name: String; let nickname: String?; let organization: String?
             let role: String?; let relationshipType: String?; let metThrough: String?
-            let firstNote: String?; let keyNote: String?; let tags: [String]; let records: [Record]; let englishName: String?
+            let firstNote: String?; let keyNote: String?; let tags: [String]; let records: [Record]; let englishName: String?; let pastOrganizations: String?
         }
         struct Hit: Decodable { let personID: UUID; let kind: String; let evidence: String; let recordID: UUID? }
         struct Query: Decodable { let query: String; let expected: [Hit] }
@@ -1163,7 +1163,7 @@ final class GoldenTests: XCTestCase {
                     SearchableRecord(id: $0.id, displayTitle: $0.displayTitle, title: $0.title,
                                      note: $0.note, location: $0.location, tags: $0.tags)
                 },
-                englishName: p.englishName)
+                englishName: p.englishName, pastOrganizations: p.pastOrganizations)
         }
         for q in golden.search.queries {
             let hits = SearchMatcher.hits(SearchQuery(parsing: q.query), in: people)

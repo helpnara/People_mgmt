@@ -396,8 +396,7 @@ jobs:
           shoot 36-demo.png -startDemo
           # 상세 화면 칸 (D-56) — 설정 화면과, 차례를 바꾸고 관계 돌아보기를 숨긴 상세(실행 인자로 UserDefaults 를 이번 실행에만 덮는다).
           shoot 37-detail-layout.png -seedSampleData -openSettings -openDetailLayout
-          # **모든 자료 지우기** (할 일 54) — 첫 확인 창(지울 수 · 백업 권하기). 견본 메모리 저장소라 진짜 자료는 없다.
-          shoot 40-wipe-confirm.png -seedSampleData -openSettings -confirmWipe
+          # (40-wipe-confirm 은 뺐다 — 이슈 126 · 2026-12-17 사용자. CI 에서 확인 창이 끝내 찍히지 않았고, 실기기 빌드 105 에서 창이 뜨는 것을 확인했다.)
           # **예정된 만남** (빌드 38 · D-62) — 홈의 결과를 적을 만남 · 다가오는 만남, 기록 상세의 결과 적기 띠, 타임라인의 예정 표시.
           shoot 41-planned-home.png -seedSampleData -seedPlannedSample
           shoot 42-planned-awaiting.png -seedSampleData -seedPlannedSample -openPerson 정유진 -openRecordTitle "프로젝트 시작 회의"

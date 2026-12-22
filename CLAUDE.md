@@ -34,7 +34,7 @@
 - **사람(Person)이 중심 객체다.** 전화번호가 아니다. 기록(Record)은 참여자 1명 이상에 속하고 한 번만 저장된다 (N:M, ADR-0003).
 - **첫 인연은 사람의 속성이다.** 기록 유형에 "첫 만남" 이 없다. 타임라인 맨 아래에 시작점으로 파생 표시한다 (ADR-0003).
 - **사람을 점수화하지 않는다.** 관계 지표는 "내가 이 인연을 어떻게 돌보고 있는가" 에만 답한다. 종합 점수 · 순위표는 기본 화면에 두지 않는다 (ADR-0004 · 요구사항 13절).
-- **저장 계층은 SwiftData, 기기 내 저장 + 내 iCloud 동기화(빌드 21 부터 · 기본 켬 · ADR-0005).** CloudKit 제약(유니크 없음 · 모든 속성 기본값 · 모든 관계 옵셔널)을 지킨다 (ADR-0001). 스키마는 판을 얼려 쌓는다(지금 14판 · `App/Persistence/Schema.swift`). **스키마를 바꾸면** `Tools/cloudkit/generate-ckdb.py` 로 파일을 다시 만들고 → `cloudkit-schema.yml` 로 개발 환경에 적용 → 사용자가 CloudKit 콘솔에서 Production 배포 (06-ci §7). 배포 전 판을 올리면 그 기기의 올리기가 거부된다.
+- **저장 계층은 SwiftData, 기기 내 저장 + 내 iCloud 동기화(빌드 21 부터 · 기본 켬 · ADR-0005).** CloudKit 제약(유니크 없음 · 모든 속성 기본값 · 모든 관계 옵셔널)을 지킨다 (ADR-0001). 스키마는 판을 얼려 쌓는다(지금 15판 · `App/Persistence/Schema.swift`). **스키마를 바꾸면** `Tools/cloudkit/generate-ckdb.py` 로 파일을 다시 만들고 → `cloudkit-schema.yml` 로 개발 환경에 적용 → 사용자가 CloudKit 콘솔에서 Production 배포 (06-ci §7). 배포 전 판을 올리면 그 기기의 올리기가 거부된다.
 - **고유 식별자 칸은 `uuid` 다.** 설계서의 `id` 가 코드에서는 `uuid` — `PersistentModel` 이 `id` 를 이미 쓴다.
 - **`Packages/Core` 는 Foundation 만 쓴다.** SwiftUI · SwiftData 를 import 하면 리눅스 `swift test` 가 통째로 없어진다 (ADR-0002). 검색 · 태그 정리 · 정렬 · 표시명 · 검증 · 조사(을/를) · 날짜 정규화가 Core 에 있다.
 - **같은 것을 재는 곳은 하나다.** 정렬은 `NameSort`, 태그 정리는 `TagNormalizer`, 표시명은 `DisplayTitle` — 화면이 따로 셈하지 않는다. 사람을 고치는 문은 `PersonStore` 하나다.
@@ -122,7 +122,7 @@ screenshots/     CI 가 찍어 되돌려 커밋한다. 원격 세션의 눈이�
 - 다른 앱 이름 · 상표를 쓰지 않는다. 없는 기능을 설명으로 팔지 않는다.
 - 조사(을/를 · 과/와)는 `Core.Josa` 로 — 받침을 못 가리는 이름은 둘 다 적는다.
 - 글자 수는 세어 보고 적는다 — App Store Connect 칸마다 한도가 다르다.
-- **홍보 영상(유튜브 쇼츠)의 설명과 고정 댓글에는 둘 다 App Store 링크를 넣는다** (2026-11-16 사용자 — 설명에도 링크를 달 수 있게 됐다). 주소는 `docs/store-listing.md` 맨 위. 문안은 `docs/promo-youtube-N.md`, 스크립트는 `docs/promo/`.
+- **홍보 영상(유튜브 쇼츠)의 설명과 고정 댓글에는 둘 다 App Store 링크를 넣는다** (2026-11-16 사용자 — 설명에도 링크를 달 수 있게 됐다). 주소는 `docs/store-listing.md` 맨 위. 문안은 `docs/promo-youtube-N.md`, 스크립트는 `docs/promo/`. **고정 댓글의 다운로드 링크는 이 셋으로 쓴다** (2026-12-19 사용자) — 느린 여백 `https://apps.apple.com/app/id6811515067` · 느린 부자 `https://apps.apple.com/kr/app/id6809116693` · 느린 인연 `https://apps.apple.com/kr/app/id6824067748`(앱 이름이 인코딩된 긴 주소는 쓰지 않는다).
 - **쇼츠 신호 두 개 — 업로드 완료 · 고정 댓글 완료** (2026-11-22 사용자 — *까먹지 않게 항상 리마인드*). 세 앱 쇼츠 공통, 기록은 이 저장소.
   - **업로드 완료 신호** → 그 편 문안 문서 · 앱별 쇼츠 기록 · `docs/promo/calendar/schedule.json`(`status: 예약` · 게시 시각 · `pin: 게시 뒤`) · 달력 PDF · `promo-youtube-stats.md` 일정표를 **함께** 고쳐 커밋한다. 그 답 끝에서 **고정 댓글을 언제 달지 묻는다**(예약이면 게시 시각 뒤).
   - **고정 댓글 완료 신호** → 그 편 `pin: 달림` · 달력 · 일정표를 고친다.
@@ -130,6 +130,7 @@ screenshots/     CI 가 찍어 되돌려 커밋한다. 원격 세션의 눈이�
 - **블로그도 같은 달력에** (2026-11-30 사용자). **블로그 계획의 원본은 비공개 저장소 `helpnara/slow-series-blog` 의 `README.md`** — 수요일 `느린 기술 노트` · 토요일 앱 연재(2026-12-06 사용자). 달력은 그 표를 옮겨 적는다 — 여러 앱에 걸친 글은 앱 칸 `시리즈`(쇼츠 숫자 · 범례에 안 들어감). `schedule.json` 의 `"kind": "blog"` 항목 — `at` 은 날짜만 · 상태 `쓸 것 → 초안 → 게시` · `doc`(저장소:경로) · `where`(올린 곳). 쇼츠 숫자(편 수 · 조회수 · 고정 댓글)에는 넣지 않는다.
   - **블로그 초안 완료 신호** → 그 항목 `status: 초안` · 달력. **블로그 게시 완료 신호** → `status: 게시`(게시일이 다르면 `at` 도) · 그 글 문서 머리 · 달력.
   - 답 끝 한 줄에 `make_calendar.py` 가 찍는 *블로그 — 게시 전* 중 오늘 · 내일 게시할 글도 함께 적는다.
+- **쇼츠 2027 틀** (2026-12-19 사용자 — *27년에 맞게 디자인 개편* · 1월 첫 쇼츠부터). 세 앱 쇼츠는 `docs/promo/template-2027` 의 틀(첫 장면 큰 명조 숫자 · 바탕 돌려 쓰기 · 끝 장면 세 앱 같은 꼴)로 만든다. 인연 장면은 `docs/promo/html/`(HTML). 데스크톱 업로드 요령(태그는 `자세히 보기` 안)도 그 README 에.
 - **"일정 업데이트 해줘" 신호** (2026-12-06 사용자 — *블로그 글과 쇼츠 일정을 관련 repo 에서 확인해서 모두 업데이트*). 달력의 원본은 네 저장소에 흩어져 있다 — 이 신호가 오면 **넷을 모두 받아 대조한 뒤** 달력을 고친다.
   1. **받기** — 각 작업 브랜치를 `git pull`: 이 저장소 `claude/slow-connection` · `helpnara/Asset-management` `claude/iphone-asset-management-design-7aafjc` · `helpnara/MD_Management` `claude/dreamy-pasteur-etli29` · `helpnara/slow-series-blog` `main`(비공개 — 세션에 없으면 `add_repo` 로 읽기 권한으로 붙인다).
   2. **쇼츠** — 편마다 문안 머리의 상태(만듦 · 예약 업로드 · 게시 시각 · 고정 댓글 달림)를 읽어 `schedule.json`(`at` · `title` · `status` · `pin`)과 맞춘다. 부자 `Tools/promo/youtube-shorts.md` · 여백 `docs/promo/youtube-shorts.md` · 인연 `docs/promo-youtube-N.md`. 다른 세션이 만든 편(예: 부자 35편 기획)도 여기서 잡는다. 공개된 편은 `docs/promo-stats/` 의 최신 수집이 채운다.

@@ -13101,6 +13101,7 @@
         "metThrough": "직장",
         "name": "김하늘",
         "organization": "청림소프트",
+        "pastOrganizations": "느린상회 팀장 · 숲길연구소",
         "records": [
           {
             "displayTitle": "분기 회의",
@@ -13742,6 +13743,17 @@
           }
         ],
         "query": "haneul"
+      },
+      {
+        "expected": [
+          {
+            "evidence": "지난 소속 · 느린상회 팀장 · 숲길연구소",
+            "kind": "person",
+            "personID": "11111111-1111-1111-1111-111111111111",
+            "recordID": null
+          }
+        ],
+        "query": "숲길연구"
       }
     ]
   },

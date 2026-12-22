@@ -661,6 +661,12 @@ struct PersonStore {
             undo.append { item.person = owner }
             item.person = kept
         }
+        // 소속 이력 (15판) — 옮긴다.
+        for career in removed.careerEntries ?? [] where !career.isGone {
+            let owner = career.person
+            undo.append { career.person = owner }
+            career.person = kept
+        }
 
         // 사람 열쇠를 들고 있는 것 — 틀의 함께한 사람 · 고쳐 둔 모임 이름.
         let oldKey = removed.uuid.uuidString, newKey = kept.uuid.uuidString
@@ -802,7 +808,8 @@ extension SearchablePerson {
                         location: record.location,
                         tags: record.tags)
                 },
-            englishName: person.englishName)
+            englishName: person.englishName,
+            pastOrganizations: person.pastOrganizationsText)
     }
 }
 

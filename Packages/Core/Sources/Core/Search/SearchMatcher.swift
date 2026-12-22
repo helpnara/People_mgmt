@@ -8,6 +8,8 @@ public struct SearchablePerson: Sendable, Equatable {
     public var nickname: String?
     /// 영문 이름 (14판 · 이슈 167 · D-93).
     public var englishName: String?
+    /// 지난 소속 · 직무 (15판 · 이슈 182) — 소속 이력을 ` · ` 로 이은 글. 옛 소속으로도 찾힌다.
+    public var pastOrganizations: String?
     public var organization: String?
     public var role: String?
     public var relationshipType: String?
@@ -21,11 +23,12 @@ public struct SearchablePerson: Sendable, Equatable {
     public init(id: UUID, name: String, nickname: String? = nil, organization: String? = nil,
                 role: String? = nil, relationshipType: String? = nil, metThrough: String? = nil,
                 firstNote: String? = nil, keyNote: String? = nil, tags: [String] = [], records: [SearchableRecord] = [],
-                englishName: String? = nil) {
+                englishName: String? = nil, pastOrganizations: String? = nil) {
         self.id = id
         self.name = name
         self.nickname = nickname
         self.englishName = englishName
+        self.pastOrganizations = pastOrganizations
         self.organization = organization
         self.role = role
         self.relationshipType = relationshipType
@@ -141,6 +144,7 @@ public struct SearchIndex: Sendable {
                 (person.englishName, "영문 이름"),
                 (person.nickname, "별명"),
                 (person.organization, "소속"),
+                (person.pastOrganizations, "지난 소속"),
                 (person.role, "직무"),
                 (person.relationshipType, "관계 유형"),
                 (person.metThrough, "알게 된 경로"),

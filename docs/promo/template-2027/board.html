@@ -1,0 +1,87 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
+@font-face{font-family:K;font-weight:500;src:url(NotoSansKR-500.ttf)}@font-face{font-family:K;font-weight:700;src:url(NotoSansKR-700.ttf)}@font-face{font-family:K;font-weight:900;src:url(NotoSansKR-900.ttf)}
+@font-face{font-family:S;font-weight:500;src:url(NotoSerifKR-500.ttf)}@font-face{font-family:S;font-weight:700;src:url(NotoSerifKR-700.ttf)}@font-face{font-family:S;font-weight:900;src:url(NotoSerifKR-900.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:K;background:#E9E4DA;color:#23201C;width:1500px;padding:44px 48px}
+h1{font-family:S;font-weight:900;font-size:40px;letter-spacing:-.5px}
+.sub{font-size:16px;color:#6E675D;margin:8px 0 22px;line-height:1.6}
+.row{display:grid;grid-template-columns:190px repeat(3,324px) 1fr;gap:22px;align-items:start;margin-bottom:28px}
+.lab{font-family:S;font-weight:900;font-size:24px;padding-top:8px}.lab small{display:block;font-family:K;font-weight:700;font-size:13px;color:#8C8477;margin-top:6px;line-height:1.5}
+.cap{font-size:12px;font-weight:700;color:#8C8477;margin-bottom:6px;letter-spacing:1px}
+.box{width:324px;height:576px;overflow:hidden;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.f{width:1080px;height:1920px;transform:scale(.3);transform-origin:0 0;position:relative;background:#F5F1E8;overflow:hidden}
+.f .bar{position:absolute;top:0;left:0;right:0;height:16px;background:var(--c)}
+.f .kick{position:absolute;top:92px;left:84px;right:84px;display:flex;justify-content:space-between;align-items:center;font-size:36px;font-weight:700;color:var(--c)}
+.f .kick i{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--c);margin-right:16px;vertical-align:middle}
+.f .kick span:last-child{font-family:S;font-weight:700;color:#8C8477}
+.big{position:absolute;left:84px;right:84px;top:330px;font-family:S;font-weight:900;font-size:230px;line-height:1;letter-spacing:-8px;white-space:nowrap;color:var(--c)}
+.q{position:absolute;left:84px;right:84px;top:640px;font-weight:900;font-size:76px;line-height:1.32;letter-spacing:-1.5px;word-break:keep-all}
+.rule{position:absolute;left:84px;width:120px;top:1010px;height:8px;background:#23201C}
+.hint{position:absolute;left:84px;right:84px;top:1060px;font-size:40px;font-weight:500;color:#6E675D;line-height:1.5;word-break:keep-all}
+.motif{position:absolute;left:84px;right:84px;bottom:190px;height:420px;background:#fff;border-radius:40px;border:3px solid #E4DCCD;padding:56px 60px}
+.dark{background:#22201D}.dark .q{color:#F5F1E8}.dark .hint{color:#B9B1A4}.dark .rule{background:#F5F1E8}.dark .motif{background:#2E2B27;border-color:#3A3631}
+.soft{background:var(--s)}
+.bars div{height:70px;border-radius:14px;margin-bottom:46px;display:flex;align-items:center;padding-left:26px;font-size:34px;font-weight:700;color:#fff}
+.bars span{display:block;font-size:30px;font-weight:700;color:#8C8477;margin-bottom:14px}
+.chk{font-size:44px;font-weight:500;line-height:1.75;color:#3A3631}.chk b{color:var(--c)}
+.person{display:flex;gap:40px;align-items:center}.av{width:170px;height:170px;border-radius:50%;background:var(--s);border:6px solid var(--c);display:flex;align-items:center;justify-content:center;font-family:S;font-weight:900;font-size:80px;color:var(--c)}
+.pn{font-size:56px;font-weight:900;color:#F5F1E8}.pm{font-size:36px;color:#B9B1A4;margin-top:10px}.pm b{color:#E8B9E8}
+.tcap{position:absolute;left:84px;right:84px;top:190px;font-family:S;font-weight:900;font-size:68px;line-height:1.3;word-break:keep-all}
+.tcap em{font-style:normal;color:var(--c)}
+.phone{position:absolute;left:170px;width:740px;top:420px;height:1260px;border-radius:70px;border:16px solid #23201C;overflow:hidden;background:#fff}
+.phone img{width:100%;display:block}
+.step{position:absolute;left:84px;bottom:110px;display:flex;align-items:center;gap:22px;font-size:40px;font-weight:700}
+.step b{width:70px;height:70px;border-radius:50%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-family:S;font-size:40px}
+.end{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.end img{width:280px;height:280px;border-radius:64px;box-shadow:0 20px 50px rgba(0,0,0,.15)}
+.end .nm{font-family:S;font-weight:900;font-size:128px;margin-top:56px;letter-spacing:-2px}
+.end .msg{font-size:44px;color:#6E675D;margin-top:24px;line-height:1.5}
+.end .pill{margin-top:80px;background:#23201C;color:#fff;font-size:46px;font-weight:700;border-radius:999px;padding:30px 64px}
+.end .pill i{font-style:normal;color:var(--c2)}
+.end .fine{font-size:32px;color:#8C8477;margin-top:28px}
+.series{position:absolute;bottom:120px;left:0;right:0;display:flex;justify-content:center;gap:44px;font-size:32px;font-weight:700;color:#A79F92}
+.series span::before{content:"";display:inline-block;width:18px;height:18px;border-radius:50%;background:currentColor;margin-right:12px;vertical-align:middle}
+.series .on{color:#23201C}
+.note{font-size:14px;line-height:1.65;color:#3A3631;padding-top:30px}.note b{display:block;font-family:S;font-size:17px;margin-bottom:6px}
+.prin{background:#F5F1E8;border-radius:14px;padding:18px 22px;margin-bottom:26px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;font-size:14px;line-height:1.6}
+.prin b{display:block;font-family:S;font-size:16px;margin-bottom:4px}
+</style></head><body>
+<h1>느린 나눔 쇼츠 2027 틀 — 시안</h1>
+<div class="sub">1월 편부터. 세 앱이 같은 틀(종이 · 먹 · 명조)을 쓰고, 앱 색은 띠 · 큰 숫자 · 점에만 씁니다. 앱 화면 · 사람 · 숫자는 모두 지어낸 견본입니다.</div>
+<div class="prin">
+<div><b>① 첫 장면 = 큰 숫자 하나</b>그 편의 내 숫자를 명조로 크게. 편마다 숫자가 달라 첫 장면이 서로 닮지 않습니다 — 지금 부자 쇼츠는 매번 같은 초록 화면이었습니다.</div>
+<div><b>② 바탕을 돌려 씁니다</b>종이 · 앱 옅은 색 · 먹(어두운) 셋을 편마다 바꿔, 같은 틀이 이어져도 피드에서 같은 영상처럼 보이지 않게.</div>
+<div><b>③ 앱 화면은 한 문장 + 폰 하나</b>위에 명조 한 문장(누를 곳은 앱 색), 아래 단계 번호. 화면 문구는 코드에서 확인한 것만.</div>
+<div><b>④ 끝 장면은 세 앱 같은 꼴</b>아이콘 · 이름 · 한 줄 · App Store 알약 · 아래에 시리즈 세 이름. 받는 길은 설명 · 고정 댓글.</div>
+</div>
+<!-- 부자 -->
+<div class="row">
+ <div class="lab">느린 부자<small>1-02 후보<br>올해 적립 월 10만원만 올리면</small></div>
+ <div><div class="cap">첫 장면 · 종이 바탕</div><div class="box"><div class="f" style="--c:#B8862A;--s:#FBF3E2"><div class="bar"></div><div class="kick"><span><i></i>느린 부자</span><span>2027</span></div>
+  <div class="big">+10만원</div><div class="q">올해 적립을 10만원만 올리면, 은퇴 때 얼마 차이?</div><div class="rule"></div><div class="hint">35세 · 지금 월 50만원 → 60만원 (예시)</div>
+  <div class="motif bars"><span>지금 계획</span><div style="width:62%;background:#C9BFAE">월 50만원</div><span>10만원 더</span><div style="width:88%;background:#B8862A">월 60만원 → ?</div></div></div></div></div>
+ <div><div class="cap">앱 화면 장면</div><div class="box"><div class="f" style="--c:#B8862A"><div class="bar"></div><div class="tcap">계획 탭 → <em>만약에</em><br>손잡이 한 칸이면</div><div class="phone"><img src="rich-shot.png"></div><div class="step"><b>1</b>매월 적립 칸을 끌어 보세요</div></div></div></div>
+ <div><div class="cap">끝 장면 (세 앱 같은 꼴)</div><div class="box"><div class="f end" style="--c:#B8862A;--c2:#F2C66B"><div class="bar"></div><img src="rich-icon.png"><div class="nm">느린 부자</div><div class="msg">매주 토요일, 우리 집 숫자를<br>계획선과 견줍니다</div><div class="pill">App Store 에서 <i>느린 부자</i></div><div class="fine">무료 · iPhone · iPad · 가입 없음</div><div class="series"><span class="on">느린 부자</span><span>느린 여백</span><span>느린 인연</span></div></div></div></div>
+ <div class="note"><b>부자 — 결정 하나 → 차이</b>큰 숫자는 내가 바꾸는 손잡이(월 10만원 · 1년 · 1%)만. 결과 금액은 앱 화면 장면에서 파이썬으로 셈한 값으로 보여 줍니다.</div>
+</div>
+<!-- 여백 -->
+<div class="row">
+ <div class="lab">느린 여백<small>1-01 후보<br>새해 계획 10개</small></div>
+ <div><div class="cap">첫 장면 · 앱 옅은 색 바탕</div><div class="box"><div class="f soft" style="--c:#4F8A3A;--s:#EAF2E4"><div class="bar"></div><div class="kick"><span><i></i>느린 여백</span><span>2027</span></div>
+  <div class="big">10개</div><div class="q">새해 계획 10개, 1월 31일에 몇 개 남을까?</div><div class="rule"></div><div class="hint">노트 한 장에 적고, 끝낸 것만 체크</div>
+  <div class="motif chk"><b>☑</b> 아침 30분 걷기<br><b>☑</b> 책 한 달에 한 권<br>☐ 영어 단어 하루 10개<br>☐ 일요일 저녁 가계부</div></div></div></div>
+ <div><div class="cap">앱 화면 장면</div><div class="box"><div class="f" style="--c:#4F8A3A"><div class="bar"></div><div class="tcap">노트 한 장에 <em>- [ ]</em><br>끝낸 일만 체크</div><div class="phone"><img src="margin-shot.png"></div><div class="step"><b>1</b>읽기 화면에서 눌러 체크</div></div></div></div>
+ <div><div class="cap">끝 장면 (세 앱 같은 꼴)</div><div class="box"><div class="f end" style="--c:#4F8A3A;--c2:#A9D58F"><div class="bar"></div><img src="margin-icon.png"><div class="nm">느린 여백</div><div class="msg">노트는 내 폴더의<br>.md 파일 그대로</div><div class="pill">App Store 에서 <i>느린 여백</i></div><div class="fine">무료 · iPhone · iPad · 계정 없음</div><div class="series"><span>느린 부자</span><span class="on">느린 여백</span><span>느린 인연</span></div></div></div></div>
+ <div class="note"><b>여백 — 지금 쓸 일 · 내 노트</b>첫 장면 아래 칸은 그 편의 노트 한 장(지어낸 글). 1월은 새해 계획 · 연말정산 서류 · 이력서.</div>
+</div>
+<!-- 인연 -->
+<div class="row">
+ <div class="lab">느린 인연<small>1-03 후보<br>새해 인사, 작년에 못 한 그 사람</small></div>
+ <div><div class="cap">첫 장면 · 먹 바탕</div><div class="box"><div class="f dark" style="--c:#B36BB4;--s:#3A2E3A"><div class="bar"></div><div class="kick"><span><i></i>느린 인연</span><span>2027</span></div>
+  <div class="big">11개월</div><div class="q">새해 인사, 작년에 연락 못 한 그 사람부터</div><div class="rule"></div><div class="hint">마지막으로 만난 게 언제였는지 기억나세요?</div>
+  <div class="motif person"><div class="av">지</div><div><div class="pn">한지우</div><div class="pm">마지막 기록 <b>11개월 전</b><br>대학 동기 · 2016년부터</div></div></div></div></div></div>
+ <div><div class="cap">앱 화면 장면</div><div class="box"><div class="f" style="--c:#8B4C8C"><div class="bar"></div><div class="tcap"><em>사람</em> 화면에서<br>그 사람을 열면</div><div class="phone"><img src="ties-shot.png"></div><div class="step"><b>1</b>오래된 사람부터 한 명</div></div></div></div>
+ <div><div class="cap">끝 장면 (세 앱 같은 꼴)</div><div class="box"><div class="f end" style="--c:#8B4C8C;--c2:#E3B6E3"><div class="bar"></div><img src="ties-icon.png"><div class="nm">느린 인연</div><div class="msg">이 사람을 어떻게 알게 됐고<br>어떤 시간을 함께했는지</div><div class="pill">App Store 에서 <i>느린 인연</i></div><div class="fine">무료 · iPhone · iPad · 가입 없음</div><div class="series"><span>느린 부자</span><span>느린 여백</span><span class="on">느린 인연</span></div></div></div></div>
+ <div class="note"><b>인연 — 한 사람과의 시간</b>첫 장면 아래 칸은 한 사람 카드(지어낸 이름). 숫자는 흐른 시간(11개월 · 10년)만 — 사람 수는 크게 쓰지 않습니다.</div>
+</div>
+</body></html>

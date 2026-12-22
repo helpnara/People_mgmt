@@ -73,6 +73,35 @@ final class Issue169Tests: XCTestCase {
                        "지운 사람에게 한 아니요는 남긴 사람의 쌍으로")
     }
 
+    /// 소속 이력 (이슈 182) — 바꾸며 남기면 한 번에 저장 · 찾기 글에 지난 소속 · 합치면 옮겨 간다.
+    func testCareerIsKeptWithTheEditAndMovesOnMerge() throws {
+        let (_, store) = try makeStore()
+        let garam = try person(store, "가람") { $0.organization = "느린상회"; $0.role = "팀장" }
+        var draft = PersonDraft(person: garam)
+        draft.organization = "빠른연구소"
+        draft.role = "수석"
+        try store.apply(draft, to: garam, career: CareerDraft(organization: "느린상회", role: "팀장", reason: "jobChange"))
+        XCTAssertEqual(garam.organization, "빠른연구소")
+        XCTAssertEqual(garam.sortedCareerEntries.map(\.title), ["느린상회 · 팀장"])
+        XCTAssertEqual(garam.sortedCareerEntries.first?.reason, "jobChange")
+        XCTAssertEqual(garam.pastOrganizationsText, "느린상회 팀장")
+
+        let other = try person(store, "가람 ")
+        try store.merge(garam, into: other)
+        XCTAssertEqual(other.sortedCareerEntries.map(\.title), ["느린상회 · 팀장"], "합치면 이력도 남길 사람에게")
+    }
+
+    func testCareerIsNotSavedWhenTheEditFails() throws {
+        let (_, store) = try makeStore()
+        let narae = try person(store, "나래") { $0.organization = "느린상회" }
+        var draft = PersonDraft(person: narae)
+        draft.organization = "빠른연구소"
+        SaveFailure.isOn = true
+        XCTAssertThrowsError(try store.apply(draft, to: narae, career: CareerDraft(organization: "느린상회", role: "")))
+        SaveFailure.isOn = false
+        XCTAssertTrue(narae.sortedCareerEntries.isEmpty, "저장이 실패하면 이력도 남지 않는다")
+    }
+
     func testRecordNeedsALiveParticipant() throws {
         let (context, store) = try makeStore()
         let a = try person(store, "다온")

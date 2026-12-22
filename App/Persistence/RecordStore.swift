@@ -114,18 +114,29 @@ struct RecordStore {
 
     /// 예정이던 만남을 **안 만난 약속으로 남긴다** (13판 · 이슈 117 · D-81). 지우지 않고 타임라인에 흐리게 남고,
     /// 만남을 세는 곳에서는 모두 빠진다(`countsAsMeeting`). `false` 를 주면 만난 기록으로 되돌린다. 실패하면 옛 값으로.
-    func setDidNotMeet(_ record: Record, _ value: Bool) throws {
-        let before = record.didNotMeet, updatedAt = record.updatedAt
+    func setDidNotMeet(_ record: Record, _ value: Bool, reason: String? = nil) throws {
+        guard !record.isGone else { throw AlreadyGone() }
+        let before = record.didNotMeet, updatedAt = record.updatedAt, note = record.note
         record.didNotMeet = value
+        // 만나지 못한 이유 (이슈 181 · 2026-12-22 사용자) — 적었으면 메모 맨 앞에 한 줄로. 메모라서 찾기 · 내보내기에도 그대로 실린다.
+        if value, let reason = TextNormalization.nilIfEmpty(reason ?? "") {
+            let line = Self.notMetReasonPrefix + reason
+            let joined = TextNormalization.nilIfEmpty(record.note ?? "").map { line + "\n" + $0 } ?? line
+            record.note = String(joined.prefix(Limits.recordNote))
+        }
         record.updatedAt = Date()
         do {
             try commit()
         } catch {
             record.didNotMeet = before
             record.updatedAt = updatedAt
+            record.note = note
             throw error
         }
     }
+
+    /// 만나지 못한 이유 줄의 머리 (이슈 181 · 2026-12-22 사용자 — *만나지 못한 이유* 로).
+    static let notMetReasonPrefix = "만나지 못한 이유: "
 
     /// **다른 날로 다시 잡는다** (이슈 117) — 원래 기록은 안 만난 약속으로 남기고, 같은 사람 · 유형 · 제목 · 메모 · 장소 · 태그로
     /// 새 약속을 고른 날(· 시각)에 만든다. 사진은 그날의 것이라 옮기지 않고, 반복은 원래 회차가 이어 가므로 새 약속에는 두지 않는다.
@@ -283,7 +294,7 @@ struct RecordStore {
     }
 }
 
-extension SchemaV14.Record {
+extension SchemaV15.Record {
     /// 목록에 보일 이름 (요구사항 6.2). 규칙은 `Core.DisplayTitle` 하나다.
     var displayTitle: String { DisplayTitle.make(title: title, note: note) }
 

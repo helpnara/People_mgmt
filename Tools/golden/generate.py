@@ -3194,7 +3194,7 @@ def best_match(term: tuple[str, bool], person: dict):
             return ("tag", f"태그 #{tag} 일치", None)
     if not tag_only:
         for field, label in (("englishName", "영문 이름"), ("nickname", "별명"), ("organization", "소속"),
-                             ("role", "직무"), ("relationshipType", "관계 유형"),
+                             ("pastOrganizations", "지난 소속"), ("role", "직무"), ("relationshipType", "관계 유형"),
                              ("metThrough", "알게 된 경로"), ("firstNote", "첫 인연 메모"),
                              ("keyNote", "기억할 것")):
             if has(person.get(field)):

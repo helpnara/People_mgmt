@@ -2,16 +2,16 @@ import Core
 import Foundation
 import SwiftData
 
-/// 스키마 **14판** — 지금 쓰는 판 (이슈 167 · D-93 · 2026-12-10 사용자).
+/// 스키마 **15판** — 지금 쓰는 판 (이슈 182 · D-98 · 2026-12-22 사용자).
 ///
-/// 13판에서 사람의 **영문 이름** 칸(`englishName`)을 더했다 — 옵셔널 칸 하나라 가벼운 옮기기.
-/// 기존 칸은 13판과 글자 하나 다르지 않아야 한다. 1판부터 있던 `photoReference`(글자)는 쓰지 않은 채 그대로 둔다.
-/// 칸을 또 바꾸면 `SchemaV15` 를 더하고 이 판은 얼린다.
+/// 14판에서 **소속 이력**(`CareerEntry` · 사람의 지난 소속 · 직무 · 바뀐 날 · 사유 · 메모)을 더했다 — 새 모델과 옵셔널 관계 하나라 가벼운 옮기기.
+/// 기존 칸은 14판과 글자 하나 다르지 않아야 한다. 1판부터 있던 `photoReference`(글자)는 쓰지 않은 채 그대로 둔다.
+/// 칸을 또 바꾸면 `SchemaV16` 을 더하고 이 판은 얼린다.
 ///
 /// **CloudKit 제약을 지킨다** (ADR-0001): 유니크 제약 없음 · 모든 속성 기본값 또는 옵셔널 · 모든 관계 옵셔널.
-enum SchemaV14: VersionedSchema {
-    static var versionIdentifier: Schema.Version { Schema.Version(14, 0, 0) }
-    static var models: [any PersistentModel.Type] { [Person.self, Record.self, Tie.self, RecordPhoto.self, ChoiceList.self, SpecialDay.self, TalkItem.self, RecordTemplate.self, CommunityLabel.self] }
+enum SchemaV15: VersionedSchema {
+    static var versionIdentifier: Schema.Version { Schema.Version(15, 0, 0) }
+    static var models: [any PersistentModel.Type] { [Person.self, Record.self, Tie.self, RecordPhoto.self, ChoiceList.self, SpecialDay.self, TalkItem.self, RecordTemplate.self, CommunityLabel.self, CareerEntry.self] }
 
     /// 사람 (요구사항 6.1). 고유 식별자는 `uuid` — `PersistentModel` 이 `id` 를 이미 쓴다.
     @Model
@@ -87,6 +87,9 @@ enum SchemaV14: VersionedSchema {
         /// **다음에 이야기할 것** (11판 · FR-063 · D-78) — 사람을 지우면 함께 지운다.
         @Relationship(deleteRule: .cascade, inverse: \TalkItem.person)
         var talkItems: [TalkItem]? = []
+        /// 소속 이력 (15판 · 이슈 182 · D-98) — 지난 소속 · 직무. 지금 소속은 `organization` · `role` 칸 그대로.
+        @Relationship(deleteRule: .cascade, inverse: \CareerEntry.person)
+        var careerEntries: [CareerEntry]? = []
 
         init(name: String) {
             self.uuid = UUID()
@@ -242,6 +245,35 @@ enum SchemaV14: VersionedSchema {
             self.createdAt = Date()
         }
     }
+    /// **소속 이력 한 줄** (15판 · 이슈 182 · D-98 · 2026-12-22 사용자 — 조직개편 · 인사이동 · 이직) — 그 사람의 **지난** 소속 · 직무와
+    /// 그것이 바뀐 날(= 이 소속을 떠난 날 · 처음 만난 날처럼 정밀도를 고른다) · 사유 · 한 줄 메모. 지금 소속은 사람의 칸이다.
+    @Model
+    final class CareerEntry {
+        var uuid: UUID = UUID()
+        var organization: String?
+        var role: String?
+        /// 바뀐 날 — 날짜만 뜻이 있다(정오). 모르면 nil.
+        var changedAt: Date?
+        /// 0 날짜까지 · 1 월까지 · 2 연도만 (`firstMetPrecision` 과 같다).
+        var changedPrecision: Int = 0
+        /// 사유 열쇠 — `Core.CareerReason`(이직 · 인사이동 · 조직개편 · 승진 · 기타). 비면 고르지 않음.
+        var reason: String?
+        var note: String?
+        var createdAt: Date = Date()
+        var person: Person?
+
+        /// 관계는 저장소에 넣은 **뒤에** 잇는다.
+        init(organization: String?, role: String?, changedAt: Date?, changedPrecision: Int, reason: String?, note: String?) {
+            self.uuid = UUID()
+            self.organization = organization
+            self.role = role
+            self.changedAt = changedAt
+            self.changedPrecision = changedPrecision
+            self.reason = reason
+            self.note = note
+            self.createdAt = Date()
+        }
+    }
     /// **다음에 이야기할 것 한 줄** (11판 · 이슈 88 · FR-063 · D-78 · 2026-11-06 사용자) — 다음에 물어볼 것 · 전할 것.
     /// 끝내면 `isDone` (끝낸 것은 접어 둔다). 차례는 만든 때.
     @Model
@@ -302,15 +334,16 @@ enum SchemaV14: VersionedSchema {
     }
 }
 
-typealias Person = SchemaV14.Person
-typealias Record = SchemaV14.Record
-typealias Tie = SchemaV14.Tie
-typealias RecordPhoto = SchemaV14.RecordPhoto
-typealias ChoiceList = SchemaV14.ChoiceList
-typealias SpecialDay = SchemaV14.SpecialDay
-typealias TalkItem = SchemaV14.TalkItem
-typealias RecordTemplate = SchemaV14.RecordTemplate
-typealias CommunityLabel = SchemaV14.CommunityLabel
+typealias Person = SchemaV15.Person
+typealias Record = SchemaV15.Record
+typealias Tie = SchemaV15.Tie
+typealias RecordPhoto = SchemaV15.RecordPhoto
+typealias ChoiceList = SchemaV15.ChoiceList
+typealias SpecialDay = SchemaV15.SpecialDay
+typealias TalkItem = SchemaV15.TalkItem
+typealias RecordTemplate = SchemaV15.RecordTemplate
+typealias CommunityLabel = SchemaV15.CommunityLabel
+typealias CareerEntry = SchemaV15.CareerEntry
 
 /// 판 사이의 이사 계획.
 /// - 1판 → 2판: 칸 하나를 더하는 **가벼운 옮기기**
@@ -325,12 +358,13 @@ typealias CommunityLabel = SchemaV14.CommunityLabel
 /// - 11판 → 12판: 기록의 반복 칸 · 기록 틀 · 고쳐 둔 모임 이름 모델을 더하는 가벼운 옮기기 (D-79)
 /// - 12판 → 13판: 기록의 안 만난 약속 칸을 더하는 가벼운 옮기기 (D-81)
 /// - 13판 → 14판: 사람의 영문 이름 칸을 더하는 가벼운 옮기기 (D-93)
+/// - 14판 → 15판: 소속 이력 모델을 더하는 가벼운 옮기기 (D-98)
 /// - 2판 → 3판: 칸을 더하고(가벼운 옮기기와 같다), 옮긴 뒤 **한 칸에 들어 있던 연락 수단을 네 칸으로 나눈다** (이슈 11).
 ///   나누지 못한 글은 기타(`contactNote`)에 그대로 남는다 — 잃는 글이 없다. 이미 네 칸 중 하나라도 찬 사람은 건드리지 않는다.
 ///
 /// 실제 옮겨지는지는 `AppTests/MigrationTests.swift` 가 1판 · 2판 저장소를 디스크에 만들어 연다.
 enum SlowConnectionMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self, SchemaV2.self, SchemaV3.self, SchemaV4.self, SchemaV5.self, SchemaV6.self, SchemaV7.self, SchemaV8.self, SchemaV9.self, SchemaV10.self, SchemaV11.self, SchemaV12.self, SchemaV13.self, SchemaV14.self] }
+    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self, SchemaV2.self, SchemaV3.self, SchemaV4.self, SchemaV5.self, SchemaV6.self, SchemaV7.self, SchemaV8.self, SchemaV9.self, SchemaV10.self, SchemaV11.self, SchemaV12.self, SchemaV13.self, SchemaV14.self, SchemaV15.self] }
     static var stages: [MigrationStage] {
         [
             .lightweight(fromVersion: SchemaV1.self, toVersion: SchemaV2.self),
@@ -359,6 +393,8 @@ enum SlowConnectionMigrationPlan: SchemaMigrationPlan {
             .lightweight(fromVersion: SchemaV12.self, toVersion: SchemaV13.self),
             // 13판 → 14판: 사람에 옵셔널 칸 하나(영문 이름)를 더할 뿐 — 가벼운 옮기기 (D-93).
             .lightweight(fromVersion: SchemaV13.self, toVersion: SchemaV14.self),
+            // 14판 → 15판: 소속 이력 모델과 사람의 옵셔널 관계 하나를 더할 뿐 — 가벼운 옮기기 (D-98).
+            .lightweight(fromVersion: SchemaV14.self, toVersion: SchemaV15.self),
         ]
     }
 }
@@ -393,7 +429,7 @@ extension PersistentModel {
     var isGone: Bool { isDeleted || modelContext == nil }
 }
 
-extension SchemaV14.Person {
+extension SchemaV15.Person {
     /// 다음에 이야기할 것 가운데 끝내지 않은 것 — 더한 차례대로 (11판 · FR-063).
     var openTalkItems: [TalkItem] {
         (talkItems ?? []).filter { !$0.isGone && !$0.isDone }

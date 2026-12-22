@@ -15,6 +15,9 @@ struct RecordDetailView: View {
     @State private var errorTitle = "삭제하지 못했습니다"
     /// 예정이던 만남을 안 만났을 때 — 안 만남으로 남기기 · 다른 날로 다시 잡기 · 기록 지우기 (D-62 · 이슈 117).
     @State private var confirmingNoShow = false
+    /// 안 만남으로 남길 때 만나지 못한 이유 한 줄 (이슈 181 · 선택) — 적으면 메모 맨 앞에.
+    @State private var askingNoShowReason = false
+    @State private var noShowReason = ""
     /// 다른 날로 다시 잡기 시트 (이슈 117).
     @State private var rescheduling = false
     /// 다시 잡은 뒤 한 줄 안내 — `11월 24일에 새 약속을 만들었습니다`.
@@ -212,7 +215,14 @@ struct RecordDetailView: View {
             Text(record.isGone ? "" : record.deletionMessage(viewer: nil))
         }
         .confirmationDialog("안 만난 약속", isPresented: $confirmingNoShow, titleVisibility: .visible) {
-            Button("안 만남으로 남기기") { setDidNotMeet(true) }
+            Button("안 만남으로 남기기") {
+                // 이유를 한 줄 묻는다 — 이 창이 내려간 뒤에 띄운다(내려가는 중에 띄우면 묻힌다).
+                noShowReason = ""
+                Task {
+                    try? await Task.sleep(for: .milliseconds(500))
+                    askingNoShowReason = true
+                }
+            }
             Button("다른 날로 다시 잡기") { rescheduling = true }
             Button("기록 지우기", role: .destructive) {
                 // 이 창이 내려간 뒤에 삭제 확인을 띄운다 — 내려가는 중에 띄우면 묻힌다.
@@ -224,6 +234,13 @@ struct RecordDetailView: View {
             Button("취소", role: .cancel) {}
         } message: {
             Text("남겨 두면 타임라인에 흐리게 보이고, 만남을 세는 곳에서는 빠집니다.")
+        }
+        .alert("안 만남으로 남기기", isPresented: $askingNoShowReason) {
+            TextField("만나지 못한 이유 (선택) — 예: 비가 와서 미룸", text: $noShowReason)
+            Button("남기기") { setDidNotMeet(true, reason: noShowReason) }
+            Button("취소", role: .cancel) {}
+        } message: {
+            Text("이유를 적으면 메모 맨 앞에 한 줄로 남습니다. 비워 두어도 됩니다.")
         }
         .alert(errorTitle, isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
             Button("닫기", role: .cancel) {}
@@ -323,9 +340,9 @@ struct RecordDetailView: View {
         .accessibilityIdentifier("notMetBanner")
     }
 
-    private func setDidNotMeet(_ value: Bool) {
+    private func setDidNotMeet(_ value: Bool, reason: String? = nil) {
         do {
-            try RecordStore(context: context).setDidNotMeet(record, value)
+            try RecordStore(context: context).setDidNotMeet(record, value, reason: reason)
             if !value { rescheduledText = nil }
         } catch {
             errorTitle = "저장하지 못했습니다"
