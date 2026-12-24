@@ -549,7 +549,7 @@
       "at": "2026-12-23",
       "app": "시리즈",
       "title": "기술 T5 · 서버가 없는 앱은 자료를 어디에 둘까",
-      "status": "초안",
+      "status": "게시",
       "where": "네이버 블로그",
       "doc": "slow-series-blog:posts/t05-icloud.md",
       "_왜": "12-06 사용자 — 수요일은 느린 기술 노트 · 토요일은 연재 시리즈 (원본 slow-series-blog README) · 12-19 일정 업데이트(slow-series-blog README 83c2307)"
@@ -617,7 +617,7 @@
       "at": "2026-12-30",
       "app": "시리즈",
       "title": "기술 T6 · 돈은 왜 소수로 계산하면 안 되나",
-      "status": "쓸 것",
+      "status": "초안",
       "where": "네이버 블로그",
       "doc": "slow-series-blog:README.md",
       "_왜": "12-06 사용자 — 수요일은 느린 기술 노트 · 토요일은 연재 시리즈 (원본 slow-series-blog README) · 12-19 일정 업데이트(slow-series-blog README 83c2307)"
@@ -645,6 +645,16 @@
       "status": "예약",
       "_왜": "2027 틀 첫 편 · 12-19 사용자가 고름(새해 계획 10개는 12-29 편과 겹쳐 1-11 후보를 당김) · 목록 - [ ] + [[ 잇기 + 노트 정보 끝낸 일 · slow-margin-books.mp4",
       "pin": "게시 뒤"
+    },
+    {
+      "at": "2027-01-02",
+      "app": "시리즈",
+      "title": "연재 7편 · 세 앱이 같은 주에 새 옷을 입었다",
+      "status": "초안",
+      "kind": "blog",
+      "where": "네이버 블로그",
+      "doc": "slow-series-blog:README.md",
+      "_왜": "slow-series-blog README 12월 한눈에 — 01-02 (토) 연재 7편 · 2판"
     },
     {
       "at": "2027-01-02 06:30",
