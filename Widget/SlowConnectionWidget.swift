@@ -360,7 +360,9 @@ struct UpcomingWidgetView: View {
     /// 빈자리 한 줄 — 작은 얼굴 + 두 줄 글. 누르면 그 기록 · 사람으로.
     private func fillerRow(_ filler: Filler) -> some View {
         let row = HStack(alignment: .center, spacing: 10) {
-            AvatarStack(avatars: Array(filler.avatars.prefix(2)), more: filler.more + max(filler.avatars.count - 2, 0), kind: filler.kind, size: 28)
+            // 얼굴은 하나만 — 줄마다 글이 같은 자리에서 시작하고 글 칸이 넓어진다
+            // (빌드 115 사진: 얼굴 둘 + `+1` 인 줄은 글이 밀려 `D-1 · 오후…` · `우리가…` 로 잘렸다).
+            AvatarStack(avatars: Array(filler.avatars.prefix(1)), more: 0, kind: filler.kind, size: 28)
             VStack(alignment: .leading, spacing: 1) {
                 Text(filler.eyebrow)
                     .font(.scaled(11))
