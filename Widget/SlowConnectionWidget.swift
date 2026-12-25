@@ -199,11 +199,14 @@ struct UpcomingWidgetView: View {
             out.append(Filler(eyebrow: memory.phrase, main: item.title ?? "함께한 기록", avatars: item.avatars,
                               more: item.moreCount, url: link(item)))
         }
+        // 오랜만인 사람은 둘까지 (빌드 114 사진 — 한 명이면 오른쪽 아래가 비었다). 그날부터 하루에 한 칸씩 돌린다.
         if let list = summary.longTimeNoSee, !list.isEmpty {
-            let index = ((today - madeDay) % list.count + list.count) % list.count
-            let item = list[index]
-            out.append(Filler(eyebrow: "마지막 만남 " + RelativeDay.phrase(days: today - item.day), main: item.names ?? "오랜만인 사람",
-                              avatars: item.avatars, more: 0, url: link(item)))
+            let start = ((today - madeDay) % list.count + list.count) % list.count
+            for offset in 0..<min(2, list.count) {
+                let item = list[(start + offset) % list.count]
+                out.append(Filler(eyebrow: "마지막 만남 " + RelativeDay.phrase(days: today - item.day), main: item.names ?? "오랜만인 사람",
+                                  avatars: item.avatars, more: 0, url: link(item)))
+            }
         }
         return out
     }
@@ -276,12 +279,12 @@ struct UpcomingWidgetView: View {
                 // 왼쪽 한 칸 · 오른쪽 두 줄 (이슈 183 · 2026-12-26 사용자 — 아래 한 줄로는 오른쪽 절반과 가운데가 비었다).
                 // 오른쪽은 그다음 일정 → 이날의 추억 → 오랜만인 사람 차례로 둘까지.
                 HStack(alignment: .center, spacing: 14) {
-                    VStack(alignment: .leading, spacing: 0) {
+                    // 얼굴과 D-day 를 붙여 가운데에 (빌드 114 사진 — 사이가 크게 벌어졌다).
+                    VStack(alignment: .leading, spacing: 8) {
                         AvatarStack(avatars: item.avatars, more: item.moreCount, kind: item.kind, size: 40)
-                        Spacer(minLength: 6)
                         sentence(item, compact: false)
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                     Rectangle()
                         .fill(Color.rule)
                         .frame(width: 1)
