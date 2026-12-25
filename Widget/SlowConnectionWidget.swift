@@ -289,9 +289,16 @@ struct UpcomingWidgetView: View {
                         .fill(Color.rule)
                         .frame(width: 1)
                         .padding(.vertical, 6)
-                    VStack(alignment: .leading, spacing: 14) {
-                        ForEach(Array(sideRows.enumerated()), id: \.offset) { _, row in
-                            fillerRow(row)
+                    // 두 줄이 칸을 위아래로 반씩 나눠 갖고, 사이에 가는 가로선 (2026-12-26 사용자).
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(sideRows.enumerated()), id: \.offset) { index, row in
+                            if index > 0 {
+                                Rectangle()
+                                    .fill(Color.rule)
+                                    .frame(height: 1)
+                            }
+                            fillerRow(row, large: true)
+                                .frame(maxHeight: .infinity)
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -358,20 +365,22 @@ struct UpcomingWidgetView: View {
     }
 
     /// 빈자리 한 줄 — 작은 얼굴 + 두 줄 글. 누르면 그 기록 · 사람으로.
-    private func fillerRow(_ filler: Filler) -> some View {
-        let row = HStack(alignment: .center, spacing: 10) {
+    /// `large` — 중간 위젯 오른쪽 칸(이슈 183 · 2026-12-26 사용자 — 여백이 많은데 글이 작았다): 얼굴 · 글을 한 단계 크게.
+    private func fillerRow(_ filler: Filler, large: Bool = false) -> some View {
+        let row = HStack(alignment: .center, spacing: large ? 12 : 10) {
             // 얼굴은 하나만 — 줄마다 글이 같은 자리에서 시작하고 글 칸이 넓어진다
             // (빌드 115 사진: 얼굴 둘 + `+1` 인 줄은 글이 밀려 `D-1 · 오후…` · `우리가…` 로 잘렸다).
-            AvatarStack(avatars: Array(filler.avatars.prefix(1)), more: 0, kind: filler.kind, size: 28)
-            VStack(alignment: .leading, spacing: 1) {
+            AvatarStack(avatars: Array(filler.avatars.prefix(1)), more: 0, kind: filler.kind, size: large ? 36 : 28)
+            VStack(alignment: .leading, spacing: large ? 3 : 1) {
                 Text(filler.eyebrow)
-                    .font(.scaled(11))
+                    .font(.scaled(large ? 12 : 11))
                     .foregroundStyle(Color.muted)
                     .lineLimit(1)
                 Text(filler.main)
-                    .font(.scaled(13, weight: .semibold))
+                    .font(.scaled(large ? 16 : 13, weight: .semibold))
                     .foregroundStyle(Color.ink)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
             }
             Spacer(minLength: 0)
         }
