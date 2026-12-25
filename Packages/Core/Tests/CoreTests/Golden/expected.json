@@ -13926,6 +13926,33 @@
       "text": "Loves cafe latte, hiking on weekends and reading history books before bed"
     }
   ],
+  "shortNames": [
+    {
+      "expected": null,
+      "names": []
+    },
+    {
+      "expected": "김하늘",
+      "names": [
+        "김하늘"
+      ]
+    },
+    {
+      "expected": "김하늘 외 1명",
+      "names": [
+        "김하늘",
+        "정유진"
+      ]
+    },
+    {
+      "expected": "김하늘 외 2명",
+      "names": [
+        "김하늘",
+        "정유진",
+        "이도윤"
+      ]
+    }
+  ],
   "spanText": [
     {
       "days": 0,

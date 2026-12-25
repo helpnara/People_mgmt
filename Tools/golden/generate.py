@@ -729,6 +729,13 @@ def on_this_day(items, today_str, limit=ON_THIS_DAY_LIMIT):
     return out
 
 
+def short_names(names):
+    """좁은 칸의 함께할 사람 (이슈 183) — Swift `ShortNames.phrase` 와 같다."""
+    if not names:
+        return None
+    return names[0] if len(names) == 1 else f"{names[0]} 외 {len(names) - 1}명"
+
+
 LTNS_MIN_MEETINGS, LTNS_MIN_GAP, LTNS_MAX_GAP, LTNS_LIMIT = 3, 60, 730, 4
 
 
@@ -3364,6 +3371,7 @@ def build() -> dict:
                             for c in cases["recordSnippet"]]
     out["onThisDay"] = [{"name": c["name"], "items": c["items"], "today": c["today"], "expected": on_this_day(c["items"], c["today"])}
                         for c in cases["onThisDay"]]
+    out["shortNames"] = [{"names": n, "expected": short_names(n)} for n in cases["shortNames"]]
     out["longTimeNoSee"] = [{"name": c["name"], "people": c["people"], "today": c["today"],
                              "expected": long_time_no_see(c["people"], c["today"])} for c in cases["longTimeNoSee"]]
     out["duplicateGroups"] = [{"name": c["name"], "people": c["people"], "distinct": c.get("distinct", []),

@@ -67,13 +67,11 @@ enum WidgetBridge {
         let meetings = mode == .countsOnly ? [] : records.prefix(WidgetSummary.itemLimit).enumerated().map { index, record -> WidgetSummary.Item in
             let people = NameSort.sorted((record.participants ?? []).filter { !$0.isGone && !$0.isMe },
                                          name: \.name, createdAt: \.createdAt)
-            let others = people.map(\.name)
-            let names = others.count > 2 ? "\(others.prefix(2).joined(separator: ", ")) 외 \(others.count - 2)명"
-                                          : others.joined(separator: ", ")
+            let names = ShortNames.phrase(people.map(\.name))
             let faces = showsNames ? people.prefix(WidgetSummary.avatarLimit).map { avatar($0, withPhoto: index < 2) } : []
             return WidgetSummary.Item(kind: .meeting, day: civilDay(record.occurredAt), minute: record.occurredMinute,
                                       title: showsNames ? record.displayTitle : nil,
-                                      names: showsNames && !names.isEmpty ? names : nil,
+                                      names: showsNames ? names : nil,
                                       avatars: Array(faces), moreCount: max(people.count - faces.count, 0),
                                       personID: people.first?.uuid, recordID: record.uuid)
         }
@@ -100,7 +98,7 @@ enum WidgetBridge {
             let shown = faces(people)
             return WidgetSummary.Memory(phrase: found.phrase, item: WidgetSummary.Item(
                 kind: .meeting, day: civilDay(record.occurredAt), minute: nil, title: record.displayTitle,
-                names: people.first?.name, avatars: shown, moreCount: max(people.count - shown.count, 0),
+                names: ShortNames.phrase(people.map(\.name)), avatars: shown, moreCount: max(people.count - shown.count, 0),
                 personID: people.first?.uuid, recordID: record.uuid))
         }
         // 오랜만인 사람 — 지난 2년의 만남을 사람마다 세고, 다가오는 약속이 이미 있는 사람은 뺀다.

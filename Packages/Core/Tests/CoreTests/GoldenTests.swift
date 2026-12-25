@@ -162,6 +162,7 @@ final class GoldenTests: XCTestCase {
         struct OnThisDayItem: Decodable { let id: String; let date: String }
         struct OnThisDayPick: Decodable { let id: String; let yearsAgo: Int; let sameDay: Bool; let phrase: String }
         struct OnThisDayCase: Decodable { let name: String; let items: [OnThisDayItem]; let today: String; let expected: [OnThisDayPick] }
+        struct ShortNamesCase: Decodable { let names: [String]; let expected: String? }
         struct LTNSPerson: Decodable { let id: String; let meetings: Int; let lastDay: Int }
         struct LongTimeNoSeeCase: Decodable { let name: String; let people: [LTNSPerson]; let today: Int; let expected: [String] }
         struct DupPerson: Decodable { let id: UUID; let name: String; let organization: String?; let phones: [String]; let emails: [String]; let englishName: String? }
@@ -310,6 +311,7 @@ final class GoldenTests: XCTestCase {
         let searchSnippet: [SnippetCase]
         let recordSnippet: [RecordSnippetCase]
         let onThisDay: [OnThisDayCase]
+        let shortNames: [ShortNamesCase]
         let longTimeNoSee: [LongTimeNoSeeCase]
         let duplicateGroups: [DuplicateCase]
         let romanize: [RomanizeCase]
@@ -461,6 +463,13 @@ final class GoldenTests: XCTestCase {
             XCTAssertEqual(got.map(\.yearsAgo), c.expected.map(\.yearsAgo), "\(c.name) — 몇 년 전")
             XCTAssertEqual(got.map(\.sameDay), c.expected.map(\.sameDay), "\(c.name) — 같은 날")
             XCTAssertEqual(got.map(\.phrase), c.expected.map(\.phrase), "\(c.name) — 문구")
+        }
+    }
+
+    /// 좁은 칸의 함께할 사람 (이슈 183) — 파이썬 `short_names` 와 같게.
+    func testShortNames() throws {
+        for c in try Self.loadGolden().shortNames {
+            XCTAssertEqual(ShortNames.phrase(c.names), c.expected, "\(c.names)")
         }
     }
 
