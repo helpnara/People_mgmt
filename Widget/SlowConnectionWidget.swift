@@ -146,6 +146,7 @@ extension Font {
 struct UpcomingWidgetView: View {
     let entry: UpcomingEntry
     @Environment(\.widgetFamily) private var family
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var today: Int { WidgetDay.number(of: entry.date) }
 
@@ -160,6 +161,39 @@ struct UpcomingWidgetView: View {
 
     private var hero: WidgetSummary.Item? { lines.first }
     private var rest: [WidgetSummary.Item] { Array(lines.dropFirst()) }
+
+    /// 빈자리 한 줄 (이슈 183) — 위 작은 글(`1년 전 오늘` · `마지막 만남 4개월 전`) + 아래 굵은 글(기록 제목 · 사람 이름).
+    private struct Filler {
+        let eyebrow: String
+        let main: String
+        let avatars: [WidgetSummary.Avatar]
+        let more: Int
+        let url: URL?
+    }
+
+    /// 요약을 쓴 날 — 이날의 추억은 그날에만 맞고, 오랜만인 사람은 그날부터 하루에 한 명씩 돌린다.
+    private var madeDay: Int? { entry.summary.map { WidgetDay.number(of: $0.madeAt) } }
+
+    /// 이날의 추억 → 오랜만인 사람 차례. 건수만(앱 잠금)이면 앱이 쓰지 않아 비어 있다.
+    private var fillers: [Filler] {
+        guard let summary = entry.summary, summary.mode != .countsOnly, let madeDay else { return [] }
+        var out: [Filler] = []
+        if madeDay == today, let memory = summary.memories?.first {
+            let item = memory.item
+            out.append(Filler(eyebrow: memory.phrase, main: item.title ?? "함께한 기록", avatars: item.avatars,
+                              more: item.moreCount, url: link(item)))
+        }
+        if let list = summary.longTimeNoSee, !list.isEmpty {
+            let index = ((today - madeDay) % list.count + list.count) % list.count
+            let item = list[index]
+            out.append(Filler(eyebrow: "마지막 만남 " + RelativeDay.phrase(days: today - item.day), main: item.names ?? "오랜만인 사람",
+                              avatars: item.avatars, more: 0, url: link(item)))
+        }
+        return out
+    }
+
+    /// 글자를 아주 크게 쓰면 빈자리 줄은 넣지 않는다 — 위젯 칸을 넘친다.
+    private var roomForFiller: Bool { typeSize <= .xLarge }
 
     var body: some View {
         content
@@ -196,6 +230,8 @@ struct UpcomingWidgetView: View {
                         countsOnly(summary, compact: compact)
                     } else if let hero {
                         heroView(hero, compact: compact)
+                    } else if roomForFiller, !fillers.isEmpty {
+                        quietWithFillers(compact: compact)
                     } else {
                         quiet("다가오는 약속이 없습니다", "다음 만남을 적어 두면 여기에 보입니다", compact: compact)
                     }
@@ -233,6 +269,9 @@ struct UpcomingWidgetView: View {
                             pill(next)
                         }
                     }
+                } else if roomForFiller, let filler = fillers.first {
+                    // 다음 일정이 없으면 아래 반이 비었다 (이슈 183) — 이날의 추억 · 오랜만인 사람 한 줄.
+                    fillerRow(filler)
                 }
             }
         }
@@ -279,6 +318,49 @@ struct UpcomingWidgetView: View {
                 text
             }
         }
+    }
+
+    /// 빈자리 한 줄 — 작은 얼굴 + 두 줄 글. 누르면 그 기록 · 사람으로.
+    private func fillerRow(_ filler: Filler) -> some View {
+        let row = HStack(alignment: .center, spacing: 10) {
+            AvatarStack(avatars: Array(filler.avatars.prefix(2)), more: filler.more + max(filler.avatars.count - 2, 0), kind: .meeting, size: 28)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(filler.eyebrow)
+                    .font(.scaled(11))
+                    .foregroundStyle(Color.muted)
+                    .lineLimit(1)
+                Text(filler.main)
+                    .font(.scaled(13, weight: .semibold))
+                    .foregroundStyle(Color.ink)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        return Group {
+            if let url = filler.url {
+                Link(destination: url) { row }
+            } else {
+                row
+            }
+        }
+    }
+
+    /// 다가오는 약속이 없을 때 — 한 줄 말 + 빈자리 줄(중간 것은 둘까지, 작은 것은 하나).
+    private func quietWithFillers(compact: Bool) -> some View {
+        VStack(alignment: .leading, spacing: compact ? 8 : 10) {
+            Spacer(minLength: 0)
+            Text("다가오는 약속이 없습니다")
+                .font(.scaled(compact ? 13 : 14, weight: .semibold))
+                .foregroundStyle(Color.ink)
+                .lineLimit(compact ? 2 : 1)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(Array(fillers.prefix(compact ? 1 : 2).enumerated()), id: \.offset) { _, filler in
+                fillerRow(filler)
+            }
+            Spacer(minLength: 0)
+        }
+        // 작은 위젯은 안의 `Link` 가 듣지 않는다 — 위젯 전체를 누르면 첫 줄로.
+        .widgetURL(compact ? fillers.first?.url : nil)
     }
 
     /// 아무것도 없을 때 · 처음 — 한 줄만, 조용하게.

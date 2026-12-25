@@ -748,47 +748,12 @@ struct PeopleListView: View {
         }
     }
 
-    /// 이날의 추억 (이슈 159) — 해마다 그해 오늘의 앞뒤 3일만 읽어(기록이 있는 첫 해까지 · 길어도 60해) `Core.OnThisDay` 가 고른다.
-    /// 날짜 정밀도가 `일` 인 기록 · 안 만난 약속이 아닌 기록만. 홈이 자료를 다시 셀 때 함께 센다.
+    /// 이날의 추억 (이슈 159) — 셈은 `OnThisDayFinder` 하나(위젯과 같다 · 이슈 183). 홈이 자료를 다시 셀 때 함께 센다.
     private func loadOnThisDay(calendar: Calendar) {
-        var first = FetchDescriptor<Record>(sortBy: [SortDescriptor(\.occurredAt)])
-        first.fetchLimit = 1
-        guard let earliest = (try? context.fetch(first))?.first else {
-            onThisDayRecords = []
-            onThisDayLeads = [:]
-            return
-        }
-        let today = UpcomingDays.today(calendar: calendar)
-        let firstYear = max(calendar.component(.year, from: earliest.occurredAt), today.year - 60)
-        var pool: [Record] = []
-        var year = today.year - 1
-        while year >= firstYear - 1 {
-            let anchor = CivilDate.clamped(year: year, month: today.month, day: today.day)
-            if let center = calendar.date(from: DateComponents(year: anchor.year, month: anchor.month, day: anchor.day)),
-               let from = calendar.date(byAdding: .day, value: -OnThisDay.window, to: center),
-               let to = calendar.date(byAdding: .day, value: OnThisDay.window + 1, to: center) {
-                let descriptor = FetchDescriptor<Record>(
-                    predicate: #Predicate<Record> { $0.occurredAt >= from && $0.occurredAt < to && $0.didNotMeet == false }
-                )
-                pool += (try? context.fetch(descriptor)) ?? []
-            }
-            year -= 1
-        }
-        var byID: [String: Record] = [:]
-        var items: [OnThisDay.Item] = []
-        for record in pool where !record.isGone && DatePrecision.of(record.occurredPrecision) == .day {
-            let key = record.uuid.uuidString
-            guard byID[key] == nil else { continue }
-            byID[key] = record
-            let parts = calendar.dateComponents([.year, .month, .day], from: record.occurredAt)
-            items.append(OnThisDay.Item(id: key, date: CivilDate(year: parts.year ?? 2000, month: parts.month ?? 1, day: parts.day ?? 1)))
-        }
-        let picks = OnThisDay.pick(items, today: today)
-        onThisDayRecords = picks.compactMap { byID[$0.id] }
+        let found = OnThisDayFinder.find(in: context, calendar: calendar)
+        onThisDayRecords = found.map(\.record)
         var leads: [UUID: String] = [:]
-        for pick in picks {
-            if let record = byID[pick.id] { leads[record.uuid] = pick.phrase }
-        }
+        for item in found { leads[item.record.uuid] = item.phrase }
         onThisDayLeads = leads
     }
 
