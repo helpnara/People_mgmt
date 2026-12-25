@@ -101,26 +101,32 @@ enum WidgetBridge {
                 names: ShortNames.phrase(people.map(\.name)), avatars: shown, moreCount: max(people.count - shown.count, 0),
                 personID: people.first?.uuid, recordID: record.uuid))
         }
-        // 오랜만인 사람 — 지난 2년의 만남을 사람마다 세고, 다가오는 약속이 이미 있는 사람은 뺀다.
+        // 오랜만인 사람 — 지난 2년의 만남을 사람마다 세고, 다가오는 약속 · 생일 · 기념일이 이미 있는 사람은 뺀다(위젯에 두 번 나오지 않게).
         let todayNumber = today.dayNumber
         let pastStart = calendar.date(byAdding: .day, value: -LongTimeNoSee.maxGap, to: start) ?? start
         let past = ((try? context.fetch(FetchDescriptor<Record>(predicate: #Predicate<Record> {
             $0.occurredAt >= pastStart && $0.occurredAt < start && $0.didNotMeet == false
         }))) ?? []).filter { !$0.isGone }
-        let planned = Set(records.flatMap { ($0.participants ?? []).map(\.uuid) })
-        var tally: [UUID: (person: Person, meetings: Int, lastDay: Int)] = [:]
+        let planned = Set(records.flatMap { ($0.participants ?? []).map(\.uuid) }).union(upcoming.map(\.person.uuid))
+        var tally: [UUID: (person: Person, meetings: Int, lastDay: Int, last: Record)] = [:]
         for record in past {
             let day = civilDay(record.occurredAt)
             for person in record.participants ?? [] where !person.isGone && !person.isMe && !planned.contains(person.uuid) {
-                let old = tally[person.uuid]
-                tally[person.uuid] = (person, (old?.meetings ?? 0) + 1, max(old?.lastDay ?? day, day))
+                guard let old = tally[person.uuid] else {
+                    tally[person.uuid] = (person, 1, day, record)
+                    continue
+                }
+                let isLater = day > old.lastDay || (day == old.lastDay && record.createdAt > old.last.createdAt)
+                tally[person.uuid] = (person, old.meetings + 1, max(old.lastDay, day), isLater ? record : old.last)
             }
         }
         let picked = LongTimeNoSee.pick(tally.map { LongTimeNoSee.Person(id: $0.key.uuidString, meetings: $0.value.meetings, lastDay: $0.value.lastDay) },
                                         today: todayNumber)
         let longTimeNoSee = picked.compactMap { id -> WidgetSummary.Item? in
             guard let uuid = UUID(uuidString: id), let entry = tally[uuid] else { return nil }
-            return WidgetSummary.Item(kind: .meeting, day: entry.lastDay, minute: nil, title: nil, names: entry.person.name,
+            // 제목도 내용도 없는 기록이면 셋째 줄을 비운다.
+            let title = entry.last.displayTitle
+            return WidgetSummary.Item(kind: .meeting, day: entry.lastDay, minute: nil, title: title == DisplayTitle.fallback ? nil : title, names: entry.person.name,
                                       avatars: [avatar(entry.person, withPhoto: true)], personID: uuid)
         }
         return WidgetSummary(mode: mode, madeAt: now, meetings: Array(meetings), meetingCount: records.count,

@@ -96,7 +96,7 @@ public struct WidgetSummary: Codable, Sendable, Equatable {
     public var dayCount: Int
     /// 다음 일정이 없을 때 빈자리 (이슈 183 · 1.1.27) — 앞 판이 쓴 파일에는 없어 nil 로 읽힌다. 건수만이면 nil.
     public var memories: [Memory]?
-    /// 오랜만인 사람 — `day` 는 마지막 만남의 날, `names` 는 그 사람. 차례는 `LongTimeNoSee.pick` (점수 없이 날마다 돌림).
+    /// 오랜만인 사람 — `day` 는 마지막 만남의 날, `names` 는 그 사람, `title` 은 그때 기록의 제목. 차례는 `LongTimeNoSee.pick` (점수 없이 날마다 돌림).
     public var longTimeNoSee: [Item]?
 
     public init(mode: Mode, madeAt: Date, meetings: [Item], meetingCount: Int, days: [Item], dayCount: Int,

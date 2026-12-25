@@ -178,8 +178,8 @@ struct UpcomingWidgetView: View {
         let url: URL?
         /// 그다음 일정의 `D-1` — 종류 색으로 굵게.
         var dDay: String?
-        /// 함께할 사람 `김하늘 외 2명` — 약속 · 이날의 추억에만.
-        var people: String?
+        /// 셋째 줄 — 약속 · 이날의 추억은 `김하늘 외 2명`, 생일 · 기념일은 날짜, 오랜만인 사람은 그때 기록의 제목.
+        var third: String?
     }
 
     /// 오른쪽 두 줄 — 그다음 일정(`D-12 결혼기념일` / 이름, `D-5 오후 6:00` / 제목 / 사람) → 이날의 추억 → 오랜만인 사람.
@@ -190,10 +190,11 @@ struct UpcomingWidgetView: View {
             if item.kind == .meeting {
                 return Filler(eyebrow: item.minute.map { TimeOfDay.text($0) } ?? "", main: label,
                               avatars: item.avatars, more: item.moreCount, kind: item.kind, url: link(item),
-                              dDay: dDay, people: item.names)
+                              dDay: dDay, third: item.names)
             }
             return Filler(eyebrow: item.names == nil ? "" : label, main: item.names ?? label,
-                          avatars: item.avatars, more: item.moreCount, kind: item.kind, url: link(item), dDay: dDay)
+                          avatars: item.avatars, more: item.moreCount, kind: item.kind, url: link(item), dDay: dDay,
+                          third: WidgetDay.short(item.day - today, from: entry.date))
         }
         return Array((next + fillers).prefix(2))
     }
@@ -208,7 +209,7 @@ struct UpcomingWidgetView: View {
         if madeDay == today, let memory = summary.memories?.first {
             let item = memory.item
             out.append(Filler(eyebrow: memory.phrase, main: item.title ?? "함께한 기록", avatars: item.avatars,
-                              more: item.moreCount, url: link(item), people: item.names))
+                              more: item.moreCount, url: link(item), third: item.names))
         }
         // 오랜만인 사람은 둘까지 (빌드 114 사진 — 한 명이면 오른쪽 아래가 비었다). 그날부터 하루에 한 칸씩 돌린다.
         if let list = summary.longTimeNoSee, !list.isEmpty {
@@ -216,7 +217,7 @@ struct UpcomingWidgetView: View {
             for offset in 0..<min(2, list.count) {
                 let item = list[(start + offset) % list.count]
                 out.append(Filler(eyebrow: "마지막 만남 " + RelativeDay.phrase(days: today - item.day), main: item.names ?? "오랜만인 사람",
-                                  avatars: item.avatars, more: 0, url: link(item)))
+                                  avatars: item.avatars, more: 0, url: link(item), third: item.title))
             }
         }
         return out
@@ -350,7 +351,7 @@ struct UpcomingWidgetView: View {
     }
 
     /// 오른쪽 한 줄 — 가는 색 막대 + `D-1 오후 6:00` · 제목 · `김하늘 외 2명`.
-    /// 제목이 한 줄에 안 들어가면 사람 줄을 빼고 제목을 두 줄로 — `…` 로 자르지 않으려고.
+    /// 한 줄에 안 들어가는 글이 있으면 셋째 줄을 빼고 제목을 두 줄로 — `…` 로 자르지 않으려고.
     private func sideRow(_ filler: Filler) -> some View {
         let row = HStack(alignment: .center, spacing: 10) {
             Capsule()
@@ -392,8 +393,8 @@ struct UpcomingWidgetView: View {
                 .font(.scaled(15, weight: .semibold))
                 .foregroundStyle(Color.ink)
                 .lineLimit(wraps ? 2 : 1)
-            if !wraps, let people = filler.people {
-                Text(people)
+            if !wraps, let third = filler.third {
+                Text(third)
                     .font(.scaled(12))
                     .foregroundStyle(Color.muted)
                     .lineLimit(1)
