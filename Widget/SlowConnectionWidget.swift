@@ -168,7 +168,23 @@ struct UpcomingWidgetView: View {
         let main: String
         let avatars: [WidgetSummary.Avatar]
         let more: Int
+        var kind: WidgetSummary.Item.Kind = .meeting
         let url: URL?
+    }
+
+    /// 오른쪽 두 줄 — 그다음 일정(`D-12 · 결혼기념일` / 이름, `D-5 · 오후 6:00` / 제목) → 이날의 추억 → 오랜만인 사람.
+    private var sideRows: [Filler] {
+        let next = rest.prefix(2).map { item -> Filler in
+            let dDay = WidgetSummary.dDay(day: item.day, today: today)
+            let label = item.title ?? KindStyle.label(item.kind)
+            if item.kind == .meeting {
+                return Filler(eyebrow: dDay + (item.minute.map { " · " + TimeOfDay.text($0) } ?? ""), main: label,
+                              avatars: item.avatars, more: item.moreCount, kind: item.kind, url: link(item))
+            }
+            return Filler(eyebrow: dDay + " · " + label, main: item.names ?? label,
+                          avatars: item.avatars, more: item.moreCount, kind: item.kind, url: link(item))
+        }
+        return Array((next + fillers).prefix(2))
     }
 
     /// 요약을 쓴 날 — 이날의 추억은 그날에만 맞고, 오랜만인 사람은 그날부터 하루에 한 명씩 돌린다.
@@ -256,6 +272,27 @@ struct UpcomingWidgetView: View {
                 faces
                 Spacer(minLength: 6)
                 sentence(item, compact: true)
+            } else if roomForFiller, !sideRows.isEmpty {
+                // 왼쪽 한 칸 · 오른쪽 두 줄 (이슈 183 · 2026-12-26 사용자 — 아래 한 줄로는 오른쪽 절반과 가운데가 비었다).
+                // 오른쪽은 그다음 일정 → 이날의 추억 → 오랜만인 사람 차례로 둘까지.
+                HStack(alignment: .center, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        AvatarStack(avatars: item.avatars, more: item.moreCount, kind: item.kind, size: 40)
+                        Spacer(minLength: 6)
+                        sentence(item, compact: false)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    Rectangle()
+                        .fill(Color.rule)
+                        .frame(width: 1)
+                        .padding(.vertical, 6)
+                    VStack(alignment: .leading, spacing: 14) {
+                        ForEach(Array(sideRows.enumerated()), id: \.offset) { _, row in
+                            fillerRow(row)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                }
             } else {
                 HStack(alignment: .center, spacing: 14) {
                     faces
@@ -269,9 +306,6 @@ struct UpcomingWidgetView: View {
                             pill(next)
                         }
                     }
-                } else if roomForFiller, let filler = fillers.first {
-                    // 다음 일정이 없으면 아래 반이 비었다 (이슈 183) — 이날의 추억 · 오랜만인 사람 한 줄.
-                    fillerRow(filler)
                 }
             }
         }
@@ -323,7 +357,7 @@ struct UpcomingWidgetView: View {
     /// 빈자리 한 줄 — 작은 얼굴 + 두 줄 글. 누르면 그 기록 · 사람으로.
     private func fillerRow(_ filler: Filler) -> some View {
         let row = HStack(alignment: .center, spacing: 10) {
-            AvatarStack(avatars: Array(filler.avatars.prefix(2)), more: filler.more + max(filler.avatars.count - 2, 0), kind: .meeting, size: 28)
+            AvatarStack(avatars: Array(filler.avatars.prefix(2)), more: filler.more + max(filler.avatars.count - 2, 0), kind: filler.kind, size: 28)
             VStack(alignment: .leading, spacing: 1) {
                 Text(filler.eyebrow)
                     .font(.scaled(11))
