@@ -8519,6 +8519,133 @@
       "name": "기록 — 유형 열쇠 · 태그"
     }
   ],
+  "longTimeNoSee": [
+    {
+      "expected": [
+        "f",
+        "a",
+        "e"
+      ],
+      "name": "자주 만나던 · 60~730일 · 오늘만큼 돌림",
+      "people": [
+        {
+          "id": "a",
+          "lastDay": 19910,
+          "meetings": 5
+        },
+        {
+          "id": "b",
+          "lastDay": 19900,
+          "meetings": 2
+        },
+        {
+          "id": "c",
+          "lastDay": 19970,
+          "meetings": 4
+        },
+        {
+          "id": "d",
+          "lastDay": 19200,
+          "meetings": 3
+        },
+        {
+          "id": "e",
+          "lastDay": 19940,
+          "meetings": 3
+        },
+        {
+          "id": "f",
+          "lastDay": 19270,
+          "meetings": 10
+        }
+      ],
+      "today": 20000
+    },
+    {
+      "expected": [
+        "e",
+        "a"
+      ],
+      "name": "다음 날은 다른 사람이 앞에",
+      "people": [
+        {
+          "id": "a",
+          "lastDay": 19910,
+          "meetings": 5
+        },
+        {
+          "id": "e",
+          "lastDay": 19940,
+          "meetings": 3
+        },
+        {
+          "id": "f",
+          "lastDay": 19270,
+          "meetings": 10
+        }
+      ],
+      "today": 20001
+    },
+    {
+      "expected": [],
+      "name": "후보가 없으면 빈 목록",
+      "people": [
+        {
+          "id": "a",
+          "lastDay": 19800,
+          "meetings": 2
+        },
+        {
+          "id": "b",
+          "lastDay": 19990,
+          "meetings": 9
+        }
+      ],
+      "today": 20000
+    },
+    {
+      "expected": [
+        "r",
+        "s",
+        "t",
+        "u"
+      ],
+      "name": "많아도 넷까지",
+      "people": [
+        {
+          "id": "p",
+          "lastDay": 19900,
+          "meetings": 3
+        },
+        {
+          "id": "q",
+          "lastDay": 19900,
+          "meetings": 3
+        },
+        {
+          "id": "r",
+          "lastDay": 19900,
+          "meetings": 3
+        },
+        {
+          "id": "s",
+          "lastDay": 19900,
+          "meetings": 3
+        },
+        {
+          "id": "t",
+          "lastDay": 19900,
+          "meetings": 3
+        },
+        {
+          "id": "u",
+          "lastDay": 19900,
+          "meetings": 3
+        }
+      ],
+      "today": 20000
+    }
+  ],
   "louvain": [
     {
       "expected": {
@@ -13797,6 +13924,33 @@
       "expected": "…ading history books before bed",
       "term": "BOOKS",
       "text": "Loves cafe latte, hiking on weekends and reading history books before bed"
+    }
+  ],
+  "shortNames": [
+    {
+      "expected": null,
+      "names": []
+    },
+    {
+      "expected": "김하늘",
+      "names": [
+        "김하늘"
+      ]
+    },
+    {
+      "expected": "김하늘 외 1명",
+      "names": [
+        "김하늘",
+        "정유진"
+      ]
+    },
+    {
+      "expected": "김하늘 외 2명",
+      "names": [
+        "김하늘",
+        "정유진",
+        "이도윤"
+      ]
     }
   ],
   "spanText": [

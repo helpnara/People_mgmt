@@ -162,6 +162,9 @@ final class GoldenTests: XCTestCase {
         struct OnThisDayItem: Decodable { let id: String; let date: String }
         struct OnThisDayPick: Decodable { let id: String; let yearsAgo: Int; let sameDay: Bool; let phrase: String }
         struct OnThisDayCase: Decodable { let name: String; let items: [OnThisDayItem]; let today: String; let expected: [OnThisDayPick] }
+        struct ShortNamesCase: Decodable { let names: [String]; let expected: String? }
+        struct LTNSPerson: Decodable { let id: String; let meetings: Int; let lastDay: Int }
+        struct LongTimeNoSeeCase: Decodable { let name: String; let people: [LTNSPerson]; let today: Int; let expected: [String] }
         struct DupPerson: Decodable { let id: UUID; let name: String; let organization: String?; let phones: [String]; let emails: [String]; let englishName: String? }
         struct CardEnglishNameCase: Decodable { let name: String; let lines: [String]; let person: String; let expected: String? }
         struct DupGroup: Decodable { let ids: [UUID]; let reasons: [String] }
@@ -308,6 +311,8 @@ final class GoldenTests: XCTestCase {
         let searchSnippet: [SnippetCase]
         let recordSnippet: [RecordSnippetCase]
         let onThisDay: [OnThisDayCase]
+        let shortNames: [ShortNamesCase]
+        let longTimeNoSee: [LongTimeNoSeeCase]
         let duplicateGroups: [DuplicateCase]
         let romanize: [RomanizeCase]
         let cardEnglishName: [CardEnglishNameCase]
@@ -459,6 +464,25 @@ final class GoldenTests: XCTestCase {
             XCTAssertEqual(got.map(\.sameDay), c.expected.map(\.sameDay), "\(c.name) — 같은 날")
             XCTAssertEqual(got.map(\.phrase), c.expected.map(\.phrase), "\(c.name) — 문구")
         }
+    }
+
+    /// 좁은 칸의 함께할 사람 (이슈 183) — 파이썬 `short_names` 와 같게.
+    func testShortNames() throws {
+        for c in try Self.loadGolden().shortNames {
+            XCTAssertEqual(ShortNames.phrase(c.names), c.expected, "\(c.names)")
+        }
+    }
+
+    /// 오랜만인 사람 (이슈 183) — 파이썬 `long_time_no_see` 와 같은 사람 · 차례.
+    func testLongTimeNoSee() throws {
+        for c in try Self.loadGolden().longTimeNoSee {
+            let people = c.people.map { LongTimeNoSee.Person(id: $0.id, meetings: $0.meetings, lastDay: $0.lastDay) }
+            XCTAssertEqual(LongTimeNoSee.pick(people, today: c.today), c.expected, c.name)
+        }
+        XCTAssertEqual(LongTimeNoSee.minMeetings, 3)
+        XCTAssertEqual(LongTimeNoSee.minGap, 60)
+        XCTAssertEqual(LongTimeNoSee.maxGap, 730)
+        XCTAssertEqual(LongTimeNoSee.limit, 4)
     }
 
     /// 같은 사람 후보 (이슈 166 · D-92) — 파이썬 `duplicate_groups` 와 같은 묶음 · 근거.

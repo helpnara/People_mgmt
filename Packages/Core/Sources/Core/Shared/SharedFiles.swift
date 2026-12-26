@@ -74,27 +74,46 @@ public struct WidgetSummary: Codable, Sendable, Equatable {
         }
     }
 
+    /// 이날의 추억 한 줄 (이슈 183) — `1년 전 오늘` 과 그 기록. 요약을 쓴 날(`madeAt`)에만 맞는 말이라 위젯은 그날에만 그린다.
+    public struct Memory: Codable, Sendable, Equatable {
+        public let phrase: String
+        /// 기록 — `day` 는 그 기록의 날, `title` · `names` · 얼굴 · 누르면 열 곳.
+        public let item: Item
+
+        public init(phrase: String, item: Item) {
+            self.phrase = phrase
+            self.item = item
+        }
+    }
+
     public var mode: Mode
     public var madeAt: Date
-    /// 오늘부터 14일 안의 약속 — 날 · 시각 차례. 건수만이면 비운다.
+    /// 오늘부터 30일 안의 약속 — 날 · 시각 차례. 건수만이면 비운다.
     public var meetings: [Item]
     public var meetingCount: Int
-    /// 오늘부터 7일 안의 생일 · 기념일. 건수만이면 비운다.
+    /// 오늘부터 30일 안의 생일 · 기념일. 건수만이면 비운다.
     public var days: [Item]
     public var dayCount: Int
+    /// 다음 일정이 없을 때 빈자리 (이슈 183 · 1.1.27) — 앞 판이 쓴 파일에는 없어 nil 로 읽힌다. 건수만이면 nil.
+    public var memories: [Memory]?
+    /// 오랜만인 사람 — `day` 는 마지막 만남의 날, `names` 는 그 사람, `title` 은 그때 기록의 제목. 차례는 `LongTimeNoSee.pick` (점수 없이 날마다 돌림).
+    public var longTimeNoSee: [Item]?
 
-    public init(mode: Mode, madeAt: Date, meetings: [Item], meetingCount: Int, days: [Item], dayCount: Int) {
+    public init(mode: Mode, madeAt: Date, meetings: [Item], meetingCount: Int, days: [Item], dayCount: Int,
+                memories: [Memory]? = nil, longTimeNoSee: [Item]? = nil) {
         self.mode = mode
         self.madeAt = madeAt
         self.meetings = meetings
         self.meetingCount = meetingCount
         self.days = days
         self.dayCount = dayCount
+        self.memories = memories
+        self.longTimeNoSee = longTimeNoSee
     }
 
-    /// 위젯이 보는 날 수.
-    public static let meetingWindow = 14
-    public static let dayWindow = 7
+    /// 위젯이 보는 날 수 — 약속 · 생일과 기념일 모두 30일 (이슈 183 · 2026-12-25 사용자 — 14일 · 7일이면 하나만 잡히는 날이 잦았다).
+    public static let meetingWindow = 30
+    public static let dayWindow = 30
     /// 파일에 담는 줄 수 — 가장 큰 위젯이 그리는 만큼.
     public static let itemLimit = 6
     /// 얼굴 수 · 얼굴 그림의 긴 변(px).

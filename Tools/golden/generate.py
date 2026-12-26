@@ -729,6 +729,26 @@ def on_this_day(items, today_str, limit=ON_THIS_DAY_LIMIT):
     return out
 
 
+def short_names(names):
+    """좁은 칸의 함께할 사람 (이슈 183) — Swift `ShortNames.phrase` 와 같다."""
+    if not names:
+        return None
+    return names[0] if len(names) == 1 else f"{names[0]} 외 {len(names) - 1}명"
+
+
+LTNS_MIN_MEETINGS, LTNS_MIN_GAP, LTNS_MAX_GAP, LTNS_LIMIT = 3, 60, 730, 4
+
+
+def long_time_no_see(people, today, limit=LTNS_LIMIT):
+    """오랜만인 사람 (이슈 183) — Swift `LongTimeNoSee.pick` 과 같다. 점수 없이 식별자 차례를 오늘만큼 돌린다."""
+    eligible = sorted(p["id"] for p in people
+                      if p["meetings"] >= LTNS_MIN_MEETINGS and LTNS_MIN_GAP <= today - p["lastDay"] <= LTNS_MAX_GAP)
+    if not eligible:
+        return []
+    start = today % len(eligible)
+    return (eligible[start:] + eligible[:start])[:limit]
+
+
 def _add_months(d, months):
     index = d.year * 12 + (d.month - 1) + months
     y, m = divmod(index, 12)
@@ -3351,6 +3371,9 @@ def build() -> dict:
                             for c in cases["recordSnippet"]]
     out["onThisDay"] = [{"name": c["name"], "items": c["items"], "today": c["today"], "expected": on_this_day(c["items"], c["today"])}
                         for c in cases["onThisDay"]]
+    out["shortNames"] = [{"names": n, "expected": short_names(n)} for n in cases["shortNames"]]
+    out["longTimeNoSee"] = [{"name": c["name"], "people": c["people"], "today": c["today"],
+                             "expected": long_time_no_see(c["people"], c["today"])} for c in cases["longTimeNoSee"]]
     out["duplicateGroups"] = [{"name": c["name"], "people": c["people"], "distinct": c.get("distinct", []),
                                "expected": duplicate_groups(c["people"], c.get("distinct", []))}
                               for c in cases["duplicateGroups"]]

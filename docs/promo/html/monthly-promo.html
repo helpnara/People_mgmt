@@ -1,0 +1,199 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>부모님과 한 달에 한 번 — 느린 인연 (2027 틀)</title>
+<!-- 2027 틀 · 1-07 칸 (12-25). 말은 코드로 확인: 기록 추가(RecordEditView) 날짜 칸의 '시각 넣기' · '시각' · '반복' 고르기(날짜에 맞춘 이름 — RepeatRule.describe: 반복 안 함 · 매주 토요일 · 2주마다 토요일 · 매달 9일 · 매달 둘째 토요일) ·
+     반복을 고르면 아래 글 '반복하는 약속은 이 회차의 날이 지나거나 결과를 적으면 다음 회차 하나를 앞날짜로 만들어 둡니다.' · 기록 화면의 '매달 둘째 토요일 반복 · 다음 회차를 만들어 두었습니다'(RecordDetailView repeatText).
+     반복은 날짜까지 고른 기록에만. 2027-01-09 = 둘째 토요일 · 다음 회차 2027-02-13(파이썬). 다음 회차 줄의 모양은 예시. 기록은 지어낸 견본. -->
+<style>
+@font-face{font-family:K;font-weight:500;src:url(fonts/NotoSansKR-500.ttf)}@font-face{font-family:K;font-weight:700;src:url(fonts/NotoSansKR-700.ttf)}@font-face{font-family:K;font-weight:900;src:url(fonts/NotoSansKR-900.ttf)}
+@font-face{font-family:S;font-weight:500;src:url(fonts/NotoSerifKR-500.ttf)}@font-face{font-family:S;font-weight:700;src:url(fonts/NotoSerifKR-700.ttf)}@font-face{font-family:S;font-weight:900;src:url(fonts/NotoSerifKR-900.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--c:#8B4C8C;--s:#F5ECF5;--ink:#23201C;--paper:#F5F1E8;--mute:#6E675D;--faint:#8C8477;--line:#E4DCCD}
+body{width:1080px;height:1920px;overflow:hidden;font-family:K;color:var(--ink);background:var(--paper)}
+.sc{position:absolute;inset:0;opacity:0;overflow:hidden;background:var(--paper)}
+.bar{position:absolute;top:0;left:0;right:0;height:16px;background:var(--c);z-index:5}
+.kick{position:absolute;top:92px;left:84px;right:84px;display:flex;justify-content:space-between;align-items:center;font-size:36px;font-weight:700;color:var(--c)}
+.kick i{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--c);margin-right:16px;vertical-align:middle}
+.kick span:last-child{font-family:S;font-weight:700;color:var(--faint)}
+/* 첫 장면 */
+#s0{background:var(--s)}
+.big{position:absolute;left:84px;right:84px;top:300px;font-family:S;font-weight:900;font-size:260px;line-height:1;letter-spacing:-8px;color:var(--c);white-space:nowrap}
+.q{position:absolute;left:84px;right:84px;top:620px;font-weight:900;font-size:80px;line-height:1.3;letter-spacing:-1.5px;word-break:keep-all}
+.rule{position:absolute;left:84px;width:120px;top:1000px;height:8px;background:var(--ink)}
+.hint{position:absolute;left:84px;right:84px;top:1050px;font-size:42px;font-weight:500;color:var(--mute);line-height:1.5;word-break:keep-all}
+.card{position:absolute;left:84px;right:84px;bottom:170px;background:#fff;border-radius:40px;border:3px solid var(--line);padding:54px 60px}
+.card h4{font-family:S;font-weight:900;font-size:50px;margin-bottom:26px}
+.task{font-size:44px;line-height:1.9;color:#3A3631;display:flex;align-items:center;gap:22px}
+.box{width:46px;height:46px;border:4px solid var(--c);border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.box.on{background:var(--c)}.box.on::after{content:"";width:12px;height:22px;border:solid #fff;border-width:0 6px 6px 0;transform:rotate(45deg) translate(-2px,-3px)}
+.lk{color:var(--c);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px}
+.more{font-size:36px;color:var(--faint);margin-top:12px}
+/* 셈 */
+.calc{position:absolute;left:84px;right:84px;top:330px}
+.calc .row{display:flex;align-items:baseline;gap:26px;font-size:60px;font-weight:700;margin-bottom:46px;opacity:0}
+.calc .row b{font-family:S;font-weight:900;font-size:130px;color:var(--c);letter-spacing:-3px}
+.calc .row small{font-size:44px;color:var(--mute);font-weight:500}
+.calc .res{margin-top:70px;padding-top:50px;border-top:8px solid var(--ink);font-weight:900;font-size:76px;line-height:1.35;opacity:0;word-break:keep-all}
+.calc .res em{font-style:normal;color:var(--c)}
+.calc .fine{font-size:34px;color:var(--faint);margin-top:30px;opacity:0}
+/* 앱 화면 장면 */
+.tcap{position:absolute;left:84px;right:84px;top:150px;font-family:S;font-weight:900;font-size:70px;line-height:1.3;word-break:keep-all}
+.tcap em{font-style:normal;color:var(--c)}
+.phone{position:absolute;left:150px;width:780px;top:430px;height:1240px;border-radius:72px;border:16px solid var(--ink);overflow:hidden;background:#FAF7F0}
+.st{height:92px;display:flex;justify-content:space-between;align-items:center;padding:0 48px;font-size:30px;font-weight:700}
+.nav{height:96px;display:flex;align-items:center;justify-content:space-between;padding:0 36px;border-bottom:2px solid #ECE6DB}
+.nav .seg{display:flex;background:#EFE9DE;border-radius:22px;padding:6px}
+.nav .seg span{font-size:30px;font-weight:700;padding:10px 30px;border-radius:18px;color:var(--mute)}
+.nav .seg span.on{background:#fff;color:var(--ink)}
+.nav .dots{font-size:44px;font-weight:900;color:var(--c);letter-spacing:2px}
+.doc{padding:40px 52px}
+.doc h3{font-family:S;font-weight:900;font-size:62px;margin-bottom:30px}
+.doc .task{font-size:40px;line-height:1.95}
+.doc p{font-size:40px;line-height:1.7;color:#3A3631;word-break:keep-all}
+.src{font-size:36px;line-height:1.95;color:#3A3631;font-family:K}
+.src .m{color:var(--ink)}
+.pop{position:absolute;left:90px;right:90px;top:520px;background:#fff;border-radius:26px;box-shadow:0 18px 50px rgba(0,0,0,.18);border:2px solid #E7E0D3;padding:18px 0;opacity:0}
+.pop div{font-size:36px;padding:16px 34px}.pop div.on{background:var(--s);color:var(--c);font-weight:700}
+.step{position:absolute;left:84px;bottom:110px;display:flex;align-items:center;gap:22px;font-size:42px;font-weight:700}
+.step b{width:74px;height:74px;border-radius:50%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-family:S;font-size:42px;flex:none}
+.tap{position:absolute;width:110px;height:110px;border-radius:50%;background:rgba(139,76,140,.28);border:5px solid var(--c);opacity:0}
+.quote{margin-top:30px;border-left:10px solid var(--c);padding:10px 0 10px 34px;font-family:S;font-weight:700;font-size:44px;line-height:1.6}
+/* 노트 정보 시트 */
+.sheet{position:absolute;left:0;right:0;bottom:0;height:900px;background:#F3EEE5;border-radius:44px 44px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.12);padding:34px 40px}
+.sheet .grab{width:110px;height:12px;border-radius:6px;background:#CFC6B6;margin:0 auto 26px}
+.sheet h5{text-align:center;font-size:38px;font-weight:700;margin-bottom:30px}
+.sheet .hd{font-size:28px;font-weight:700;color:var(--faint);margin:26px 20px 12px}
+.sheet .grp{background:#fff;border-radius:24px}
+.sheet .r{display:flex;justify-content:space-between;font-size:38px;padding:26px 30px;border-bottom:2px solid #F0EBE2}
+.sheet .r:last-child{border:none}.sheet .r b{font-weight:700}
+.hl{position:absolute;border:7px solid var(--c);border-radius:26px;opacity:0}
+/* 메시지 */
+#s4{background:var(--ink)}
+.msg{position:absolute;left:84px;right:84px;top:600px;text-align:left}
+.msg div{font-family:S;font-weight:900;font-size:84px;line-height:1.3;color:var(--paper);opacity:0;letter-spacing:-1.5px}
+.msg div em{font-style:normal;color:#E3B6E3}
+.msg p{font-size:46px;color:#B9B1A4;margin-top:70px;opacity:0;line-height:1.5}
+/* 끝 장면 */
+#s6{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#s6 img{width:280px;height:280px;border-radius:64px;box-shadow:0 20px 50px rgba(0,0,0,.15)}
+#s6 .nm{font-family:S;font-weight:900;font-size:128px;margin-top:56px;letter-spacing:-2px}
+#s6 .ms{font-size:44px;color:var(--mute);margin-top:24px;line-height:1.5}
+#s6 .pill{margin-top:80px;background:var(--ink);color:#fff;font-size:46px;font-weight:700;border-radius:999px;padding:30px 64px}
+#s6 .pill i{font-style:normal;color:#E3B6E3}
+#s6 .fine{font-size:32px;color:var(--faint);margin-top:28px}
+.series{position:absolute;bottom:120px;left:0;right:0;display:flex;justify-content:center;gap:44px;font-size:32px;font-weight:700;color:#A79F92}
+.series span::before{content:"";display:inline-block;width:18px;height:18px;border-radius:50%;background:currentColor;margin-right:12px;vertical-align:middle}
+.series .on{color:var(--ink)}
+.foot{position:absolute;bottom:56px;left:84px;right:84px;font-size:26px;color:var(--faint);text-align:center}
+
+#s0{background:var(--s)}
+.pcard{position:absolute;left:84px;right:84px;bottom:170px;background:#2E2B27;border-radius:40px;border:3px solid #3A3631;padding:56px 60px;display:flex;gap:44px;align-items:center}
+.av{width:170px;height:170px;border-radius:50%;background:#3A2E3A;border:6px solid #C58BC6;display:flex;align-items:center;justify-content:center;font-family:S;font-weight:900;font-size:80px;color:#C58BC6;flex:none}
+.pn{font-size:60px;font-weight:900;color:#F5F1E8}.pm{font-size:38px;color:#B9B1A4;margin-top:12px;line-height:1.45}.pm b{color:#E3B6E3}
+.chat{position:absolute;left:84px;right:84px;top:330px}
+.bub{display:inline-block;background:#fff;border:3px solid var(--line);border-radius:40px 40px 40px 12px;padding:30px 40px;font-size:46px;margin-bottom:34px;opacity:0}
+.bub small{display:block;font-size:30px;color:var(--faint);margin-bottom:6px}
+.ios{background:#F2F1F6}
+.lt{font-size:72px;font-weight:900;padding:20px 40px 10px}
+.row2{margin:0 26px 18px;background:#fff;border-radius:30px;padding:28px 30px;display:flex;align-items:center;gap:26px}
+.row2 .a{width:96px;height:96px;border-radius:50%;background:#EDE6EE;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;color:#8B4C8C;flex:none}
+.row2 .nm{font-size:40px;font-weight:700}.row2 .sub{font-size:28px;color:#8C8477;margin-top:4px}
+.row2 .lr{margin-left:auto;font-size:28px;color:#8C8477;white-space:nowrap}
+.row2.hi{outline:7px solid var(--c);outline-offset:-2px}
+.row2.hi .lr{color:var(--c);font-weight:700}
+.form{padding:10px 26px}
+.fh{font-size:26px;color:#8C8477;margin:22px 14px 10px}
+.fg{background:#fff;border-radius:26px;padding:24px 26px}
+.chips{display:flex;flex-wrap:wrap;gap:14px}
+.chip{font-size:30px;padding:14px 26px;border-radius:999px;background:#F1ECF1;color:#5E4A5F}
+.chip.on{background:var(--c);color:#fff;font-weight:700}
+.fl{font-size:36px;padding:14px 4px}.fl.t{font-weight:700;border-bottom:2px solid #F0EBE2}.fl.m{color:#3A3631;line-height:1.5}
+.navt{height:96px;display:flex;align-items:center;justify-content:space-between;padding:0 36px;font-size:34px;font-weight:700}
+.navt span:last-child{color:var(--c)}
+
+.months{position:absolute;left:84px;right:84px;bottom:170px;background:#fff;border-radius:40px;border:3px solid var(--line);padding:44px 50px}
+.months h4{font-size:32px;font-weight:700;color:var(--faint);margin-bottom:24px}
+.mg{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.mg div{height:96px;border-radius:22px;border:4px solid #E4D7E5;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:#B7AE9F}
+.mg div.on{background:var(--c);border-color:var(--c);color:#fff}
+.opt{background:#fff;border-radius:26px;margin:0 26px;box-shadow:0 14px 40px rgba(0,0,0,.14);padding:8px 0;position:absolute;left:30px;right:30px;top:640px;opacity:0}
+.opt div{font-size:32px;padding:20px 34px;display:flex;justify-content:space-between}
+.opt div.on{color:var(--c);font-weight:700}
+.fr2{display:flex;justify-content:space-between;align-items:center;font-size:34px;padding:22px 0;border-bottom:2px solid #F0EBE2}
+.fr2:last-child{border:none}.fr2 .v{color:#3A3631}
+.sw{width:84px;height:50px;border-radius:25px;background:#34C759;position:relative}.sw::after{content:"";position:absolute;right:4px;top:4px;width:42px;height:42px;border-radius:50%;background:#fff}
+.foot2{font-size:25px;color:#8C8477;margin:16px 14px;line-height:1.5}
+.rd .tt{font-family:S;font-weight:900;font-size:52px;margin:26px 40px 8px}
+.rd .dt{font-size:30px;color:#8C8477;margin:0 40px 22px}
+.rd .rp{margin:0 26px;background:#fff;border-radius:26px;padding:26px 28px;font-size:32px;color:#3A3631;display:flex;gap:16px;align-items:flex-start;line-height:1.45}
+.rd .rp b{color:var(--c);font-size:34px}
+.nx{margin:22px 26px 0;background:#fff;border-radius:26px;padding:24px 28px;font-size:30px;opacity:0}
+.nx .h{font-size:26px;color:#8C8477;margin-bottom:8px}
+</style></head><body>
+<section class="sc" id="s0"><div class="bar"></div>
+  <div class="kick"><span><i></i>느린 인연</span><span>2027</span></div>
+  <div class="big">12번</div>
+  <div class="q" style="font-size:72px">부모님과 한 달에 한 번 밥,<br>올해 12번 지킬 수 있을까요?</div>
+  <div class="rule"></div>
+  <div class="hint">작년엔 몇 번이었는지 세어 보셨나요?</div>
+  <div class="months"><h4>작년 · 부모님과 밥</h4><div class="mg"><div class="on">1월</div><div>2월</div><div>3월</div><div>4월</div><div class="on">5월</div><div>6월</div><div>7월</div><div>8월</div><div class="on">9월</div><div>10월</div><div>11월</div><div>12월</div></div></div>
+</section>
+<section class="sc" id="s1"><div class="bar"></div>
+  <div class="kick"><span><i></i>느린 인연</span><span>2027</span></div>
+  <div class="calc" style="top:360px">
+    <div class="res" id="r4" style="margin-top:0;border-top:none;padding-top:0;font-size:64px">약속은 한 번 잡기는 쉬운데,<br>다음 달엔 <em>또 다시 잡아야</em> 해요</div>
+    <div class="res" id="r5" style="margin-top:90px">그래서 처음 한 번만 —<br><em>반복</em>으로</div>
+  </div>
+</section>
+<section class="sc" id="s2"><div class="bar"></div>
+  <div class="tcap" id="c2">기록 추가 → 날짜 · 시각 →<br><em>반복</em></div>
+  <div class="phone ios"><div class="st"><span>9:41</span><span>●●●</span></div>
+    <div class="navt"><span style="color:#8C8477">취소</span><span style="color:#23201C">기록 추가</span><span>저장</span></div>
+    <div class="form">
+      <div class="fh">날짜</div>
+      <div class="fg"><div class="fr2"><span>날짜</span><span class="v">2027. 1. 9.</span></div><div class="fr2"><span>시각 넣기</span><span class="sw"></span></div><div class="fr2"><span>시각</span><span class="v">오후 12:00</span></div><div class="fr2"><span>반복</span><span class="v" id="rv" style="color:#8B4C8C">반복 안 함</span></div></div>
+      <div class="foot2" id="ft2">기본은 오늘입니다. 예정된 만남은 앞날짜로 적어도 됩니다.</div>
+    </div>
+    <div class="opt" id="op"><div>반복 안 함</div><div>매주 토요일</div><div>2주마다 토요일</div><div>매달 9일</div><div class="on">매달 둘째 토요일 <span>✓</span></div></div>
+  </div>
+  <div class="step" id="st2"><b>1</b>매달 둘째 토요일 — 날짜에 맞춰 이름이 붙어요</div>
+</section>
+<section class="sc" id="s3"><div class="bar"></div>
+  <div class="tcap" id="c3">다녀와서 결과를 적으면<br><em>다음 달 약속</em>이 미리</div>
+  <div class="phone ios rd"><div class="st"><span>9:41</span><span>●●●</span></div>
+    <div class="tt">부모님과 점심</div><div class="dt">2027. 1. 9. (토) 오후 12:00 · 식사</div>
+    <div class="rp"><b>↻</b><span>매달 둘째 토요일 반복 · 다음 회차를 만들어 두었습니다</span></div>
+    <div class="nx" id="nx"><div class="h">다음 회차</div>2027. 2. 13. (토) 오후 12:00 · 부모님과 점심</div>
+  </div>
+  <div class="step" id="st3"><b>2</b>다음 회차에서 반복을 끄면 더 만들지 않아요</div>
+</section>
+<section class="sc" id="s4">
+  <div class="msg"><div id="m1">"다음에 또 오자" 대신,</div><div id="m2"><em>다음 달 날짜</em>가 이미</div><p id="m3">올해 첫 약속을, 열두 번의 약속으로</p></div>
+</section>
+<section class="sc" id="s6"><div class="bar"></div>
+  <img src="icon.png" alt=""><div class="nm">느린 인연</div><div class="ms">이 사람을 어떻게 알게 됐고<br>어떤 시간을 함께했는지</div>
+  <div class="pill">App Store 에서 <i>느린 인연</i></div><div class="fine">무료 · iPhone · iPad · 가입 없음</div>
+  <div class="series"><span>느린 부자</span><span>느린 여백</span><span class="on">느린 인연</span></div>
+  <div class="foot">영상 속 기록은 지어낸 견본입니다</div>
+</section><script>
+const $ = id => document.getElementById(id);
+const clamp = (x,a=0,b=1) => Math.min(b, Math.max(a, x));
+const seg = (t,a,b) => clamp((t-a)/(b-a));
+const out = x => 1-Math.pow(1-x,3);
+const SC = { s0:[0,4.6], s1:[4.6,9.6], s2:[9.6,17.0], s3:[17.0,23.4], s4:[23.4,27.4], s6:[27.4,31.4] };
+const DURATION = 31.4;
+function rise(el,t,a,d=0.7,dy=60){ const p=out(seg(t,a,a+d)); el.style.opacity=p; el.style.transform=`translateY(${(1-p)*dy}px)`; }
+function render(t){
+  for (const [k,[a,b]] of Object.entries(SC)) {
+    const fin = k==='s0' ? 1 : seg(t,a,a+0.35), fo = k==='s6' ? 1 : 1-seg(t,b-0.3,b);
+    $(k).style.opacity = (t>=a-0.001 && t<b+0.001) ? Math.min(fin,fo) : 0;
+  }
+  let s=SC.s1[0]; rise($('r4'),t,s+0.2,0.7,40); rise($('r5'),t,s+2.0,0.7,40);
+  s=SC.s2[0]; rise($('c2'),t,s+0.1); rise($('st2'),t,s+0.5,0.6,30);
+  const open=t>s+1.6&&t<s+3.6, chosen=t>s+3.4;
+  $('op').style.opacity=open?seg(t,s+1.6,s+1.9):0;
+  $('rv').textContent=chosen?'매달 둘째 토요일':'반복 안 함';
+  $('ft2').textContent=chosen?'반복하는 약속은 이 회차의 날이 지나거나 결과를 적으면 다음 회차 하나를 앞날짜로 만들어 둡니다.':'기본은 오늘입니다. 예정된 만남은 앞날짜로 적어도 됩니다.';
+  s=SC.s3[0]; rise($('c3'),t,s+0.1); rise($('nx'),t,s+1.4,0.6,30); rise($('st3'),t,s+2.4,0.6,30);
+  s=SC.s4[0]; rise($('m1'),t,s+0.2,0.6,30); rise($('m2'),t,s+0.9,0.6,30); rise($('m3'),t,s+1.9,0.6,20);
+}
+render(0);
+</script></body></html>

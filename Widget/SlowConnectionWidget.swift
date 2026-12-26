@@ -69,7 +69,7 @@ struct UpcomingProvider: TimelineProvider {
         let today = WidgetDay.number(of: now)
         return WidgetSummary(mode: .names, madeAt: now,
                              meetings: [
-                                 .init(kind: .meeting, day: today, minute: 18 * 60, title: "가족 저녁식사", names: "김하늘, 정유진 외 1명",
+                                 .init(kind: .meeting, day: today, minute: 18 * 60, title: "가족 저녁식사", names: "김하늘 외 2명",
                                        avatars: [.init(initial: "김", photo: nil), .init(initial: "정", photo: nil), .init(initial: "이", photo: nil)]),
                                  .init(kind: .meeting, day: today + 5, minute: 17 * 60 + 30, title: "저녁식사", names: "이도윤 외 1명",
                                        avatars: [.init(initial: "이", photo: nil)], moreCount: 1),
@@ -86,6 +86,12 @@ enum WidgetDay {
     static func number(of date: Date, calendar: Calendar = .current) -> Int {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         return CivilDate(year: parts.year ?? 2000, month: parts.month ?? 1, day: parts.day ?? 1).dayNumber
+    }
+
+    /// 며칠 뒤의 `12월 28일`.
+    static func short(_ days: Int, from date: Date, calendar: Calendar = .current) -> String {
+        let parts = calendar.dateComponents([.month, .day], from: calendar.date(byAdding: .day, value: days, to: date) ?? date)
+        return "\(parts.month ?? 1)월 \(parts.day ?? 1)일"
     }
 
     /// `11월 6일 (목)`.
@@ -146,6 +152,7 @@ extension Font {
 struct UpcomingWidgetView: View {
     let entry: UpcomingEntry
     @Environment(\.widgetFamily) private var family
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var today: Int { WidgetDay.number(of: entry.date) }
 
@@ -160,6 +167,64 @@ struct UpcomingWidgetView: View {
 
     private var hero: WidgetSummary.Item? { lines.first }
     private var rest: [WidgetSummary.Item] { Array(lines.dropFirst()) }
+
+    /// 빈자리 한 줄 (이슈 183) — 위 작은 글(`1년 전 오늘` · `마지막 만남 4개월 전`) + 아래 굵은 글(기록 제목 · 사람 이름).
+    private struct Filler {
+        let eyebrow: String
+        let main: String
+        let avatars: [WidgetSummary.Avatar]
+        let more: Int
+        var kind: WidgetSummary.Item.Kind = .meeting
+        let url: URL?
+        /// 그다음 일정의 `D-1` — 종류 색으로 굵게.
+        var dDay: String?
+        /// 셋째 줄 — 약속 · 이날의 추억은 `김하늘 외 2명`, 생일 · 기념일은 날짜, 오랜만인 사람은 그때 기록의 제목.
+        var third: String?
+    }
+
+    /// 오른쪽 두 줄 — 그다음 일정(`D-12 결혼기념일` / 이름, `D-5 오후 6:00` / 제목 / 사람) → 이날의 추억 → 오랜만인 사람.
+    private var sideRows: [Filler] {
+        let next = rest.prefix(2).map { item -> Filler in
+            let dDay = WidgetSummary.dDay(day: item.day, today: today)
+            let label = item.title ?? KindStyle.label(item.kind)
+            if item.kind == .meeting {
+                return Filler(eyebrow: item.minute.map { TimeOfDay.text($0) } ?? "", main: label,
+                              avatars: item.avatars, more: item.moreCount, kind: item.kind, url: link(item),
+                              dDay: dDay, third: item.names)
+            }
+            return Filler(eyebrow: item.names == nil ? "" : label, main: item.names ?? label,
+                          avatars: item.avatars, more: item.moreCount, kind: item.kind, url: link(item), dDay: dDay,
+                          third: WidgetDay.short(item.day - today, from: entry.date))
+        }
+        return Array((next + fillers).prefix(2))
+    }
+
+    /// 요약을 쓴 날 — 이날의 추억은 그날에만 맞고, 오랜만인 사람은 그날부터 하루에 한 명씩 돌린다.
+    private var madeDay: Int? { entry.summary.map { WidgetDay.number(of: $0.madeAt) } }
+
+    /// 이날의 추억 → 오랜만인 사람 차례. 건수만(앱 잠금)이면 앱이 쓰지 않아 비어 있다.
+    private var fillers: [Filler] {
+        guard let summary = entry.summary, summary.mode != .countsOnly, let madeDay else { return [] }
+        var out: [Filler] = []
+        if madeDay == today, let memory = summary.memories?.first {
+            let item = memory.item
+            out.append(Filler(eyebrow: memory.phrase, main: item.title ?? "함께한 기록", avatars: item.avatars,
+                              more: item.moreCount, url: link(item), third: item.names))
+        }
+        // 오랜만인 사람은 둘까지 (빌드 114 사진 — 한 명이면 오른쪽 아래가 비었다). 그날부터 하루에 한 칸씩 돌린다.
+        if let list = summary.longTimeNoSee, !list.isEmpty {
+            let start = ((today - madeDay) % list.count + list.count) % list.count
+            for offset in 0..<min(2, list.count) {
+                let item = list[(start + offset) % list.count]
+                out.append(Filler(eyebrow: "마지막 만남 " + RelativeDay.phrase(days: today - item.day), main: item.names ?? "오랜만인 사람",
+                                  avatars: item.avatars, more: 0, url: link(item), third: item.title))
+            }
+        }
+        return out
+    }
+
+    /// 글자를 아주 크게 쓰면 빈자리 줄은 넣지 않는다 — 위젯 칸을 넘친다.
+    private var roomForFiller: Bool { typeSize <= .xLarge }
 
     var body: some View {
         content
@@ -196,6 +261,8 @@ struct UpcomingWidgetView: View {
                         countsOnly(summary, compact: compact)
                     } else if let hero {
                         heroView(hero, compact: compact)
+                    } else if roomForFiller, !fillers.isEmpty {
+                        quietWithFillers(compact: compact)
                     } else {
                         quiet("다가오는 약속이 없습니다", "다음 만남을 적어 두면 여기에 보입니다", compact: compact)
                     }
@@ -220,29 +287,124 @@ struct UpcomingWidgetView: View {
                 faces
                 Spacer(minLength: 6)
                 sentence(item, compact: true)
+            } else if roomForFiller, !sideRows.isEmpty {
+                // 왼쪽 한 칸 · 오른쪽 두 줄 (이슈 183 · 2026-12-26 사용자). 높이가 모자라는 작은 화면 · 큰 글자에서는 전 모양으로.
+                ViewThatFits(in: .vertical) {
+                    twoColumns(item)
+                    wide(item, faces: faces)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             } else {
-                HStack(alignment: .center, spacing: 14) {
-                    faces
-                    sentence(item, compact: false)
-                    Spacer(minLength: 0)
-                }
-                Spacer(minLength: 6)
-                if !rest.isEmpty {
-                    HStack(spacing: 6) {
-                        ForEach(Array(rest.prefix(2).enumerated()), id: \.offset) { _, next in
-                            pill(next)
-                        }
-                    }
-                }
+                wide(item, faces: faces)
             }
         }
         .widgetURL(link(item))
     }
 
-    /// `D-DAY` 크게 · 제목 · `오늘 오후 6:00 · 김하늘 외 2명`.
+    /// 왼쪽 — 다음 일정(얼굴 · D-day · 제목). 오른쪽 — 그다음 일정 → 이날의 추억 → 오랜만인 사람 차례로 둘까지, 색 막대와 글로
+    /// (2026-12-26 사용자 — 시안 C). **오른쪽 위아래 끝은 왼쪽 칸에 맞춘다**: 높이는 더 큰 칸의 제 높이로 정하고(`fixedSize`)
+    /// 첫 줄은 위 끝에, 둘째 줄은 아래 끝에 붙인다.
+    private func twoColumns(_ item: WidgetSummary.Item) -> some View {
+        let rows = sideRows
+        return HStack(alignment: .center, spacing: 14) {
+            VStack(alignment: .leading, spacing: 8) {
+                AvatarStack(avatars: item.avatars, more: item.moreCount, kind: item.kind, size: 40)
+                sentence(item, compact: false)
+            }
+            .frame(width: Font.scaledLength(136), alignment: .leading)
+            Rectangle()
+                .fill(Color.rule)
+                .frame(width: 1)
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                    if index > 0 {
+                        Rectangle()
+                            .fill(Color.rule)
+                            .frame(height: 1)
+                    }
+                    sideRow(row)
+                        .frame(maxHeight: .infinity, alignment: rows.count == 1 ? .center : (index == 0 ? .top : .bottom))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// 전 모양 — 얼굴 옆에 글, 아래 알약 둘.
+    private func wide(_ item: WidgetSummary.Item, faces: AvatarStack) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 14) {
+                faces
+                sentence(item, compact: false)
+                Spacer(minLength: 0)
+            }
+            Spacer(minLength: 6)
+            if !rest.isEmpty {
+                HStack(spacing: 6) {
+                    ForEach(Array(rest.prefix(2).enumerated()), id: \.offset) { _, next in
+                        pill(next)
+                    }
+                }
+            }
+        }
+    }
+
+    /// 오른쪽 한 줄 — 가는 색 막대 + `D-1 오후 6:00` · 제목 · `김하늘 외 2명`.
+    /// 한 줄에 안 들어가는 글이 있으면 셋째 줄을 빼고 제목을 두 줄로 — `…` 로 자르지 않으려고.
+    private func sideRow(_ filler: Filler) -> some View {
+        let row = HStack(alignment: .center, spacing: 10) {
+            Capsule()
+                .fill(KindStyle.ink(filler.kind))
+                .frame(width: 3)
+                .widgetAccentable()
+            ViewThatFits(in: .horizontal) {
+                sideText(filler, wraps: false)
+                sideText(filler, wraps: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        return Group {
+            if let url = filler.url {
+                Link(destination: url) { row }
+            } else {
+                row
+            }
+        }
+    }
+
+    private func sideText(_ filler: Filler, wraps: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            HStack(spacing: 4) {
+                if let dDay = filler.dDay {
+                    Text(dDay)
+                        .font(.scaled(12, weight: .bold))
+                        .foregroundStyle(KindStyle.ink(filler.kind))
+                }
+                if !filler.eyebrow.isEmpty {
+                    Text(filler.eyebrow)
+                        .font(.scaled(12))
+                        .foregroundStyle(Color.muted)
+                }
+            }
+            .lineLimit(1)
+            Text(filler.main)
+                .font(.scaled(15, weight: .semibold))
+                .foregroundStyle(Color.ink)
+                .lineLimit(wraps ? 2 : 1)
+            if !wraps, let third = filler.third {
+                Text(third)
+                    .font(.scaled(12))
+                    .foregroundStyle(Color.muted)
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    /// `D-DAY` 크게 · 제목 · `오후 6:00 · 김하늘 외 2명`(오늘) · `12월 28일 · 박서준`.
     private func sentence(_ item: WidgetSummary.Item, compact: Bool) -> some View {
-        let when = RelativeDay.phrase(days: today - item.day) + (item.minute.map { " " + TimeOfDay.text($0) } ?? "")
-        let detail = [when, compact ? nil : item.names].compactMap { $0 }.joined(separator: " · ")
+        let details = self.details(item, compact: compact)
         return VStack(alignment: .leading, spacing: 2) {
             Text(WidgetSummary.dDay(day: item.day, today: today))
                 .font(.scaledRounded(compact ? 28 : 30))
@@ -254,13 +416,37 @@ struct UpcomingWidgetView: View {
                 .font(.scaled(compact ? 14 : 15, weight: .semibold))
                 .foregroundStyle(Color.ink)
                 .lineLimit(1)
+                .minimumScaleFactor(0.75)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(detail)
-                .font(.scaled(11))
-                .foregroundStyle(Color.muted)
-                .lineLimit(1)
-                .fixedSize(horizontal: false, vertical: true)
+            // 들어가는 가장 긴 말로 — `…` 로 자르지 않는다 (2026-12-26 사용자).
+            ViewThatFits(in: .horizontal) {
+                ForEach(details, id: \.self) { detail in
+                    Text(detail)
+                        .font(.scaled(11))
+                        .foregroundStyle(Color.muted)
+                        .lineLimit(1)
+                }
+            }
         }
+    }
+
+    /// 제목 아래 한 줄의 후보 — 긴 것부터. 큰 D-day 가 남은 날을 이미 말하므로 중간 위젯은 날짜로 적고, 오늘이면 시각만.
+    private func details(_ item: WidgetSummary.Item, compact: Bool) -> [String] {
+        let time = item.minute.map { TimeOfDay.text($0) }
+        if compact {
+            return [[RelativeDay.phrase(days: today - item.day), time].compactMap { $0 }.joined(separator: " ")]
+        }
+        let date: String? = item.day == today ? nil : WidgetDay.short(item.day - today, from: entry.date)
+        let when = [date, time].compactMap { $0 }.joined(separator: " ")
+        let long: String = when.isEmpty ? "오늘" : when
+        let short: String = time ?? date ?? "오늘"
+        var out: [String] = []
+        if let names = item.names {
+            out = [long + " · " + names, short + " · " + names]
+        }
+        out += [long, short]
+        // 같은 말이 겹치면 하나만 — `ForEach` 의 식별자로 쓴다.
+        return out.enumerated().filter { index, text in out.firstIndex(of: text) == index }.map(\.element)
     }
 
     /// 그다음 하나 — `D-5 저녁식사` 알약. 누르면 그것으로.
@@ -279,6 +465,52 @@ struct UpcomingWidgetView: View {
                 text
             }
         }
+    }
+
+    /// 빈자리 한 줄 — 작은 얼굴 + 두 줄 글. 누르면 그 기록 · 사람으로.
+    private func fillerRow(_ filler: Filler) -> some View {
+        let row = HStack(alignment: .center, spacing: 10) {
+            // 얼굴은 하나만 — 줄마다 글이 같은 자리에서 시작하고 글 칸이 넓어진다
+            // (빌드 115 사진: 얼굴 둘 + `+1` 인 줄은 글이 밀려 시각 · 제목이 잘렸다).
+            AvatarStack(avatars: Array(filler.avatars.prefix(1)), more: 0, kind: filler.kind, size: 28)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(filler.eyebrow)
+                    .font(.scaled(11))
+                    .foregroundStyle(Color.muted)
+                    .lineLimit(1)
+                Text(filler.main)
+                    .font(.scaled(13, weight: .semibold))
+                    .foregroundStyle(Color.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+            }
+            Spacer(minLength: 0)
+        }
+        return Group {
+            if let url = filler.url {
+                Link(destination: url) { row }
+            } else {
+                row
+            }
+        }
+    }
+
+    /// 다가오는 약속이 없을 때 — 한 줄 말 + 빈자리 줄(중간 것은 둘까지, 작은 것은 하나).
+    private func quietWithFillers(compact: Bool) -> some View {
+        VStack(alignment: .leading, spacing: compact ? 8 : 10) {
+            Spacer(minLength: 0)
+            Text("다가오는 약속이 없습니다")
+                .font(.scaled(compact ? 13 : 14, weight: .semibold))
+                .foregroundStyle(Color.ink)
+                .lineLimit(compact ? 2 : 1)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(Array(fillers.prefix(compact ? 1 : 2).enumerated()), id: \.offset) { _, filler in
+                fillerRow(filler)
+            }
+            Spacer(minLength: 0)
+        }
+        // 작은 위젯은 안의 `Link` 가 듣지 않는다 — 위젯 전체를 누르면 첫 줄로.
+        .widgetURL(compact ? fillers.first?.url : nil)
     }
 
     /// 아무것도 없을 때 · 처음 — 한 줄만, 조용하게.

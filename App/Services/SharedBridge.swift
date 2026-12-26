@@ -13,7 +13,8 @@ enum SharedContainer {
 
 /// **홈 화면 위젯의 요약** (이슈 100 · FR-075) — 자료가 바뀔 때 · 앱이 앞으로 나올 때 · 설정을 바꿀 때 새로 쓰고 위젯을 다시 그리게 한다.
 ///
-/// - 오늘부터 14일 안의 약속, 7일 안의 생일 · 기념일. 셈은 앱(`UpcomingDays` · `TimelineSort`)이 하고 위젯은 그리기만.
+/// - 오늘부터 30일 안의 약속 · 생일 · 기념일 (이슈 183 · 전에는 14일 · 7일). 다음 일정이 없을 때 빈자리에 그릴
+///   이날의 추억(`OnThisDayFinder` — 홈과 같은 셈)과 오랜만인 사람(`Core.LongTimeNoSee`)도 함께 쓴다. 셈은 앱(`UpcomingDays` · `TimelineSort`)이 하고 위젯은 그리기만.
 /// - 제목 · 이름 · 얼굴을 늘 쓴다. 앱 잠금이 켜져 있으면 건수만 쓴다 (D-79). 설정 `위젯에 이름 숨기기` 는 1.1.10 에서 없앴다
 ///   (이슈 106 · 2026-11-09 사용자 — 종류만 보이는 위젯은 쓸모가 없다). 전에 켜 둔 값(`widget.hideNames`)은 읽지 않는다.
 /// - 견본 둘러보기 중에는 쓰지 않는다 — 견본 사람이 내 홈 화면에 나오지 않게 (D-55).
@@ -66,13 +67,11 @@ enum WidgetBridge {
         let meetings = mode == .countsOnly ? [] : records.prefix(WidgetSummary.itemLimit).enumerated().map { index, record -> WidgetSummary.Item in
             let people = NameSort.sorted((record.participants ?? []).filter { !$0.isGone && !$0.isMe },
                                          name: \.name, createdAt: \.createdAt)
-            let others = people.map(\.name)
-            let names = others.count > 2 ? "\(others.prefix(2).joined(separator: ", ")) 외 \(others.count - 2)명"
-                                          : others.joined(separator: ", ")
+            let names = ShortNames.phrase(people.map(\.name))
             let faces = showsNames ? people.prefix(WidgetSummary.avatarLimit).map { avatar($0, withPhoto: index < 2) } : []
             return WidgetSummary.Item(kind: .meeting, day: civilDay(record.occurredAt), minute: record.occurredMinute,
                                       title: showsNames ? record.displayTitle : nil,
-                                      names: showsNames && !names.isEmpty ? names : nil,
+                                      names: showsNames ? names : nil,
                                       avatars: Array(faces), moreCount: max(people.count - faces.count, 0),
                                       personID: people.first?.uuid, recordID: record.uuid)
         }
@@ -85,8 +84,55 @@ enum WidgetBridge {
                                avatars: showsNames ? [avatar(day.person, withPhoto: index < 2)] : [],
                                personID: day.person.uuid)
         }
+        guard mode != .countsOnly else {
+            return WidgetSummary(mode: mode, madeAt: now, meetings: [], meetingCount: records.count, days: [], dayCount: upcoming.count)
+        }
+        func faces(_ people: [Person]) -> [WidgetSummary.Avatar] {
+            people.prefix(WidgetSummary.avatarLimit).map { avatar($0, withPhoto: true) }
+        }
+        // 이날의 추억 — 홈 카드와 같은 셈. 하나면 넉넉하다(위젯은 한 줄).
+        let memories = OnThisDayFinder.find(in: context, calendar: calendar, now: now).prefix(1).map { found -> WidgetSummary.Memory in
+            let record = found.record
+            let people = NameSort.sorted((record.participants ?? []).filter { !$0.isGone && !$0.isMe },
+                                         name: \.name, createdAt: \.createdAt)
+            let shown = faces(people)
+            return WidgetSummary.Memory(phrase: found.phrase, item: WidgetSummary.Item(
+                kind: .meeting, day: civilDay(record.occurredAt), minute: nil, title: record.displayTitle,
+                names: ShortNames.phrase(people.map(\.name)), avatars: shown, moreCount: max(people.count - shown.count, 0),
+                personID: people.first?.uuid, recordID: record.uuid))
+        }
+        // 오랜만인 사람 — 지난 2년의 만남을 사람마다 세고, 다가오는 약속 · 생일 · 기념일이 이미 있는 사람은 뺀다(위젯에 두 번 나오지 않게).
+        let todayNumber = today.dayNumber
+        let pastStart = calendar.date(byAdding: .day, value: -LongTimeNoSee.maxGap, to: start) ?? start
+        let past = ((try? context.fetch(FetchDescriptor<Record>(predicate: #Predicate<Record> {
+            $0.occurredAt >= pastStart && $0.occurredAt < start && $0.didNotMeet == false
+        }))) ?? []).filter { !$0.isGone }
+        let planned = Set(records.flatMap { ($0.participants ?? []).map(\.uuid) }).union(upcoming.map(\.person.uuid))
+        var tally: [UUID: (person: Person, meetings: Int, lastDay: Int, last: Record)] = [:]
+        for record in past {
+            let day = civilDay(record.occurredAt)
+            for person in record.participants ?? [] where !person.isGone && !person.isMe && !planned.contains(person.uuid) {
+                guard let old = tally[person.uuid] else {
+                    tally[person.uuid] = (person, 1, day, record)
+                    continue
+                }
+                let isLater = day > old.lastDay || (day == old.lastDay && record.createdAt > old.last.createdAt)
+                tally[person.uuid] = (person, old.meetings + 1, max(old.lastDay, day), isLater ? record : old.last)
+            }
+        }
+        let picked = LongTimeNoSee.pick(tally.map { LongTimeNoSee.Person(id: $0.key.uuidString, meetings: $0.value.meetings, lastDay: $0.value.lastDay) },
+                                        today: todayNumber)
+        let longTimeNoSee = picked.compactMap { id -> WidgetSummary.Item? in
+            guard let uuid = UUID(uuidString: id), let entry = tally[uuid] else { return nil }
+            // 제목도 내용도 없는 기록이면 셋째 줄을 비운다.
+            let title = entry.last.displayTitle
+            return WidgetSummary.Item(kind: .meeting, day: entry.lastDay, minute: nil, title: title == DisplayTitle.fallback ? nil : title, names: entry.person.name,
+                                      avatars: [avatar(entry.person, withPhoto: true)], personID: uuid)
+        }
         return WidgetSummary(mode: mode, madeAt: now, meetings: Array(meetings), meetingCount: records.count,
-                             days: Array(days), dayCount: upcoming.count)
+                             days: Array(days), dayCount: upcoming.count,
+                             memories: memories.isEmpty ? nil : Array(memories),
+                             longTimeNoSee: longTimeNoSee.isEmpty ? nil : longTimeNoSee)
     }
 }
 

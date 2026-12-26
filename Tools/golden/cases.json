@@ -10605,5 +10605,131 @@
         "  "
       ]
     }
+  ],
+  "longTimeNoSee": [
+    {
+      "name": "자주 만나던 · 60~730일 · 오늘만큼 돌림",
+      "today": 20000,
+      "people": [
+        {
+          "id": "a",
+          "meetings": 5,
+          "lastDay": 19910
+        },
+        {
+          "id": "b",
+          "meetings": 2,
+          "lastDay": 19900
+        },
+        {
+          "id": "c",
+          "meetings": 4,
+          "lastDay": 19970
+        },
+        {
+          "id": "d",
+          "meetings": 3,
+          "lastDay": 19200
+        },
+        {
+          "id": "e",
+          "meetings": 3,
+          "lastDay": 19940
+        },
+        {
+          "id": "f",
+          "meetings": 10,
+          "lastDay": 19270
+        }
+      ]
+    },
+    {
+      "name": "다음 날은 다른 사람이 앞에",
+      "today": 20001,
+      "people": [
+        {
+          "id": "a",
+          "meetings": 5,
+          "lastDay": 19910
+        },
+        {
+          "id": "e",
+          "meetings": 3,
+          "lastDay": 19940
+        },
+        {
+          "id": "f",
+          "meetings": 10,
+          "lastDay": 19270
+        }
+      ]
+    },
+    {
+      "name": "후보가 없으면 빈 목록",
+      "today": 20000,
+      "people": [
+        {
+          "id": "a",
+          "meetings": 2,
+          "lastDay": 19800
+        },
+        {
+          "id": "b",
+          "meetings": 9,
+          "lastDay": 19990
+        }
+      ]
+    },
+    {
+      "name": "많아도 넷까지",
+      "today": 20000,
+      "people": [
+        {
+          "id": "p",
+          "meetings": 3,
+          "lastDay": 19900
+        },
+        {
+          "id": "q",
+          "meetings": 3,
+          "lastDay": 19900
+        },
+        {
+          "id": "r",
+          "meetings": 3,
+          "lastDay": 19900
+        },
+        {
+          "id": "s",
+          "meetings": 3,
+          "lastDay": 19900
+        },
+        {
+          "id": "t",
+          "meetings": 3,
+          "lastDay": 19900
+        },
+        {
+          "id": "u",
+          "meetings": 3,
+          "lastDay": 19900
+        }
+      ]
+    }
+  ],
+  "shortNames": [
+    [],
+    [
+      "김하늘"
+    ],
+    [
+      "김하늘",
+      "정유진"
+    ],
+    [
+      "김하늘",
+      "정유진",
+      "이도윤"
+    ]
   ]
 }
