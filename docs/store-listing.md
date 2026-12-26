@@ -17,6 +17,43 @@
 | 마케팅 URL | | (비워 둠) |
 | 개인정보 처리방침 URL | | `https://helpnara.github.io/People_mgmt/privacy/` |
 
+## 1.1.27 제출 시트 (2026-12-26 · 빌드 117) — 중간 위젯 두 칸 (이슈 183) · **제출 준비 2026-12-26(사용자)**
+
+1.1.26 다음의 **새 버전**이다. 빌드 117 의 실제 변경만(빌드 117 0~5 확인 완료 · FR-087 · D-99). **스키마 15판 그대로 — CloudKit 콘솔 할 일 없음.** 개인정보 라벨은 그대로. 처리방침의 위젯 문장을 고쳐 게시(문구 2026-12-26 사용자 확인).
+
+### 콘솔에서 (App Store Connect → 앱 → 느린 인연)
+
+1. 왼쪽 **iOS 앱** 옆 **+**(버전 또는 플랫폼 추가) → 버전 `1.1.27` → **생성**.
+2. **빌드** → **빌드 추가** → `1.1.27 (117)`. 암호화 질문은 나오지 않는다.
+3. **이 버전의 새로운 기능** → 아래 글 (275자 · 한도 4,000자).
+4. **설명**은 그대로.
+5. **앱 심사 정보 → 메모** 끝의 `New in 1.1.26` 문단 뒤에 아래 `New in 1.1.27` 문단을 **더한다**. 4,000자를 넘으면 가장 오래된 `New in …` 문단부터 지운다.
+6. 스크린샷 · 부제 · 키워드 · 프로모션 텍스트 · 개인정보 라벨은 그대로.
+7. **이 버전을 수동으로 출시** → **저장** → **심사에 추가** → **제출**.
+
+### 이 버전의 새로운 기능 (275자)
+
+```
+홈 화면 위젯이 더 알차졌습니다.
+
+- 중간 크기 위젯을 두 칸으로 나눴습니다. 왼쪽에는 다음 일정, 오른쪽에는 그다음 일정 · 이날의 추억 · 오랜만인 사람 가운데 두 가지까지 보여 줍니다.
+- 다가오는 약속 · 생일 · 기념일을 30일 앞까지 미리 알려 줍니다.
+- 이날의 추억: 지난해 이맘때의 기록을 위젯에서도 볼 수 있습니다.
+- 오랜만인 사람: 자주 만나다 한동안 못 만난 사람을 마지막 만남과 함께 보여 줍니다.
+- 여럿이 함께한 일정은 첫 사람 외 몇 명으로 깔끔하게 적습니다.
+```
+
+### 심사 메모에 더할 문단 (영문 · 528자 · `New in 1.1.26` 문단 뒤에)
+
+```
+New in 1.1.27. The medium Home Screen widget now has two columns: the next event on the
+left and up to two rows on the right (following events, a record from this day in a past
+year, or someone the user has not met for a while). Upcoming events are shown up to 30 days
+ahead. The widget reads only a small summary file the app writes to the App Group on the
+device; nothing is sent anywhere. With App Lock on, only counts are shown. The privacy
+policy text on the widget was updated. No data model, permission or network change.
+```
+
 ## 1.1.26 제출 시트 (2026-12-22 · 빌드 112) — 소속 이력 · 만나지 못한 이유 (이슈 181 · 182) · **제출 준비 2026-12-22(사용자)** · `main` 병합 `dea4c0be` · **제출 준비 끝 2026-12-22** · **2026-12-22 심사 제출 완료(사용자)** · **2026-12-23 승인 · 출시(사용자)**
 
 1.1.25 다음의 **새 버전**이다. 빌드 112 의 실제 변경만(빌드 112 0~8 확인 완료 · FR-085 · FR-086 · D-98). **스키마 15판 — CloudKit Production 배포는 2026-12-22 사용자 완료(콘솔 할 일 없음).** 개인정보 라벨은 그대로.
