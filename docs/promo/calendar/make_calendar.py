@@ -141,16 +141,22 @@ def month_page(year, month, items, collected):
                 name, color, soft = APPS.get(i["app"]) or BLOG_ONLY[i["app"]]
                 kind = " blog" if is_blog(i) else ""
                 when = "블로그" if is_blog(i) else f'{i["at"]:%H:%M}'
-                if len(by_day.get(d, [])) >= 4:
+                # 여섯 줄 달(2027-01)은 칸이 낮다 — 둘이 든 날은 블로그를 한 줄로, 예약 편의 '게시 뒤' 줄은 뺀다 (12-26).
+                tight = len(weeks) == 6 and len(by_day.get(d, [])) >= 2
+                pin = pin_line(i) if not tight or pin_pending(i) else ""
+                short_blog = tight and is_blog(i)  # 좁은 칸 — 앱은 색으로 알고 '연재 8편' 만 온전히
+                ap = "" if short_blog else f'<span class="ap">{i["app"]}</span>'
+                bt = i["title"].split(" · ")[0] if short_blog else i["title"]
+                if len(by_day.get(d, [])) >= 4 or (tight and is_blog(i)):
                     # 칸이 넷 이상이면 한 줄로(시각 · 앱 · 제목 · 상태) — 칸 높이를 고정해서 아래 것이 잘렸다 (11-30 · 블로그를 더하며).
                     ents.append(
                         f'<div class="e {i["status"].replace(" ", "")}{kind}" style="--c:{color};--s:{soft}">'
-                        f'<div class="l1"><b>{when}</b><span class="ap">{i["app"]}</span><span class="bt">{html.escape(i["title"])}</span>{chip(i)}</div>{pin_line(i)}</div>')
+                        f'<div class="l1"><b>{when}</b>{ap}<span class="bt">{html.escape(bt)}</span>{chip(i)}</div>{pin}</div>')
                     continue
                 ents.append(
                     f'<div class="e {i["status"].replace(" ", "")}{kind}" style="--c:{color};--s:{soft}">'
                     f'<div class="l1"><b>{when}</b><span class="ap">{i["app"]}</span>{chip(i)}</div>'
-                    f'<div class="l2">{html.escape(i["title"])}</div>{pin_line(i)}</div>')
+                    f'<div class="l2">{html.escape(i["title"])}</div>{pin}</div>')
             cells.append(f'<td class="{" ".join(cls)}"><div class="in"><div class="dn">{d}{"<em>오늘</em>" if today else ""}</div>{"".join(ents)}</div></td>')
         rows.append("<tr>" + "".join(cells) + "</tr>")
     head = "".join(f'<th class="{c}">{n}</th>' for n, c in zip("일월화수목금토", ["sun", "", "", "", "", "", "sat"]))
