@@ -61,6 +61,11 @@ def load():
         day = dt.datetime.strptime(b["at"][:10], "%Y-%m-%d").replace(hour=23, minute=59, tzinfo=K)
         items.append(dict(at=day, app=b["app"], title=b["title"], status=b["status"], views=None, pin="달림",
                           kind="blog", where=b.get("where", "네이버 블로그")))
+    # 앱은 일정표가 먼저 — 제목은 Studio 에서 바뀔 수 있다(12-27 부자 36편). 일정표에 없는 옛 편만 제목으로 가른다.
+    by_time = {s["at"]: s["app"] for s in sched}
+    for i in items:
+        if i.get("kind") != "blog":
+            i["app"] = by_time.get(i["at"].strftime("%Y-%m-%d %H:%M"), i["app"])
     pins = {(s["at"], s["app"]): s.get("pin", "게시 뒤") for s in sched}
     for i in items:
         i["pin"] = pins.get((i["at"].strftime("%Y-%m-%d %H:%M"), i["app"]), "달림")
