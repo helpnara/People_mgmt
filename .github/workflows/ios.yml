@@ -611,22 +611,30 @@ jobs:
             sleep 6
             xcrun simctl terminate "$1" "$BUNDLE_ID" >/dev/null 2>&1 || true
             sleep 1
-            xcrun simctl launch "$1" "$BUNDLE_ID" -seedSampleData -seedCommunitySample -storeShots -previewTour >/dev/null
-            sleep 1.5
-            xcrun simctl io "$1" recordVideo --codec=h264 --force "$2" &
+            # **녹화를 먼저 붙이고 나서 앱을 띄운다** (2026-12-27) — 전에는 앱을 띄우고 1.5초 뒤에 녹화를 걸었는데, 러너가 느린 날은
+            # 녹화가 붙는 데 몇 초~이십몇 초가 걸려 둘러보기 앞부분이 통째로 빠졌다(아이폰 영상 0.98 · 2.1 · 4.1 · 11.9초).
+            xcrun simctl io "$1" recordVideo --codec=h264 --force "$2" 2> "$2.log" &
             local rec=$!
+            local waited=0
+            until grep -q "Recording started" "$2.log" 2>/dev/null || [ "$waited" -ge 90 ]; do sleep 1; waited=$((waited + 1)); done
+            echo "녹화가 붙기까지 ${waited}초"
+            xcrun simctl launch "$1" "$BUNDLE_ID" -seedSampleData -seedCommunitySample -storeShots -previewTour >/dev/null
             sleep "$3"
             kill -INT "$rec"
             wait "$rec" || true
+            cat "$2.log" || true
             xcrun simctl terminate "$1" "$BUNDLE_ID" >/dev/null 2>&1 || true
             ls -la "$2"
+            echo "원본 길이 $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$2" 2>/dev/null || echo '?')초"
           }
           encode() {        # $1 원본 · $2 결과 · $3 크기 거르기 · $4 길이
-            ffmpeg -hide_banner -loglevel error -y -ss 0.5 -t "$4" -i "$1" \
+            # 앞 2초(앱이 뜨는 장면)를 자른다. 녹화는 화면이 바뀔 때만 장면을 쓰므로 마지막 화면에 머문 시간이 원본에 없다 —
+            # 마지막 장면을 늘여(tpad) 정한 길이를 채운다.
+            ffmpeg -hide_banner -loglevel error -y -ss 2 -i "$1" \
               -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=48000 \
-              -map 0:v:0 -map 1:a:0 -vf "fps=30,$3,format=yuv420p" \
+              -map 0:v:0 -map 1:a:0 -t "$4" -vf "fps=30,tpad=stop_mode=clone:stop_duration=30,$3,format=yuv420p" \
               -c:v libx264 -profile:v high -level:v 4.0 -preset slow -b:v 10M -maxrate 12M -bufsize 20M \
-              -c:a aac -b:a 256k -ar 48000 -ac 2 -shortest -movflags +faststart "$2"
+              -c:a aac -b:a 256k -ar 48000 -ac 2 -movflags +faststart "$2"
             ls -la "$2"
           }
           STORE="${{ steps.store.outputs.udid }}"
