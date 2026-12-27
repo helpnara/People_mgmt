@@ -171,7 +171,8 @@ struct RecordPhotoViewer: View {
     }
 }
 
-private struct LargeRecordPhoto: View {
+/// 크게 본 한 장 — 기록 상세의 크게 보기와 사람의 사진으로 보기(이슈 184)가 함께 쓴다.
+struct LargeRecordPhoto: View {
     let photo: RecordPhoto
     @State private var image: UIImage?
     @State private var failed = false
@@ -212,6 +213,12 @@ private struct LargeRecordPhoto: View {
             let decoded = CardImaging.thumbnail(data, maxPixel: 2_400).map { UIImage(cgImage: $0) }
             image = decoded
             failed = decoded == nil
+        }
+        // 넘겨 지나간 장은 놓는다 — 사진으로 보기는 수십 장을 넘긴다(이슈 184). 다시 보이면 `.task` 가 다시 푼다.
+        .onDisappear {
+            image = nil
+            scale = 1
+            lastScale = 1
         }
     }
 }
