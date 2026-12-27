@@ -651,13 +651,13 @@ jobs:
           }
           trap restore_ipad_locale EXIT
           if [ -n "$STORE" ]; then
-            record_tour "$STORE" build/preview/iphone.mov 50
+            record_tour "$STORE" build/preview/iphone.mov 60
             encode build/preview/iphone.mov screenshots/store/upload/preview-iphone.mp4 "scale=886:-2:flags=lanczos,crop=886:1920" 26
             xcrun simctl shutdown "$STORE" || true
           fi
           if [ -n "$IPAD" ]; then
-            record_tour "$IPAD" build/preview/ipad.mov 50
-            encode build/preview/ipad.mov screenshots/store/upload/preview-ipad.mp4 "scale=1200:1600:flags=lanczos" 27
+            record_tour "$IPAD" build/preview/ipad.mov 60
+            encode build/preview/ipad.mov screenshots/store/upload/preview-ipad.mp4 "scale=1200:1600:flags=lanczos" 28
           fi
           .ci-venv/bin/python Tools/store/compose.py
           .ci-venv/bin/python Tools/store/check-assets.py

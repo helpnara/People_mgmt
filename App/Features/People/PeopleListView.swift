@@ -1591,14 +1591,14 @@ struct LiveRow<Content: View>: View {
 }
 
 extension PeopleListView {
-    /// **스토어 미리보기 영상** (`-previewTour`) — 녹화가 붙을 시간을 두고, 정해진 차례로 화면을 넘긴다. 아이폰 약 24초 · 아이패드 약 25초.
+    /// **스토어 미리보기 영상** (`-previewTour`) — 녹화가 붙을 시간을 두고, 정해진 차례로 화면을 넘긴다. 아이폰 약 22초 · 아이패드 약 25초(마지막 화면에 머무는 시간은 CI 가 늘여 채운다).
     /// 스토어 영상은 15~30초여야 한다 — 차례를 바꾸면 CI 의 자르는 길이(`-t`)와 함께 본다.
     @MainActor fileprivate func runPreviewTour() async {
         func pause(_ seconds: Double) async { try? await Task.sleep(for: .seconds(seconds)) }
         func post(_ name: Notification.Name, _ object: Any?) { NotificationCenter.default.post(name: name, object: object) }
         guard let person = fetched.first(where: { NameSort.key($0.name) == NameSort.key("김하늘") }) else { return }
         if isWide {
-            await pause(2.5)
+            await pause(4.5)                               // 홈을 읽을 틈 — 짧으면 첫 장면이 휙 넘어간다 (2026-12-28 사용자)
             show(person)                                   // 목록 + 그 사람의 인연
             await pause(4)
             openSection(.network(.graph))                  // 관계도
@@ -1615,7 +1615,7 @@ extension PeopleListView {
             await pause(1.5)
             openSection(.network(.overview))               // 돌아보기
         } else {
-            await pause(3.5)
+            await pause(4.5)                               // 홈을 읽을 틈 (2026-12-28 사용자)
             show(person)                                   // 사람 상세
             await pause(4)
             if let latest = RecordStore.timeline(of: person).first {
