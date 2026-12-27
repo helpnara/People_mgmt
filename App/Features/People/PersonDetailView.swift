@@ -37,7 +37,8 @@ struct PersonDetailView: View {
     @State private var showsPhotos = false
     @State private var photoYear: Int?
     @State private var viewingPhotos: PersonPhotoStart?
-    @State private var openedRecord: Record?
+    @State private var openedRecord: OpenedRecord?
+    private static let photoModeAnchor = "timelinePhotoMode"
     @State private var appliedPhotoArguments = false
     /// 다음에 이야기할 것 (11판 · FR-063) — 뺄 줄(확인 창) · 저장 실패 문구. 고정(FR-066) 실패도 여기로.
     @State private var removingTalk: TalkItem?
@@ -83,6 +84,10 @@ struct PersonDetailView: View {
                 showsPhotos = true
                 if LaunchArguments.current.viewTimelinePhoto, let first = photoEntries.first {
                     viewingPhotos = PersonPhotos.start(photoEntries, at: first)
+                } else {
+                    // 사진 격자가 머리 카드 아래라 첫 화면에 안 보인다 — 바꿔 보는 단추까지 내린다.
+                    try? await Task.sleep(for: .milliseconds(500))
+                    proxy.scrollTo(Self.photoModeAnchor, anchor: .top)
                 }
             }
         }
@@ -185,11 +190,12 @@ struct PersonDetailView: View {
         .fullScreenCover(item: $viewingPhotos) { start in
             PersonPhotoViewer(pages: start.pages, anchor: person, selection: start.first) { record in
                 viewingPhotos = nil
-                if !record.isGone { openedRecord = record }
+                if !record.isGone { openedRecord = OpenedRecord(record: record) }
             }
         }
-        .navigationDestination(item: $openedRecord) { record in
-            RecordDetailView(record: record)
+        // 타임라인 줄의 `NavigationLink(value: record)` 와 같은 꼴(Record)로 받으면 줄을 눌러도 안 열린다 (CI 52042766978) — 감싼 꼴로.
+        .navigationDestination(item: $openedRecord) { opened in
+            RecordDetailView(record: opened.record)
         }
         .confirmationDialog("내보내기", isPresented: $confirmingExport, titleVisibility: .visible) {
             Button("Markdown 파일") { export(.markdown) }
@@ -439,6 +445,7 @@ struct PersonDetailView: View {
                 .pickerStyle(.segmented)
                 .listRowSeparator(.hidden)
                 .accessibilityIdentifier("timelineMode")
+                .id(Self.photoModeAnchor)
             }
             if photoMode {
                 PersonPhotoGrid(entries: photoEntries.filter { !$0.record.isGone }, year: $photoYear) { entry in
@@ -715,4 +722,12 @@ private struct TimelineQueryField: View {
             query = text
         }
     }
+}
+
+/// 사진 크게 보기에서 `기록 열기` 로 여는 기록 (이슈 184).
+private struct OpenedRecord: Identifiable, Hashable {
+    let record: Record
+    var id: UUID { record.uuid }
+    static func == (lhs: OpenedRecord, rhs: OpenedRecord) -> Bool { lhs.record.uuid == rhs.record.uuid }
+    func hash(into hasher: inout Hasher) { hasher.combine(record.uuid) }
 }
