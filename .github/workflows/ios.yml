@@ -628,9 +628,12 @@ jobs:
             echo "원본 길이 $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$2" 2>/dev/null || echo '?')초"
           }
           encode() {        # $1 원본 · $2 결과 · $3 크기 거르기 · $4 길이
-            # 앞 2초(앱이 뜨는 장면)를 자른다. 녹화는 화면이 바뀔 때만 장면을 쓰므로 마지막 화면에 머문 시간이 원본에 없다 —
+            # 앱이 뜨는 빈 화면까지를 자른다 — 러너가 느린 날은 십몇 초라 Tools/store/tour-start.py 가 원본에서 찾는다. 녹화는 화면이 바뀔 때만 장면을 쓰므로 마지막 화면에 머문 시간이 원본에 없다 —
             # 마지막 장면을 늘여(tpad) 정한 길이를 채운다.
-            ffmpeg -hide_banner -loglevel error -y -ss 2 -i "$1" \
+            local start
+            start=$(.ci-venv/bin/python Tools/store/tour-start.py "$1" || echo 2)
+            echo "둘러보기 시작 ${start}초"
+            ffmpeg -hide_banner -loglevel error -y -ss "$start" -i "$1" \
               -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=48000 \
               -map 0:v:0 -map 1:a:0 -t "$4" -vf "fps=30,tpad=stop_mode=clone:stop_duration=30,$3,format=yuv420p" \
               -c:v libx264 -profile:v high -level:v 4.0 -preset slow -b:v 10M -maxrate 12M -bufsize 20M \
@@ -648,12 +651,12 @@ jobs:
           }
           trap restore_ipad_locale EXIT
           if [ -n "$STORE" ]; then
-            record_tour "$STORE" build/preview/iphone.mov 29
+            record_tour "$STORE" build/preview/iphone.mov 50
             encode build/preview/iphone.mov screenshots/store/upload/preview-iphone.mp4 "scale=886:-2:flags=lanczos,crop=886:1920" 26
             xcrun simctl shutdown "$STORE" || true
           fi
           if [ -n "$IPAD" ]; then
-            record_tour "$IPAD" build/preview/ipad.mov 30
+            record_tour "$IPAD" build/preview/ipad.mov 50
             encode build/preview/ipad.mov screenshots/store/upload/preview-ipad.mp4 "scale=1200:1600:flags=lanczos" 27
           fi
           .ci-venv/bin/python Tools/store/compose.py
