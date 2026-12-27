@@ -91,6 +91,66 @@ final class Issue169Tests: XCTestCase {
         XCTAssertEqual(other.sortedCareerEntries.map(\.title), ["느린상회 · 팀장"], "합치면 이력도 남길 사람에게")
     }
 
+    /// 소속 이력 칸의 줄 (이슈 185) — 바뀐 날 · 사유는 **새 소속** 줄에 `…부터`, 예전 소속 줄에는 그 앞 때를 `…까지`.
+    /// 바뀐 날이 아직 오지 않았으면 새 소속이 `예정`, 예전 소속이 `지금`.
+    func testCareerRowsPutTheChangeOnTheNewAffiliation() throws {
+        let (_, store) = try makeStore()
+        let garam = try person(store, "가람") { $0.organization = "느린상회 기획팀"; $0.role = "팀장" }
+        func month(_ y: Int, _ m: Int) -> Date {
+            ApproximateDate.noon(of: Calendar.current.date(from: DateComponents(year: y, month: m, day: 15, hour: 12))!,
+                                 precision: .month, calendar: .current)
+        }
+        func label(_ y: Int, _ m: Int) -> String { month(y, m).shown(precision: DatePrecision.month.rawValue, style: .long) }
+        var draft = PersonDraft(person: garam)
+        draft.organization = "느린상회 연구팀"
+        draft.role = "책임"
+        try store.apply(draft, to: garam, career: CareerDraft(organization: "느린상회 기획팀", role: "팀장",
+                                                              changedAt: month(2027, 1), precision: .month,
+                                                              reason: "reorg", note: "새 팀으로"))
+        let reason = try XCTUnwrap(CareerReason.label(for: "reorg"))
+
+        // 바뀌기 전(2026-12) — 새 소속은 예정, 예전 소속이 지금이고 12월까지.
+        let before = CareerRow.rows(of: garam, now: month(2026, 12))
+        XCTAssertEqual(before.map(\.title), ["느린상회 연구팀 · 책임", "느린상회 기획팀 · 팀장"])
+        XCTAssertEqual(before.map(\.badge), ["예정", "지금"])
+        XCTAssertEqual(before.map(\.detail), [label(2027, 1) + "부터 · " + reason, label(2026, 12) + "까지"])
+        XCTAssertEqual(before.map(\.note), ["새 팀으로", nil], "메모도 새 소속 줄에")
+        XCTAssertNil(before[0].entry, "맨 위 줄은 사람의 소속 칸 — 지울 이력이 없다")
+        XCTAssertNotNil(before[1].entry)
+        XCTAssertEqual(garam.subtitle(now: month(2026, 12)), "느린상회 기획팀 · 팀장", "그날까지 이름 아래에는 예전 소속")
+        XCTAssertEqual(garam.subtitle(now: month(2027, 2)), "느린상회 연구팀 · 책임", "그날이 지나면 새 소속")
+        XCTAssertEqual(garam.organization, "느린상회 연구팀", "소속 칸에는 새 소속이 들어 있다")
+
+        // 바뀐 뒤(2027-02) — 새 소속이 지금.
+        let after = CareerRow.rows(of: garam, now: month(2027, 2))
+        XCTAssertEqual(after.map(\.badge), ["지금", nil])
+        XCTAssertEqual(after.map(\.detail), [label(2027, 1) + "부터 · " + reason, label(2026, 12) + "까지"])
+
+        // 한 번 더 옮기면 가운데 줄은 `부터 ~ 까지`.
+        var next = PersonDraft(person: garam)
+        next.organization = "빠른연구소"
+        next.role = "수석"
+        try store.apply(next, to: garam, career: CareerDraft(organization: "느린상회 연구팀", role: "책임",
+                                                             changedAt: month(2028, 3), precision: .month))
+        let three = CareerRow.rows(of: garam, now: month(2028, 6))
+        XCTAssertEqual(three.map(\.title), ["빠른연구소 · 수석", "느린상회 연구팀 · 책임", "느린상회 기획팀 · 팀장"])
+        XCTAssertEqual(CareerRow.rows(of: garam, now: month(2026, 12)).map(\.badge), ["예정", "예정", "지금"], "예정이 둘이면 가장 이른 것의 예전 소속이 지금")
+        XCTAssertEqual(garam.subtitle(now: month(2026, 12)), "느린상회 기획팀 · 팀장")
+        XCTAssertEqual(garam.subtitle(now: month(2027, 6)), "느린상회 연구팀 · 책임")
+        XCTAssertEqual(three.map(\.detail), [label(2028, 3) + "부터",
+                                             label(2027, 1) + " ~ " + label(2028, 2) + " · " + reason,
+                                             label(2026, 12) + "까지"])
+
+        // 날을 모르는 이력 — 기간 없이 사유만, 예전 줄에는 아무것도 붙지 않는다.
+        let narae = try person(store, "나래") { $0.organization = "느린상회" }
+        var moved = PersonDraft(person: narae)
+        moved.organization = "빠른연구소"
+        try store.apply(moved, to: narae, career: CareerDraft(organization: "느린상회", role: "", hasDate: false, reason: "reorg"))
+        let undated = CareerRow.rows(of: narae)
+        XCTAssertEqual(undated.map(\.badge), ["지금", nil])
+        XCTAssertEqual(undated.map(\.detail), [reason, nil])
+    }
+
     func testCareerIsNotSavedWhenTheEditFails() throws {
         let (_, store) = try makeStore()
         let narae = try person(store, "나래") { $0.organization = "느린상회" }

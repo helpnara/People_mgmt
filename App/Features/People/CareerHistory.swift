@@ -81,11 +81,75 @@ extension SchemaV15.CareerEntry {
         return parts.isEmpty ? "소속 없음" : parts.joined(separator: " · ")
     }
 
-    /// `2026년 12월 · 이직` — 날 · 사유 중 있는 것만.
+    /// `2026년 12월 · 이직` — 바뀐 날 · 사유 중 있는 것만. 타임라인의 `소속 바뀜` 줄이 쓴다.
+    /// 날짜까지 고른 날도 보인다(이슈 185 — 전에는 월 · 연도만 보였다).
     var detail: String? {
-        let date = changedAt.flatMap { ApproximateDate.label(of: $0, precision: .of(changedPrecision)) }
+        let date = changedAt.map { $0.shown(precision: changedPrecision, style: .long) }
         let parts = [date, CareerReason.label(for: reason)].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// 바뀐 날의 **바로 앞** — 예전 소속이 이어진 마지막 때. 월까지면 앞 달, 연도만이면 앞 해, 날짜까지면 앞 날.
+    var lastDayText: String? {
+        guard let changedAt else { return nil }
+        let precision = DatePrecision.of(changedPrecision)
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
+        let before: Date?
+        switch precision {
+        case .day: before = Calendar.current.date(byAdding: .day, value: -1, to: changedAt)
+        case .month: before = utc.date(byAdding: .month, value: -1, to: changedAt)
+        case .year: before = utc.date(byAdding: .year, value: -1, to: changedAt)
+        }
+        return before.map { $0.shown(precision: changedPrecision, style: .long) }
+    }
+}
+
+/// **소속 이력 칸의 한 줄** (이슈 185 · 2026-12-27 사용자 — *12월까지는 예전 자리, 1월부터 새 자리인데 날짜가 예전 소속 아래에 붙어 잘못 읽힌다*).
+///
+/// 이력 한 줄(`CareerEntry`)은 **예전 소속**과 **그것이 바뀐 날 · 사유 · 메모**를 든다. 바뀐 날은 새 소속이 시작된 날이므로
+/// 날 · 사유 · 메모는 **새 소속 줄**에 `…부터` 로, 예전 소속 줄에는 그 앞 때를 `…까지` 로 적는다.
+/// 바뀐 날이 아직 오지 않았으면 새 소속은 `예정`, 예전 소속이 `지금` 이다 — 이름 아래 한 줄(`Person.subtitle`)도 그날까지 예전 소속.
+struct CareerRow: Identifiable {
+    let id: String
+    let title: String
+    /// `지금` · `예정` — 없으면 nil.
+    let badge: String?
+    /// `2024년 3월 ~ 2026년 12월 · 승진` · `2026년 12월까지` · `2027년 1월부터 · 조직개편`.
+    let detail: String?
+    let note: String?
+    /// 밀어서 지울 이력 — 맨 위(사람의 소속 칸) 줄은 nil.
+    let entry: CareerEntry?
+
+    static func rows(of person: Person, now: Date = Date()) -> [CareerRow] {
+        let entries = person.sortedCareerEntries
+        guard !entries.isEmpty else { return [] }
+        // 바뀌는 날이 아직 오지 않은 이력(늦은 것부터라 앞쪽에 모인다) — 그 가운데 가장 이른 것의 예전 소속이 지금이고, 그 위는 예정.
+        let pending = entries.prefix { ($0.changedAt ?? .distantPast) > now }.count
+        func line(start: CareerEntry?, end: CareerEntry?) -> String? {
+            let from = start?.changedAt.map { $0.shown(precision: start?.changedPrecision ?? 0, style: .long) }
+            let until = end?.lastDayText
+            let period: String?
+            switch (from, until) {
+            case let (from?, until?): period = from + " ~ " + until
+            case let (from?, nil): period = from + "부터"
+            case let (nil, until?): period = until + "까지"
+            default: period = nil
+            }
+            let parts = [period, CareerReason.label(for: start?.reason)].compactMap { $0 }
+            return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        }
+        var rows = [CareerRow(id: "now", title: person.fieldSubtitle ?? "소속 없음", badge: pending > 0 ? "예정" : "지금",
+                              detail: line(start: entries[0], end: nil),
+                              note: TextNormalization.nilIfEmpty(entries[0].note ?? ""), entry: nil)]
+        for (index, entry) in entries.enumerated() {
+            let older = index + 1 < entries.count ? entries[index + 1] : nil
+            rows.append(CareerRow(id: entry.uuid.uuidString, title: entry.title,
+                                  badge: index + 1 < pending ? "예정" : (index + 1 == pending ? "지금" : nil),
+                                  detail: line(start: older, end: entry),
+                                  note: TextNormalization.nilIfEmpty(older?.note ?? ""), entry: entry))
+        }
+        return rows
     }
 }
 
@@ -114,12 +178,16 @@ struct CareerPromptView: View {
                 } footer: {
                     FootnoteText("남기면 사람 화면의 소속 이력과 타임라인에 보이고, 지난 소속으로도 찾을 수 있습니다.")
                 }
-                Section("바뀐 날") {
+                Section {
                     Toggle("날짜 넣기", isOn: $career.hasDate)
                     if career.hasDate {
                         PrecisionPicker(selection: $career.precision)
                         ApproxDateField("날짜", date: $career.changedAt, precision: career.precision)
                     }
+                } header: {
+                    Text("바뀐 날")
+                } footer: {
+                    FootnoteText("새 소속이 시작되는 날입니다. 앞날이면 그날까지 예전 소속으로 보입니다.")
                 }
                 Section("사유") {
                     WrapLayout(spacing: 8) {
@@ -180,29 +248,29 @@ struct CareerHistorySection: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        let entries = person.sortedCareerEntries
-        if !entries.isEmpty {
+        let rows = CareerRow.rows(of: person)
+        if !rows.isEmpty {
             Section {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(person.subtitle ?? "소속 없음")
-                        .font(.scaled(16, weight: .medium))
-                        .foregroundStyle(Color.ink)
-                    Text("지금")
-                        .font(.scaled(13))
-                        .foregroundStyle(Color.accent)
-                }
-                .padding(.vertical, 2)
-                ForEach(entries, id: \.uuid) { entry in
+                ForEach(rows) { row in
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(entry.title)
-                            .font(.scaled(16))
-                            .foregroundStyle(Color.bodyText)
-                        if let detail = entry.detail {
-                            Text(detail)
-                                .font(.scaled(13))
-                                .foregroundStyle(Color.muted)
+                        Text(row.title)
+                            .font(.scaled(16, weight: row.entry == nil ? .medium : .regular))
+                            .foregroundStyle(row.entry == nil ? Color.ink : Color.bodyText)
+                        if row.badge != nil || row.detail != nil {
+                            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                if let badge = row.badge {
+                                    Text(badge).foregroundStyle(Color.accent)
+                                }
+                                if row.badge != nil, row.detail != nil {
+                                    Text("·").foregroundStyle(Color.faint).accessibilityHidden(true)
+                                }
+                                if let detail = row.detail {
+                                    Text(detail).foregroundStyle(Color.muted)
+                                }
+                            }
+                            .font(.scaled(13))
                         }
-                        if let note = entry.note, !note.isEmpty {
+                        if let note = row.note {
                             Text(note)
                                 .font(.scaled(13))
                                 .foregroundStyle(Color.muted)
@@ -210,12 +278,14 @@ struct CareerHistorySection: View {
                     }
                     .padding(.vertical, 2)
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button {
-                            removing = entry
-                        } label: {
-                            Label("삭제", systemImage: "trash")
+                        if let entry = row.entry {
+                            Button {
+                                removing = entry
+                            } label: {
+                                Label("삭제", systemImage: "trash")
+                            }
+                            .tint(Color.danger)
                         }
-                        .tint(Color.danger)
                     }
                 }
             } header: {
@@ -232,7 +302,7 @@ struct CareerHistorySection: View {
                 }
                 Button("취소", role: .cancel) {}
             } message: { entry in
-                Text("\(entry.title) 이력을 지웁니다. 지금 소속은 그대로입니다.")
+                Text("\(entry.title) 이력을 지웁니다. 사람의 소속 칸은 그대로입니다.")
             }
             .alert("지우지 못했습니다", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
                 Button("닫기", role: .cancel) {}
