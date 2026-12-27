@@ -100,6 +100,8 @@ def check_previews() -> None:
                 bad(f"{path.name}: 초당 {fps:.2f}장 — 30 이하")
             if not 15 <= duration <= 30:
                 bad(f"{path.name}: {duration:.2f}초 — 15~30초")
+            if float(v.get("start_time", 0)) > 0.1:   # 그림이 소리보다 늦게 시작하면 첫머리가 비거나 멈춘다 (2026-12-28 · 4.8초)
+                bad(f"{path.name}: 그림이 {float(v['start_time']):.2f}초 늦게 시작한다")
             if path.stat().st_size > 500 * 1024 * 1024:
                 bad(f"{path.name}: 500MB 를 넘는다")
             if len(audio) != 1:

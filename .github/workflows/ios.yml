@@ -633,9 +633,10 @@ jobs:
             local start
             start=$(.ci-venv/bin/python Tools/store/tour-start.py "$1" || echo 2)
             echo "둘러보기 시작 ${start}초"
-            ffmpeg -hide_banner -loglevel error -y -ss "$start" -i "$1" \
+            # 자르기는 fps 뒤의 trim 으로 — 입력 쪽 -ss 로 자르면 멈춘 홈 화면(장면이 안 쓰인 몇 초)이 통째로 빠져 영상이 4.8초 늦게 시작했다 (2026-12-28).
+            ffmpeg -hide_banner -loglevel error -y -i "$1" \
               -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=48000 \
-              -map 0:v:0 -map 1:a:0 -t "$4" -vf "fps=30,tpad=stop_mode=clone:stop_duration=30,$3,format=yuv420p" \
+              -map 0:v:0 -map 1:a:0 -t "$4" -vf "fps=30,trim=start=${start},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=30,$3,format=yuv420p" \
               -c:v libx264 -profile:v high -level:v 4.0 -preset slow -b:v 10M -maxrate 12M -bufsize 20M \
               -c:a aac -b:a 256k -ar 48000 -ac 2 -movflags +faststart "$2"
             ls -la "$2"
