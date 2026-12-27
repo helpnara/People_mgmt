@@ -192,13 +192,15 @@ struct PersonPhotoViewer: View {
     /// 이 사람의 화면에서 열었다 — 함께한 사람을 적을 때 맨 앞에 둔다.
     let anchor: Person
     @State var selection: UUID
-    let openRecord: (Record) -> Void
+    /// `기록 열기` 는 이 창 안의 스택에 쌓는다 — 사람 상세에 `navigationDestination(item:)` 을 달면
+    /// 아이폰에서 타임라인 줄이 안 열렸다 (CI 52042766978 · 52058435797).
+    @State private var path = NavigationPath()
     @Environment(\.dismiss) private var dismiss
 
     private var index: Int { pages.firstIndex { $0.id == selection } ?? 0 }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             TabView(selection: $selection) {
                 ForEach(pages) { page in
                     Group {
@@ -225,6 +227,7 @@ struct PersonPhotoViewer: View {
                     Button("닫기") { dismiss() }
                 }
             }
+            .appDestinations()
         }
     }
 
@@ -245,8 +248,7 @@ struct PersonPhotoViewer: View {
                     .lineLimit(1)
                 Spacer(minLength: 12)
                 Button {
-                    dismiss()
-                    openRecord(record)
+                    path.append(record)
                 } label: {
                     HStack(spacing: 3) {
                         Text("기록 열기")
