@@ -6,7 +6,7 @@ import UserNotifications
 ///
 /// 알림을 걸 때 `userInfo` 에 위젯과 같은 앱 URL(`Core.AppLink`)을 담아 둔다 — 약속 당일 · 결과 적기는 그 기록,
 /// 생일 · n주년 · 기념일 · 연락 주기는 그 사람. 누르면 이 대리자가 URL 을 풀어 위젯과 같은 길(`ShortcutRequests`)로 넘기고,
-/// 사람 목록이 연다(잠겨 있으면 풀린 뒤 · 지운 사람이면 홈 그대로). 달마다 돌아보기는 URL 이 없어 홈이 열린다.
+/// 사람 목록이 연다(잠겨 있으면 풀린 뒤 · 지운 사람이면 홈 그대로). 달마다 돌아보기는 그 해 돌아보기를 그달을 고른 채로 연다(1.1.28 · 2027-01-01 사용자 — 그 전에는 홈만 열렸다).
 /// 앱이 앞에 있을 때 알림을 띄우는 방식은 그대로 둔다(`willPresent` 를 두지 않는다).
 final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate, Sendable {
     static let shared = NotificationRouter()

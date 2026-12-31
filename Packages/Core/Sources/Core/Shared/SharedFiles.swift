@@ -140,9 +140,15 @@ public enum AppLink {
         URL(string: "\(scheme)://record/\(id.uuidString)?person=\(person.uuidString)")
     }
 
+    /// 한 해 돌아보기 — `month` 가 있으면 그달을 고른 채로 (달마다 돌아보기 알림 · 1.1.28).
+    public static func review(year: Int, month: Int?) -> URL? {
+        URL(string: "\(scheme)://review/\(year)" + (month.map { "?month=\($0)" } ?? ""))
+    }
+
     public enum Target: Equatable, Sendable {
         case person(UUID)
         case record(UUID, person: UUID)
+        case review(year: Int, month: Int?)
     }
 
     /// 앱이 받은 URL 을 푼다. 모르는 꼴이면 nil.
@@ -157,6 +163,11 @@ public enum AppLink {
                   let person = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
                       .first(where: { $0.name == "person" })?.value.flatMap(UUID.init(uuidString:)) else { return nil }
             return .record(id, person: person)
+        case "review":
+            guard let year = url.pathComponents.dropFirst().first.flatMap({ Int($0) }), (1900...2999).contains(year) else { return nil }
+            let month = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
+                .first(where: { $0.name == "month" })?.value.flatMap { Int($0) }
+            return .review(year: year, month: month.flatMap { (1...12).contains($0) ? $0 : nil })
         default:
             return nil
         }

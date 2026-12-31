@@ -519,6 +519,17 @@ struct PeopleListView: View {
             case .record(let id, let person):
                 personID = person
                 recordID = id
+            case .review(let year, let month):
+                // 달마다 돌아보기 알림 (1.1.28) — 그 해 돌아보기를 그달을 고른 채로.
+                let route = YearReviewRoute(year: year, month: month)
+                if isWide {
+                    openSection(.network(.overview))
+                    networkPath.append(route)
+                } else {
+                    path = NavigationPath()
+                    path.append(route)
+                }
+                return
             }
             guard let person = fetched.first(where: { $0.uuid == personID && !$0.isGone }) else { return }
             path = NavigationPath()
