@@ -704,6 +704,8 @@ final class GoldenTests: XCTestCase {
         let person = UUID(), record = UUID()
         XCTAssertEqual(AppLink.parse(try XCTUnwrap(AppLink.person(person))), .person(person))
         XCTAssertEqual(AppLink.parse(try XCTUnwrap(AppLink.record(record, person: person))), .record(record, person: person))
+        XCTAssertEqual(AppLink.parse(try XCTUnwrap(AppLink.review(year: 2026, month: 12))), .review(year: 2026, month: 12))
+        XCTAssertEqual(AppLink.parse(try XCTUnwrap(AppLink.review(year: 2026, month: nil))), .review(year: 2026, month: nil))
     }
 
     /// 기간 · 장소로 찾기 (1.1.9 · FR-072).

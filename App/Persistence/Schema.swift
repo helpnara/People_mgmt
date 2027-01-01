@@ -452,11 +452,37 @@ extension SchemaV15.Person {
     }
 
     /// 목록 보조 정보 (요구사항 6.1 `subtitle`): 소속 · 직무, 둘 다 없으면 관계 유형.
-    var subtitle: String? {
-        let parts = [organization, role].compactMap { $0 }.filter { !$0.isEmpty }
-        if !parts.isEmpty { return parts.joined(separator: " · ") }
+    var subtitle: String? { subtitle(now: Date()) }
+
+    /// 이름 아래 한 줄 — 소속 · 직무, 없으면 관계 유형.
+    /// **바뀌는 날이 아직 오지 않은 소속 이력이 있으면 그날까지는 예전 소속**을 보인다(이슈 185 · 2026-12-27 사용자 —
+    /// *앞으로 바뀔 소속은 그 시점에 바뀌게*). 소속 칸에는 새 소속이 들어 있고, 그날이 지나면 저절로 그것이 보인다.
+    func subtitle(now: Date) -> String? {
+        if let held = heldCareer(now: now) {
+            let parts = [held.organization, held.role].compactMap { $0 }.filter { !$0.isEmpty }
+            if !parts.isEmpty { return parts.joined(separator: " · ") }
+        } else if let field = fieldSubtitle {
+            return field
+        }
         if let relationshipType, !relationshipType.isEmpty { return relationshipType }
         return nil
+    }
+
+    /// 소속 칸 그대로 — `느린상회 · 팀장`. 사람 전원을 훑는 곳(관계도)은 이력을 읽지 않게 이것을 쓴다.
+    var fieldSubtitle: String? {
+        let parts = [organization, role].compactMap { $0 }.filter { !$0.isEmpty }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// 지금 몸담은 예전 소속 — 바뀌는 날이 아직 오지 않은 이력 가운데 **가장 이른 것**. 없으면 nil(소속 칸이 지금이다).
+    func heldCareer(now: Date) -> CareerEntry? {
+        var held: CareerEntry?
+        for entry in careerEntries ?? [] where !entry.isGone {
+            guard let at = entry.changedAt, at > now else { continue }
+            if let best = held?.changedAt, best <= at { continue }
+            held = entry
+        }
+        return held
     }
 
     var hasFirstEncounter: Bool {

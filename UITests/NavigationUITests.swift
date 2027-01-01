@@ -64,7 +64,13 @@ final class NavigationUITests: XCTestCase {
         let app = launch(["-openPerson", "김하늘", "-detail.layout", "timeline"])
         tapWhenReady(app.buttons["timelineRow"].firstMatch, in: app, "타임라인 기록")
         let stamp = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "만든 날")).firstMatch
-        XCTAssertTrue(stamp.waitForExistence(timeout: 10), "타임라인 기록을 눌러도 기록 상세가 뜨지 않는다\n\(screen(app))")
+        // 꼬리말은 기록 상세 맨 아래다 — 사진이 붙은 기록은 아이폰 첫 화면 밖이라 줄이 아직 없다(목록은 아래 줄을 미리 만들지 않는다 · CI 184).
+        var scrolls = 0
+        while !stamp.waitForExistence(timeout: scrolls == 0 ? 10 : 3) && scrolls < 4 {
+            app.swipeUp()
+            scrolls += 1
+        }
+        XCTAssertTrue(stamp.exists, "타임라인 기록을 눌러도 기록 상세가 뜨지 않는다 (\(scrolls)번 올림)\n\(screen(app))")
     }
 
     /// 사람 상세 → 소개한 인연 → 그 사람 상세.

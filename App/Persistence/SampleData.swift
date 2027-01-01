@@ -161,11 +161,15 @@ enum SampleData {
         }
 
         record("meeting", day(2026, 9, 29), title: "분기 회의", note: "로드맵 우선순위 논의. 예산은 보류.",
-               location: "본사 3층", tags: ["업무"], with: [haneul, yujin])
+               location: "본사 3층", tags: ["업무"],
+               photos: [renderScene(sky: 0xDDE7F0, hill: 0x47607A, sun: 0xF0D9A8)], with: [haneul, yujin])
         record("meal", day(2026, 8, 14), title: "점심", note: "이직 고민을 들었다. 당분간은 지켜보기로.",
                location: "국숫집", photos: [renderScene(sky: 0xF3E3C3, hill: 0xC9895B, sun: 0xE8A33D)], with: [haneul])
         record("collaboration", day(2023, 6, 1), title: "킥오프", note: "브랜드 리뉴얼 범위 합의.",
-               tags: ["프로젝트"], with: [seoyeon, haneul])
+               tags: ["프로젝트"],
+               photos: [renderScene(sky: 0xF6E7DA, hill: 0x8C5E6B, sun: 0xF2B36B),
+                        renderScene(sky: 0xD9EDE6, hill: 0x2F6B5E, sun: 0xF4F1E8)],
+               with: [seoyeon, haneul])
         record("trip", day(2025, 4, 10), title: nil, note: "봄 산행. 지리산 둘레길 2코스.\n다음엔 가족과 함께 가기로.",
                tags: ["등산"],
                photos: [renderScene(sky: 0xCFE3F1, hill: 0x5E8C61, sun: 0xF2C14E),

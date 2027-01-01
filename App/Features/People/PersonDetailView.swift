@@ -32,6 +32,13 @@ struct PersonDetailView: View {
     @State private var timelineQuery = ""
     /// 함께한 사람 칩으로 거르기 (1.1.19 · 이슈 161) — 고른 사람이 모두 함께한 기록만.
     @State private var timelineCompanions: Set<UUID> = []
+    /// 사진으로 보기 (이슈 184) — 사진이 있는 기록은 자료가 바뀔 때 `.task` 에서 한 번 찾아 담는다.
+    @State private var photoEntries: [PersonPhotoEntry] = []
+    @State private var showsPhotos = false
+    @State private var photoYear: Int?
+    @State private var viewingPhotos: PersonPhotoStart?
+    private static let photoModeAnchor = "timelinePhotoMode"
+    @State private var appliedPhotoArguments = false
     /// 다음에 이야기할 것 (11판 · FR-063) — 뺄 줄(확인 창) · 저장 실패 문구. 고정(FR-066) 실패도 여기로.
     @State private var removingTalk: TalkItem?
     @State private var saveError: String?
@@ -67,6 +74,22 @@ struct PersonDetailView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Color.ground)
+        .task(id: PersonPhotos.signature(of: person)) {
+            photoEntries = PersonPhotos.entries(of: person)
+            // CI 스크린샷: -timelinePhotos 면 사진으로 보기를, -viewTimelinePhoto 면 크게 보기까지 연다 (한 번만).
+            guard !appliedPhotoArguments else { return }
+            appliedPhotoArguments = true
+            if LaunchArguments.current.timelinePhotos, !photoEntries.isEmpty {
+                showsPhotos = true
+                if LaunchArguments.current.viewTimelinePhoto, let first = photoEntries.first {
+                    viewingPhotos = PersonPhotos.start(photoEntries, at: first)
+                } else {
+                    // 사진 격자가 머리 카드 아래라 첫 화면에 안 보인다 — 바꿔 보는 단추까지 내린다.
+                    try? await Task.sleep(for: .milliseconds(500))
+                    proxy.scrollTo(Self.photoModeAnchor, anchor: .top)
+                }
+            }
+        }
         .task {
             // CI 스크린샷: 관계 돌아보기 · 다음에 이야기할 것 구역까지 내린다.
             guard !person.isMe else { return }
@@ -162,6 +185,9 @@ struct PersonDetailView: View {
         }
         .fullScreenCover(isPresented: $viewingCard) {
             if let card = person.businessCard { BusinessCardViewer(data: card) }
+        }
+        .fullScreenCover(item: $viewingPhotos) { start in
+            PersonPhotoViewer(pages: start.pages, anchor: person, selection: start.first)
         }
         .confirmationDialog("내보내기", isPresented: $confirmingExport, titleVisibility: .visible) {
             Button("Markdown 파일") { export(.markdown) }
@@ -399,7 +425,25 @@ struct PersonDetailView: View {
                         range: nil, place: nil, query: query))
             }
             : all
+        // 사진으로 보기 (이슈 184) — 사진이 있는 기록이 있을 때만 바꿔 볼 수 있다.
+        let photoTotal = photoEntries.reduce(0) { $0 + $1.count }
+        let photoMode = showsPhotos && photoTotal > 0
         return Section {
+            if photoTotal > 0 {
+                Picker("보기", selection: $showsPhotos) {
+                    Text("타임라인").tag(false)
+                    Text("사진 " + String(photoTotal)).tag(true)
+                }
+                .pickerStyle(.segmented)
+                .listRowSeparator(.hidden)
+                .accessibilityIdentifier("timelineMode")
+                .id(Self.photoModeAnchor)
+            }
+            if photoMode {
+                PersonPhotoGrid(entries: photoEntries.filter { !$0.record.isGone }, year: $photoYear) { entry in
+                    viewingPhotos = PersonPhotos.start(photoEntries, at: entry)
+                }
+            } else {
             if all.isEmpty {
                 Text("아직 기록이 없습니다. 함께한 일을 남겨 보세요.")
                     .font(.scaled(15))
@@ -455,8 +499,9 @@ struct PersonDetailView: View {
                 }
                 .buttonStyle(.plain)
             }
+            }
         } header: {
-            Text(all.isEmpty ? "타임라인" : (filtering ? "타임라인 · 기록 \(timeline.count) / \(all.count)건" : "타임라인 · 기록 \(all.count)건"))
+            Text(photoMode ? "사진 · " + String(photoTotal) + "장" : all.isEmpty ? "타임라인" : (filtering ? "타임라인 · 기록 \(timeline.count) / \(all.count)건" : "타임라인 · 기록 \(all.count)건"))
         }
     }
 
@@ -670,3 +715,4 @@ private struct TimelineQueryField: View {
         }
     }
 }
+

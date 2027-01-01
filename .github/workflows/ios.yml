@@ -405,6 +405,9 @@ jobs:
           # 관계 유형 선택지 고치기 · 한 해 돌아보기.
           shoot 44-record-photos.png -seedSampleData -openPerson 이도윤 -openRecordTitle "봄 산행. 지리산 둘레길 2코스."
           shoot 45-timeline-photo.png -seedSampleData -openPerson 이도윤
+          # **1.1.28 (이슈 184)** — 사람 상세의 사진으로 보기(해마다 묶은 격자) · 사진 크게 보기(아래 기록 띠).
+          shoot 56-person-photos.png -seedSampleData -openPerson 김하늘 -timelinePhotos -detail.layout "timeline,-review,firstEncounter"
+          shoot 57-person-photo-viewer.png -seedSampleData -openPerson 김하늘 -timelinePhotos -viewTimelinePhoto
           shoot 46-choices.png -seedSampleData -openSettings -openChoices
           shoot 47-year-review.png -seedSampleData -openNetwork overview -openYearReview
           # **1.1.8 (빌드 61 · 스키마 11판)** — 다가오는 만남의 기록 상세 맨 위 만나기 전에 칸(정유진의 커피 약속 · 기억할 것 ·
@@ -608,22 +611,34 @@ jobs:
             sleep 6
             xcrun simctl terminate "$1" "$BUNDLE_ID" >/dev/null 2>&1 || true
             sleep 1
-            xcrun simctl launch "$1" "$BUNDLE_ID" -seedSampleData -seedCommunitySample -storeShots -previewTour >/dev/null
-            sleep 1.5
-            xcrun simctl io "$1" recordVideo --codec=h264 --force "$2" &
+            # **녹화를 먼저 붙이고 나서 앱을 띄운다** (2026-12-27) — 전에는 앱을 띄우고 1.5초 뒤에 녹화를 걸었는데, 러너가 느린 날은
+            # 녹화가 붙는 데 몇 초~이십몇 초가 걸려 둘러보기 앞부분이 통째로 빠졌다(아이폰 영상 0.98 · 2.1 · 4.1 · 11.9초).
+            xcrun simctl io "$1" recordVideo --codec=h264 --force "$2" 2> "$2.log" &
             local rec=$!
+            local waited=0
+            until grep -q "Recording started" "$2.log" 2>/dev/null || [ "$waited" -ge 90 ]; do sleep 1; waited=$((waited + 1)); done
+            echo "녹화가 붙기까지 ${waited}초"
+            xcrun simctl launch "$1" "$BUNDLE_ID" -seedSampleData -seedCommunitySample -storeShots -previewTour >/dev/null
             sleep "$3"
             kill -INT "$rec"
             wait "$rec" || true
+            cat "$2.log" || true
             xcrun simctl terminate "$1" "$BUNDLE_ID" >/dev/null 2>&1 || true
             ls -la "$2"
+            echo "원본 길이 $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$2" 2>/dev/null || echo '?')초"
           }
           encode() {        # $1 원본 · $2 결과 · $3 크기 거르기 · $4 길이
-            ffmpeg -hide_banner -loglevel error -y -ss 0.5 -t "$4" -i "$1" \
+            # 앱이 뜨는 빈 화면까지를 자른다 — 러너가 느린 날은 십몇 초라 Tools/store/tour-start.py 가 원본에서 찾는다. 녹화는 화면이 바뀔 때만 장면을 쓰므로 마지막 화면에 머문 시간이 원본에 없다 —
+            # 마지막 장면을 늘여(tpad) 정한 길이를 채운다.
+            local start
+            start=$(.ci-venv/bin/python Tools/store/tour-start.py "$1" || echo 2)
+            echo "둘러보기 시작 ${start}초"
+            # 자르기는 fps 뒤의 trim 으로 — 입력 쪽 -ss 로 자르면 멈춘 홈 화면(장면이 안 쓰인 몇 초)이 통째로 빠져 영상이 4.8초 늦게 시작했다 (2026-12-28).
+            ffmpeg -hide_banner -loglevel error -y -i "$1" \
               -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=48000 \
-              -map 0:v:0 -map 1:a:0 -vf "fps=30,$3,format=yuv420p" \
+              -map 0:v:0 -map 1:a:0 -t "$4" -vf "fps=30,trim=start=${start},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=30,$3,format=yuv420p" \
               -c:v libx264 -profile:v high -level:v 4.0 -preset slow -b:v 10M -maxrate 12M -bufsize 20M \
-              -c:a aac -b:a 256k -ar 48000 -ac 2 -shortest -movflags +faststart "$2"
+              -c:a aac -b:a 256k -ar 48000 -ac 2 -movflags +faststart "$2"
             ls -la "$2"
           }
           STORE="${{ steps.store.outputs.udid }}"
@@ -637,13 +652,13 @@ jobs:
           }
           trap restore_ipad_locale EXIT
           if [ -n "$STORE" ]; then
-            record_tour "$STORE" build/preview/iphone.mov 29
+            record_tour "$STORE" build/preview/iphone.mov 60
             encode build/preview/iphone.mov screenshots/store/upload/preview-iphone.mp4 "scale=886:-2:flags=lanczos,crop=886:1920" 26
             xcrun simctl shutdown "$STORE" || true
           fi
           if [ -n "$IPAD" ]; then
-            record_tour "$IPAD" build/preview/ipad.mov 30
-            encode build/preview/ipad.mov screenshots/store/upload/preview-ipad.mp4 "scale=1200:1600:flags=lanczos" 27
+            record_tour "$IPAD" build/preview/ipad.mov 60
+            encode build/preview/ipad.mov screenshots/store/upload/preview-ipad.mp4 "scale=1200:1600:flags=lanczos" 28
           fi
           .ci-venv/bin/python Tools/store/compose.py
           .ci-venv/bin/python Tools/store/check-assets.py

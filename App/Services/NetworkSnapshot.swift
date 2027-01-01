@@ -232,7 +232,7 @@ enum NetworkSnapshotBuilder {
 
         let people = others.map { person in
             NetworkSnapshot.PersonInfo(
-                id: person.uuid, name: person.name, subtitle: person.subtitle,
+                id: person.uuid, name: person.name, subtitle: person.fieldSubtitle ?? person.relationshipType.flatMap { $0.isEmpty ? nil : $0 },
                 relationshipType: person.relationshipType, metThrough: person.metThrough,
                 organization: person.organization, tags: person.tags,
                 firstMetDay: person.firstMetDate.map { DayIndex.of($0, calendar: calendar) },

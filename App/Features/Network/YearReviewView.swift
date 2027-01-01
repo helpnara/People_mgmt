@@ -5,6 +5,8 @@ import SwiftUI
 /// 한 해 돌아보기로 가는 길 (값으로 연다 — 이슈 16).
 struct YearReviewRoute: Hashable {
     let year: Int
+    /// 이 달을 고른 채로 연다 — 달마다 돌아보기 알림을 눌렀을 때 (1.1.28).
+    var month: Int?
 }
 
 /// **한 해 돌아보기** (FR-059 · D-67 · 2026-11-03 사용자) — 내 인맥 → 돌아보기 맨 위 `2026년 돌아보기`.
@@ -23,11 +25,29 @@ struct YearReviewView: View {
     /// 고를 수 있는 해 — 재료를 읽을 때 한 번 센다(본문에서 기록 전부를 훑지 않는다 · CLAUDE.md).
     @State private var years: [Int] = []
 
+    /// 알림으로 열렸을 때 그달 기록까지 내려갈 곳 — 셈이 끝난 뒤 한 번.
+    private let scrollMonth: Int?
+
     init(route: YearReviewRoute) {
         _year = State(initialValue: route.year)
+        _chosenMonth = State(initialValue: route.month)
+        scrollMonth = route.month
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
+            list
+                .onChange(of: summary != nil) { _, ready in
+                    guard ready, scrollMonth != nil else { return }
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(350))
+                        withAnimation { proxy.scrollTo("monthBars", anchor: .top) }
+                    }
+                }
+        }
+    }
+
+    private var list: some View {
         List {
             if let summary {
                 Section { pager }
@@ -133,6 +153,7 @@ struct YearReviewView: View {
                     chosenMonth = chosenMonth == month ? nil : month
                 }
                 .padding(.vertical, 8)
+                .id("monthBars")
                 if let month = summary.busiestMonth {
                     Text("가장 기록이 많은 달은 \(month)월 (\(summary.monthly[month - 1])건)")
                         .font(.scaled(14))

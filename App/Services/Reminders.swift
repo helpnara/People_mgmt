@@ -71,6 +71,8 @@ struct ReminderMonthly: Sendable {
     let id: String
     let fireAt: Date
     let body: String
+    /// 누르면 열 곳 — 그 해 돌아보기 · 그달 (1.1.28).
+    var link: String?
 }
 
 /// 달마다 돌아보기 (FR-074) — 다음 1일의 알림 시각과 돌아볼 달(그 전달).
@@ -254,6 +256,7 @@ enum ReminderScheduler {
             content.body = item.body
             content.sound = .default
             content.threadIdentifier = "monthly"
+            if let link = item.link { content.userInfo = [NotificationRouter.linkKey: link] }
             let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: item.fireAt)
             let request = UNNotificationRequest(identifier: item.id, content: content,
                                                 trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
@@ -282,7 +285,8 @@ enum ReminderScheduler {
         }
         return ReminderMonthly(id: "monthly|\(plan.year * 100 + plan.month)",
                                fireAt: plan.fireAt,
-                               body: MonthlyRecap.body(month: plan.month, records: records.count, people: people.count))
+                               body: MonthlyRecap.body(month: plan.month, records: records.count, people: people.count),
+                               link: AppLink.review(year: plan.year, month: plan.month)?.absoluteString)
     }
 
     /// 결과 적기 알림에 넣을 예정 — 어제부터의 기록만 읽는다(따로 연 문맥 · 주 스레드 밖). 고르는 규칙은 `Core.PlannedMeetings`.
